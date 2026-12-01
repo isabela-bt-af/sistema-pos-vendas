@@ -16,7 +16,7 @@ label{display:grid;gap:6px;font-size:12px;color:var(--muted)}main{max-width:none
 .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
 h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab.active{background:#292929;color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab.active{background:#292929;color:#fff}.stage-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:8px 0 14px;background:#faf9f7;border:1px solid var(--line);border-radius:8px}.stage-filters strong{font-size:12px;color:var(--muted);font-weight:600}.stage-filter{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);cursor:pointer}.stage-filter input{width:auto;margin:0}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
 .hidden{display:none!important}.error{color:#a12d2d;margin-top:10px;font-size:13px}
 .client-name{display:block;width:100%;text-align:left;text-transform:capitalize;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
@@ -108,18 +108,16 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <section class="panel" id="overviewPanel">
 <h2>Visão geral da operação</h2>
 <div class="dashboard-grid">
-<div class="metric-card"><small>Clientes ativos</small><strong id="dashClients">—</strong></div>
-<div class="metric-card"><small>Clientes em montagem</small><strong id="dashAssembly">—</strong></div>
-<div class="metric-card"><small>Clientes em finalização</small><strong id="dashFinalization">—</strong></div>
-<div class="metric-card"><small>Contratos na carteira</small><strong id="dashContracts">—</strong></div>
-</div>
-<div class="dashboard-subgrid owner-dashboard">
-<div class="dashboard-panel owner-panel owner-gabriele-panel"><h3><span class="owner-dot gabriele-dot"></span>Gabriele</h3><div class="owner-total"><strong id="dashGabrieleTotal">—</strong><span>Total de clientes</span></div><div class="owner-stats"><div><span>Em montagem</span><strong id="dashGabrieleAssembly">—</strong></div><div><span>Em finalização</span><strong id="dashGabrieleFinalization">—</strong></div></div></div>
-<div class="dashboard-panel owner-panel owner-vitoria-panel"><h3><span class="owner-dot vitoria-dot"></span>Vitória</h3><div class="owner-total"><strong id="dashVitoriaTotal">—</strong><span>Total de clientes</span></div><div class="owner-stats"><div><span>Em montagem</span><strong id="dashVitoriaAssembly">—</strong></div><div><span>Em finalização</span><strong id="dashVitoriaFinalization">—</strong></div></div></div>
+<div class="metric-card"><small>Clientes em Comercial</small><strong id="dashComercial">—</strong></div>
+<div class="metric-card"><small>Clientes em Engenharia</small><strong id="dashEngenharia">—</strong></div>
+<div class="metric-card"><small>Clientes em Pós-vendas</small><strong id="dashPosVendas">—</strong></div>
+<div class="metric-card"><small>Clientes em Montagem</small><strong id="dashMontagem">—</strong></div>
+<div class="metric-card"><small>Clientes em Finalização</small><strong id="dashFinalizacaoEtapa">—</strong></div>
 </div>
 </section>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
 <div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele</button><button class="tab" data-owner="Vitória">Vitória</button></div>
+<div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
 <th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>Certificado de garantia</th><th>PCP</th><th>Observações</th><th>Ações</th>
 </tr></thead><tbody id="rows"><tr><td colspan="13">Carregando...</td></tr></tbody></table></div>
@@ -156,7 +154,7 @@ const SUPABASE_URL='https://ybyvjpopmsmhabdfegtv.supabase.co';
 // Publishable key do projeto. Nunca use Secret/service_role no navegador.
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_JIARICPQCuH5IKrVjUlbpQ_ZHUBYDp5';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentOwner='todos',expandedContractId=null;const $=id=>document.getElementById(id);
+let currentOwner='todos',expandedContractId=null;const selectedStages=new Set(['Comercial','Engenharia','Pós-vendas','Montagem','Finalização']);const $=id=>document.getElementById(id);
 $('toggleNewContract').addEventListener('click',()=>{
  const content=$('newContractContent'),isHidden=content.classList.toggle('hidden');
  $('toggleNewContract').textContent=isHidden?'+ Novo cliente e contrato':'− Recolher cadastro';
@@ -185,20 +183,17 @@ function money(value){
  return Number(value).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 }
 function renderDashboard(data){
- const countClients=(owner,stage=null)=>{
-  const ids=new Set(data.filter(c=>c.client_id&&c.clients?.portfolio_owner===owner&&(!stage||c.current_stage===stage)).map(c=>c.client_id));
-  return ids.size;
- };
- $('dashClients').textContent=new Set(data.map(c=>c.client_id).filter(Boolean)).size;
- $('dashContracts').textContent=data.length;
- $('dashAssembly').textContent=new Set(data.filter(c=>c.current_stage==='Montagem').map(c=>c.client_id).filter(Boolean)).size;
- $('dashFinalization').textContent=new Set(data.filter(c=>c.current_stage==='Finalização').map(c=>c.client_id).filter(Boolean)).size;
- $('dashGabrieleTotal').textContent=countClients('Gabriele');
- $('dashGabrieleAssembly').textContent=countClients('Gabriele','Montagem');
- $('dashGabrieleFinalization').textContent=countClients('Gabriele','Finalização');
- $('dashVitoriaTotal').textContent=countClients('Vitória');
- $('dashVitoriaAssembly').textContent=countClients('Vitória','Montagem');
- $('dashVitoriaFinalization').textContent=countClients('Vitória','Finalização');
+ const stages=[
+  ['Comercial','dashComercial'],
+  ['Engenharia','dashEngenharia'],
+  ['Pós-vendas','dashPosVendas'],
+  ['Montagem','dashMontagem'],
+  ['Finalização','dashFinalizacaoEtapa']
+ ];
+ for(const [stage,elementId] of stages){
+  const clients=new Set(data.filter(c=>c.client_id&&c.current_stage===stage).map(c=>c.client_id));
+  $(elementId).textContent=clients.size;
+ }
 }
 function normalizedText(v){return String(v??'').trim().toLocaleLowerCase('pt-BR')}
 function validStage(v){return ['Comercial','Engenharia','Pós-vendas','Montagem','Finalização'].includes(v)?v:null}
@@ -368,6 +363,13 @@ async function syncTrelloBoards(){
  }
 }
 
+function resolveTrelloLink(queueRow,trelloData,contracts=[]){
+ const t=trelloData||{};
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const candidates=[t.list_url,t.trello_url,t.url,t.board_url,t.board?.url,t.board?.shortUrl,t.shortUrl,...details.map(x=>x.url||x.card_url||x.shortUrl),...contracts.map(c=>c.trello_url)];
+ return candidates.find(v=>typeof v==='string'&&/^https?:\/\//i.test(v))||null;
+}
+
 async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
 const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,clients(name,portfolio_owner)').order('created_at',{ascending:false});
@@ -389,13 +391,13 @@ for(const q of (queueRows||[])){
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
  const first=matches[0];
- orders.push({key:String(q.trello_list_id||q.id),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:first.trello_url||t.url||null,office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:matches.map(c=>c.assembly_started_at).find(Boolean)});
+ orders.push({key:String(q.trello_list_id||q.id),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:matches.map(c=>c.assembly_started_at).find(Boolean)});
 }
 // Registros ainda sem associação a uma lista válida ficam visíveis individualmente;
 // nenhuma informação ou contrato é excluído da carteira.
 for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:[c.contract_number].filter(Boolean),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:c.assembly_started_at});}}
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
-let visibleGroups=[...clientGroups.values()].filter(g=>currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner));
+let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage))})).filter(g=>g.orders.length&&(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner)));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
 if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="13">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr>
@@ -410,6 +412,7 @@ $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[
 const visibleOrders=visibleGroups.reduce((n,g)=>n+g.orders.length,0);
 $('listMsg').textContent=`${visibleOrders} pedido(s) · ${visibleGroups.length} cliente(s) único(s) · ${allData.length} contrato(s) preservados no cadastro`;
 document.querySelectorAll('[data-edit-contract]').forEach(b=>b.addEventListener('click',()=>editContract(b.dataset.editContract)));
+$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=selectedStages.has(cb.value));
 }
 
 async function editContract(id){
@@ -495,5 +498,8 @@ contract_notes:$('contractNotes').value.trim()||null
 const {error}=await db.from('contracts').insert(payload);if(error){$('formMsg').textContent='Cliente criado, mas houve erro ao salvar o contrato: '+error.message;return}
 $('contractForm').reset();$('formMsg').textContent='Contrato salvo.';loadContracts()});
 document.querySelectorAll('[data-owner]').forEach(b=>b.addEventListener('click',()=>{currentOwner=b.dataset.owner;expandedContractId=null;document.querySelectorAll('[data-owner]').forEach(x=>x.classList.toggle('active',x===b));loadContracts()}));
+$('selectAllStages').addEventListener('click',()=>{['Comercial','Engenharia','Pós-vendas','Montagem','Finalização'].forEach(x=>selectedStages.add(x));$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=true);loadContracts()});
+$('clearStages').addEventListener('click',()=>{selectedStages.clear();$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);loadContracts()});
+$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.checked)selectedStages.add(cb.value);else selectedStages.delete(cb.value);loadContracts()}));
 $('refresh').addEventListener('click',syncQueueToContracts);$('syncTrello').addEventListener('click',syncTrelloBoards);db.auth.getSession().then(({data})=>showApp(data.session));db.auth.onAuthStateChange((_event,session)=>showApp(session));
 </script></body></html>
