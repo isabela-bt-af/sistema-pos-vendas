@@ -70,7 +70,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .obs-cell{min-width:180px;max-width:260px}
  
 .planning-legend{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.planning-legend span{padding:6px 9px;border-radius:6px;font-size:11px}
-.calendar-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}.planning-grid{border-collapse:collapse;min-width:1900px;width:100%;font-size:11px}.planning-grid th,.planning-grid td{border:1px solid #e4e1dc;padding:4px;text-align:center;vertical-align:top}.planning-grid th{position:sticky;top:0;background:#f8f7f4;z-index:2}.planning-grid .resource-head{color:#fff;font-size:14px;min-width:150px}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px}.planning-grid .day-col{min-width:52px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{min-width:74px;height:64px}.planning-grid tr.blocked td{background:#dedede!important;color:#777}.planning-grid tr.blocked .day-col{background:#c9c9c9}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:block;border-radius:5px;padding:5px;margin:2px 0;color:#222;text-align:center;overflow-wrap:anywhere;font-size:10px}.plan-item button{font-size:9px;padding:2px 4px;margin:2px;border:0;background:#ffffffa8}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:10px;font-weight:bold}.planning-grid .resource-head:nth-child(2){background:#155461}
+.calendar-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}.planning-grid{border-collapse:collapse;min-width:1900px;width:100%;font-size:11px}.planning-grid th,.planning-grid td{border:1px solid #e4e1dc;padding:4px;text-align:center;vertical-align:top}.planning-grid th{position:sticky;top:0;background:#f8f7f4;z-index:2}.planning-grid .resource-head{color:#fff;font-size:14px;min-width:150px}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px}.planning-grid .day-col{min-width:52px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{min-width:74px;height:64px}.planning-grid tr.blocked td{background:#dedede!important;color:#777}.planning-grid tr.blocked .day-col{background:#c9c9c9}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:block;border-radius:5px;padding:5px;margin:2px 0;color:#222;text-align:center;overflow-wrap:anywhere;font-size:10px}.plan-item button{font-size:9px;padding:2px 4px;margin:2px;border:0;background:#ffffffa8}.plan-item.programado{outline:1px solid #c9a45c}.plan-item.confirmado{outline:2px solid #4f8a58}.plan-item .plan-status{display:inline-block;font-size:9px;font-weight:bold;margin-top:3px;padding:2px 5px;border-radius:8px;background:#ffffffb8}.plan-item.confirmado .plan-status{color:#286238}.plan-item.programado .plan-status{color:#8a641b}.plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:10px;font-weight:bold}.planning-grid .resource-head:nth-child(2){background:#155461}
 @media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1750px}}
 \n@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
 @media(max-width:650px){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -154,7 +154,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
  <div class="panel">
   <h2>Feriados e dias sem atendimento</h2>
   <div class="muted">Feriados nacionais, estaduais de São Paulo e municipais da capital são considerados automaticamente. Você também pode cadastrar datas de recesso ou bloqueios adicionais.</div>
-  <form id="holidayForm" class="actions"><label style="min-width:180px">Data<input type="date" id="holidayDate" min="2027-01-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
+  <form id="holidayForm" class="actions"><label style="min-width:170px">Data inicial<input type="date" id="holidayDate" min="2027-01-01" required></label><label style="min-width:170px">Data final<input type="date" id="holidayEndDate" min="2027-01-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
   <div id="holidayMsg" class="muted"></div>
  </div>
 </section></section>
@@ -521,13 +521,15 @@ ${next?`<div class="next-date"><strong>Previsão de conclusão:</strong> ${forma
 </div></div>`}).join('')}</div>`;
 }
 
-// Módulo Planejamento — integrado às tabelas existentes do Supabase
+// Módulo Planejamento — intervalos, validação por equipe e histórico
 const ROTATION_DAYS={Osvaldo:4,Pedro:3,Wellington:4,Wilson:2,Caique:5,Freelancer:null,Josimar:3,Marcelo:4};
 let planTeams=[],planContracts=[];
 let planMonth=new Date(2027,0,1),planEntries=[],customHolidays=[];
 const weekdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const serviceClass={'Montagem':'montagem','Assistência':'assistencia','Finalização':'finalizacao','E&R':'er','Entrega de Material':'entrega','Vistoria Pós-Montagem':'vistoria'};
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function parseLocalDate(s){const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(date,n){const d=new Date(date);d.setDate(d.getDate()+n);return d}
 function easterDate(year){
  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
  return new Date(year,month-1,day);
@@ -536,77 +538,157 @@ function builtInHolidays(year){
  const list=[];
  const add=(date,name)=>list.push({date:dateKey(date),name});
  [[0,1,'Confraternização Universal'],[0,25,'Aniversário da cidade de São Paulo'],[3,21,'Tiradentes'],[4,1,'Dia do Trabalho'],[6,9,'Revolução Constitucionalista de 1932 (SP)'],[8,7,'Independência do Brasil'],[9,12,'Nossa Senhora Aparecida'],[10,2,'Finados'],[10,15,'Proclamação da República'],[10,20,'Dia da Consciência Negra'],[11,25,'Natal']].forEach(([m,d,n])=>add(new Date(year,m,d),n));
- const easter=easterDate(year),goodFriday=new Date(easter);goodFriday.setDate(easter.getDate()-2);const corpus=new Date(easter);corpus.setDate(easter.getDate()+60);
+ const easter=easterDate(year),goodFriday=addDays(easter,-2),corpus=addDays(easter,60);
  add(goodFriday,'Sexta-feira Santa');add(corpus,'Corpus Christi');
  return list;
 }
 function holidayFor(date){
- const key=dateKey(date),built=builtInHolidays(date.getFullYear()).find(h=>h.date===key),custom=customHolidays.find(h=>h.date===key);
- return custom||built||null;
+ const key=typeof date==='string'?date:dateKey(date);
+ const year=Number(key.slice(0,4));
+ return customHolidays.find(h=>h.date===key)||builtInHolidays(year).find(h=>h.date===key)||null;
 }
 function isBlocked(date){return date.getDay()===0||date.getDay()===6||!!holidayFor(date)}
+function businessDaysInRange(start,end){
+ let count=0;for(let d=parseLocalDate(start),last=parseLocalDate(end);d<=last;d=addDays(d,1)){if(!isBlocked(d))count++}
+ return count;
+}
+function hasBusinessOverlap(aStart,aEnd,bStart,bEnd){
+ const from=parseLocalDate(aStart>bStart?aStart:bStart),to=parseLocalDate(aEnd<bEnd?aEnd:bEnd);
+ if(from>to)return false;
+ for(let d=from;d<=to;d=addDays(d,1)){if(!isBlocked(d))return true}
+ return false;
+}
 function populatePlanResources(){
  const order=['Osvaldo','Pedro','Wellington','Wilson','Caique','Freelancer','Josimar','Marcelo','Entrega de Material','Vistoria Pós-Montagem'];
  const active=planTeams.filter(t=>t.active!==false).sort((a,b)=>{const ai=order.indexOf(a.name),bi=order.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name)});
  $('planResource').innerHTML=active.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${esc(t.category||'')}</option>`).join('');
  $('planContract').innerHTML='<option value="">Selecione o cliente e contrato</option>'+planContracts.map(c=>`<option value="${esc(c.id)}">${esc(c.clients?.name||'Cliente sem nome')} · Contrato ${esc(c.contract_number||'sem número')}</option>`).join('');
 }
+function orderedPlanTeams(){
+ const order=['Osvaldo','Pedro','Wellington','Wilson','Caique','Freelancer','Josimar','Marcelo','Entrega de Material','Vistoria Pós-Montagem'];
+ return planTeams.filter(t=>t.active!==false).sort((a,b)=>{const ai=order.indexOf(a.name),bi=order.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name)});
+}
+function overlaps(aStart,aEnd,bStart,bEnd){return aStart<=bEnd&&bStart<=aEnd}
+function periodsConflict(a,b){return a==='Dia Todo'||b==='Dia Todo'||a===b}
+async function findPlanningConflict(payload,excludeId){
+ const {data,error}=await db.from('planning_entries')
+  .select('id,start_date,end_date,service_date,period,team_id,status,contracts(contract_number,clients(name))')
+  .eq('team_id',payload.team_id)
+  .neq('status','Cancelado')
+  .lte('start_date',payload.end_date)
+  .gte('end_date',payload.start_date);
+ if(error)throw new Error('Não foi possível validar a disponibilidade da equipe: '+error.message);
+ return (data||[]).find(e=>String(e.id)!==String(excludeId||'')&&
+  hasBusinessOverlap(e.start_date||e.service_date,e.end_date||e.service_date,payload.start_date,payload.end_date)&&
+  periodsConflict(e.period,payload.period));
+}
 function renderPlanning(){
  const y=planMonth.getFullYear(),m=planMonth.getMonth(),monthName=planMonth.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
  $('monthLabel').textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1);
- const days=new Date(y,m+1,0).getDate();
+ const days=new Date(y,m+1,0).getDate(),resources=orderedPlanTeams();
  let html='<table class="planning-grid"><thead><tr><th rowspan="2" class="day-col">Dia</th>';
- for(const r of planTeams.filter(t=>t.active!==false).sort((a,b)=>{const order=['Osvaldo','Pedro','Wellington','Wilson','Caique','Freelancer','Josimar','Marcelo','Entrega de Material','Vistoria Pós-Montagem'];const ai=order.indexOf(a.name),bi=order.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name)})){const day=ROTATION_DAYS[r.name]??null;const rot=day?`<span class="rotation">↻ ${weekdays[day]}</span>`:'';html+=`<th colspan="2" class="resource-head" style="background:${r.name==='Josimar'?'#8e7cc3':r.name==='Marcelo'?'#93c47d':r.category==='Entrega de Material'?'#dd806c':r.category==='Vistoria Pós-Montagem'?'#c27ba0':'#155461'}">${esc(r.name)}${rot}</th>`}
- html+='</tr><tr>';for(let i=0;i<planTeams.filter(t=>t.active!==false).length;i++)html+='<th class="period-head">MANHÃ</th><th class="period-head">TARDE</th>';html+='</tr></thead><tbody>';
+ for(const r of resources){const day=ROTATION_DAYS[r.name]??null;const rot=day?`<span class="rotation">↻ ${weekdays[day]}</span>`:'';html+=`<th colspan="2" class="resource-head" style="background:${r.name==='Josimar'?'#8e7cc3':r.name==='Marcelo'?'#93c47d':r.category==='Entrega de Material'?'#dd806c':r.category==='Vistoria Pós-Montagem'?'#c27ba0':'#155461'}">${esc(r.name)}${rot}</th>`}
+ html+='</tr><tr>';for(let i=0;i<resources.length;i++)html+='<th class="period-head">MANHÃ</th><th class="period-head">TARDE</th>';html+='</tr></thead><tbody>';
  for(let day=1;day<=days;day++){
   const date=new Date(y,m,day),key=dateKey(date),blocked=isBlocked(date),holiday=holidayFor(date),dow=date.getDay();
   html+=`<tr class="${blocked?'blocked':''}"><th class="day-col">${String(day).padStart(2,'0')}<br><small>${weekdays[dow].slice(0,3)}</small>${holiday?`<div class="blocked-label">${esc(holiday.name)}</div>`:''}${blocked&&!holiday?'<div class="blocked-label">Sem atendimento</div>':''}</th>`;
-  for(const r of planTeams.filter(t=>t.active!==false).sort((a,b)=>{const order=['Osvaldo','Pedro','Wellington','Wilson','Caique','Freelancer','Josimar','Marcelo','Entrega de Material','Vistoria Pós-Montagem'];const ai=order.indexOf(a.name),bi=order.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name)})){
+  for(const r of resources){
    for(const period of ['Manhã','Tarde']){
     if(blocked){html+='<td class="slot"><span class="blocked-label">—</span></td>';continue}
-    const entries=planEntries.filter(e=>e.service_date===key&&e.team_id===r.id&&e.period===period);
+    const entries=planEntries.filter(e=>(e.start_date||e.service_date)<=key&&(e.end_date||e.service_date)>=key&&e.team_id===r.id&&
+      (e.period==='Dia Todo'||e.period===period)&&e.status!=='Cancelado');
     const rotation=(ROTATION_DAYS[r.name]??null)===dow?'<div style="font-size:10px;color:#9a6a00;font-weight:bold">↻</div>':'';
-    html+=`<td class="slot">${rotation}${entries.map(e=>{const client=e.contracts?.clients?.name||'Cliente';const contract=e.contracts?.contract_number?` · ${e.contracts.contract_number}`:'';return `<div class="plan-item ${serviceClass[e.service_type]||''}"><strong>${esc(client+contract)}</strong><br>${esc(e.service_type)}${e.notes?`<br><small>${esc(e.notes)}</small>`:''}<br><button type="button" data-plan-edit="${e.id}">Editar</button><button type="button" data-plan-delete="${e.id}">Excluir</button></div>`}).join('')}</td>`;
+    html+=`<td class="slot">${rotation}${entries.map(e=>{
+      const client=e.contracts?.clients?.name||'Cliente',contract=e.contracts?.contract_number?` · ${e.contracts.contract_number}`:'';
+      const status=e.status||'Programado',range=(e.start_date||e.service_date)!==(e.end_date||e.service_date)?`<div class="plan-range">${formatDate(e.start_date||e.service_date)} a ${formatDate(e.end_date||e.service_date)}</div>`:'';
+      return `<div class="plan-item ${serviceClass[e.service_type]||''} ${status.toLowerCase()}"><strong>${esc(client+contract)}</strong>${range}<br>${esc(e.service_type)}<br><span class="plan-status">${esc(status)}</span>${e.notes?`<br><small>${esc(e.notes)}</small>`:''}<br><button type="button" data-plan-edit="${e.id}">Editar</button><button type="button" data-plan-status="${e.id}" data-next-status="${status==='Confirmado'?'Programado':'Confirmado'}">${status==='Confirmado'?'Desconfirmar':'Confirmar'}</button><button type="button" data-plan-cancel="${e.id}">Cancelar</button><button type="button" data-plan-history="${e.id}">Histórico</button></div>`;
+    }).join('')}</td>`;
    }
   }
   html+='</tr>';
  }
  html+='</tbody></table>';$('planningCalendar').innerHTML=html;
  document.querySelectorAll('[data-plan-edit]').forEach(b=>b.addEventListener('click',()=>editPlanning(b.dataset.planEdit)));
- document.querySelectorAll('[data-plan-delete]').forEach(b=>b.addEventListener('click',()=>deletePlanning(b.dataset.planDelete)));
+ document.querySelectorAll('[data-plan-status]').forEach(b=>b.addEventListener('click',()=>changePlanningStatus(b.dataset.planStatus,b.dataset.nextStatus)));
+ document.querySelectorAll('[data-plan-cancel]').forEach(b=>b.addEventListener('click',()=>cancelPlanning(b.dataset.planCancel)));
+ document.querySelectorAll('[data-plan-history]').forEach(b=>b.addEventListener('click',()=>showPlanningHistory(b.dataset.planHistory)));
 }
 async function loadPlanning(){
  $('planningMsg').textContent='Carregando planejamento...';
  const monthStart=`${planMonth.getFullYear()}-${String(planMonth.getMonth()+1).padStart(2,'0')}-01`,monthEnd=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth()+1,0));
  const [p,h,t,c]=await Promise.all([
-  db.from('planning_entries').select('id,contract_id,team_id,service_date,period,service_type,notes,confirmed,contracts(contract_number,clients(name))').gte('service_date',monthStart).lte('service_date',monthEnd).order('service_date'),
+  db.from('planning_entries').select('id,contract_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name))').neq('status','Cancelado').lte('start_date',monthEnd).gte('end_date',monthStart).order('start_date'),
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
   db.from('contracts').select('id,contract_number,clients(name)').order('contract_number')
  ]);
  if(p.error){$('planningMsg').textContent='Erro ao carregar agendamentos: '+p.error.message;planEntries=[];}
- else{planEntries=p.data||[];$('planningMsg').textContent=`${planEntries.length} agendamento(s) neste mês.`;}
+ else{planEntries=p.data||[];$('planningMsg').textContent=`${planEntries.length} agendamento(s) ativo(s) neste mês.`;}
  if(h.error){customHolidays=[];}else customHolidays=(h.data||[]).map(x=>({date:x.holiday_date,name:x.name,id:x.id}));
  if(t.error){planTeams=[];$('planningMsg').textContent+=' · Erro ao carregar equipes: '+t.error.message;}else planTeams=t.data||[];
  if(c.error){planContracts=[];$('planningMsg').textContent+=' · Erro ao carregar contratos: '+c.error.message;}else planContracts=c.data||[];
  populatePlanResources();renderPlanning();
 }
-function resetPlanningForm(){ $('planningForm').reset();$('planId').value='';$('planDate').value=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));$('planFormMsg').textContent='';$('cancelPlanEdit').classList.add('hidden');}
-function editPlanning(id){const e=planEntries.find(x=>String(x.id)===String(id));if(!e)return;$('planId').value=e.id;$('planDate').value=e.service_date;$('planResource').value=e.team_id;$('planPeriod').value=e.period;$('planContract').value=e.contract_id;$('planService').value=e.service_type;$('planNotes').value=e.notes||'';$('cancelPlanEdit').classList.remove('hidden');$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});}
-async function deletePlanning(id){if(!confirm('Excluir este agendamento?'))return;const {error}=await db.from('planning_entries').delete().eq('id',id);if(error){alert(error.message);return}await loadPlanning();}
-$('planningForm').addEventListener('submit',async e=>{e.preventDefault();const date=$('planDate').value;if(!date)return;const d=new Date(date+'T12:00:00');if(d<new Date('2027-01-01T00:00:00')){$('planFormMsg').textContent='O calendário começa em janeiro de 2027.';return}if(isBlocked(d)){$('planFormMsg').textContent='Data bloqueada: não há atendimento em fins de semana ou feriados.';return}
- const payload={service_date:date,team_id:$('planResource').value,contract_id:$('planContract').value,period:$('planPeriod').value,service_type:$('planService').value,notes:$('planNotes').value.trim()||null};
- const id=$('planId').value;const result=id?await db.from('planning_entries').update(payload).eq('id',id):await db.from('planning_entries').insert(payload);
- if(result.error){$('planFormMsg').textContent='Erro ao salvar: '+result.error.message;return}
- planMonth=new Date(d.getFullYear(),d.getMonth(),1);resetPlanningForm();await loadPlanning();
+function resetPlanningForm(){
+ $('planningForm').reset();$('planId').value='';
+ const first=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));
+ $('planDate').value=first;$('planEndDate').value=first;$('planStatus').value='Programado';
+ $('planFormMsg').textContent='';$('cancelPlanEdit').classList.add('hidden');
+}
+function editPlanning(id){
+ const e=planEntries.find(x=>String(x.id)===String(id));if(!e)return;
+ $('planId').value=e.id;$('planDate').value=e.start_date||e.service_date;$('planEndDate').value=e.end_date||e.service_date;
+ $('planResource').value=e.team_id;$('planPeriod').value=e.period;$('planContract').value=e.contract_id;
+ $('planService').value=e.service_type;$('planStatus').value=e.status||'Programado';$('planNotes').value=e.notes||'';
+ $('cancelPlanEdit').classList.remove('hidden');$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function changePlanningStatus(id,status){
+ const {error}=await db.from('planning_entries').update({status,confirmed:status==='Confirmado'}).eq('id',id);
+ if(error){alert('Não foi possível alterar o status: '+error.message);return}await loadPlanning();
+}
+async function cancelPlanning(id){
+ if(!confirm('Cancelar este agendamento? A equipe e o período serão liberados, mas o registro ficará preservado no histórico.'))return;
+ const {error}=await db.from('planning_entries').update({status:'Cancelado',confirmed:false}).eq('id',id);
+ if(error){alert('Não foi possível cancelar: '+error.message);return}resetPlanningForm();await loadPlanning();
+}
+async function showPlanningHistory(id){
+ const {data,error}=await db.from('planning_entry_history').select('changed_at,action,old_data,new_data,changed_by').eq('planning_entry_id',id).order('changed_at',{ascending:false});
+ if(error){alert('Não foi possível carregar o histórico. Execute primeiro o script SQL de atualização. '+error.message);return}
+ const lines=(data||[]).map(x=>`${new Date(x.changed_at).toLocaleString('pt-BR')} — ${x.action}\nAntes: ${JSON.stringify(x.old_data||{})}\nDepois: ${JSON.stringify(x.new_data||{})}`);
+ alert(lines.length?lines.join('\n\n'):'Nenhuma alteração registrada para este agendamento.');
+}
+$('planningForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const start=$('planDate').value,end=$('planEndDate').value,id=$('planId').value;
+ if(!start||!end)return;
+ if(start<'2027-01-01'||end<'2027-01-01'){$('planFormMsg').textContent='O calendário começa em janeiro de 2027.';return}
+ if(end<start){$('planFormMsg').textContent='A data final não pode ser anterior à data inicial.';return}
+ const businessDays=businessDaysInRange(start,end);
+ if(!businessDays){$('planFormMsg').textContent='O intervalo não contém nenhum dia útil disponível para atendimento.';return}
+ const payload={service_date:start,start_date:start,end_date:end,team_id:$('planResource').value,contract_id:$('planContract').value,period:$('planPeriod').value,service_type:$('planService').value,notes:$('planNotes').value.trim()||null,status:$('planStatus').value,confirmed:$('planStatus').value==='Confirmado'};
+ try{
+  const conflict=await findPlanningConflict(payload,id);
+  if(conflict){const who=conflict.contracts?.clients?.name||'outro atendimento';const dates=`${formatDate(conflict.start_date||conflict.service_date)} a ${formatDate(conflict.end_date||conflict.service_date)}`;$('planFormMsg').textContent=`Conflito: esta equipe já está reservada para ${who} (${dates}, ${conflict.period}). Escolha outra equipe, período ou data.`;return}
+ }catch(err){$('planFormMsg').textContent=err.message;return}
+ const result=id?await db.from('planning_entries').update(payload).eq('id',id):await db.from('planning_entries').insert(payload);
+ if(result.error){$('planFormMsg').textContent='Erro ao salvar: '+result.error.message+' · Confira se o script SQL de atualização foi executado.';return}
+ planMonth=new Date(parseLocalDate(start).getFullYear(),parseLocalDate(start).getMonth(),1);resetPlanningForm();await loadPlanning();
 });
 $('cancelPlanEdit').addEventListener('click',resetPlanningForm);
-$('newPlanning').addEventListener('click',()=>{$('planDate').value=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));$('planContract').focus();$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});});
+$('planDate').addEventListener('change',()=>{if(!$('planEndDate').value||$('planEndDate').value<$('planDate').value)$('planEndDate').value=$('planDate').value;});
+$('newPlanning').addEventListener('click',()=>{$('planDate').value=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));$('planEndDate').value=$('planDate').value;$('planContract').focus();$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});});
 $('prevMonth').addEventListener('click',()=>{const d=new Date(planMonth.getFullYear(),planMonth.getMonth()-1,1);if(d<new Date(2027,0,1))return;planMonth=d;loadPlanning();});
 $('nextMonth').addEventListener('click',()=>{planMonth=new Date(planMonth.getFullYear(),planMonth.getMonth()+1,1);loadPlanning();});
 $('showPortfolio').addEventListener('click',()=>{$('portfolioView').classList.remove('hidden');$('planningView').classList.add('hidden');$('showPortfolio').classList.add('active');$('showPlanning').classList.remove('active');});
 $('showPlanning').addEventListener('click',()=>{$('portfolioView').classList.add('hidden');$('planningView').classList.remove('hidden');$('showPlanning').classList.add('active');$('showPortfolio').classList.remove('active');loadPlanning();});
-$('holidayForm').addEventListener('submit',async e=>{e.preventDefault();const payload={holiday_date:$('holidayDate').value,name:$('holidayName').value.trim()};const {error}=await db.from('business_holidays').insert(payload);if(error){$('holidayMsg').textContent='Erro ao cadastrar bloqueio: '+error.message;return}$('holidayForm').reset();$('holidayMsg').textContent='Bloqueio cadastrado.';await loadPlanning();});
+$('holidayForm').addEventListener('submit',async e=>{
+ e.preventDefault();const start=$('holidayDate').value,end=$('holidayEndDate').value,name=$('holidayName').value.trim();
+ if(end<start){$('holidayMsg').textContent='A data final não pode ser anterior à inicial.';return}
+ const rows=[];for(let d=parseLocalDate(start);d<=parseLocalDate(end);d=addDays(d,1))rows.push({holiday_date:dateKey(d),name});
+ const {error}=await db.from('business_holidays').upsert(rows,{onConflict:'holiday_date'});
+ if(error){$('holidayMsg').textContent='Erro ao cadastrar bloqueio: '+error.message;return}
+ $('holidayForm').reset();$('holidayMsg').textContent=`Bloqueio cadastrado de ${formatDate(start)} a ${formatDate(end)}.`;await loadPlanning();
+});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginMsg').textContent='Entrando...';const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginMsg').textContent=error?error.message:'';if(data.session)showApp(data.session)});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();showApp(null)});
 $('contractForm').addEventListener('submit',async e=>{e.preventDefault();$('formMsg').textContent='Salvando...';const {data:client,error:ce}=await db.from('clients').insert({name:$('clientName').value.trim(),portfolio_owner:$('manager').value||null}).select('id').single();if(ce){$('formMsg').textContent=ce.message;return}
