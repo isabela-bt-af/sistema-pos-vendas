@@ -265,27 +265,33 @@ async function syncQueueToContracts(){
   let updatedContracts=0,updatedClients=0,matchedLists=0,skipped=0;
   const issues=[];
   const addIssue=message=>{if(!issues.includes(message))issues.push(message)};
+  const splitContractNumber=value=>String(value??'').trim().split(/[|;,/]+/).map(x=>normalizedText(x)).filter(Boolean);
   for(const item of queue){
    const extracted=parseJsonObject(item.extracted_data);
    const t=parseJsonObject(extracted.trello);
    const manual=parseJsonObject(extracted.manual);
    const clientName=manual.client_name||t.client_name||item.client_name||'';
-   // O número do contrato não é usado como chave de associação.
-   // Primeiro localiza pelo nome exato; se houver mais de um contrato para o cliente,
-   // usa o valor do contrato para distinguir a compra.
-   const value=numericValue(manual.contract_value??t.contract_value);
    const sameClient=(allContracts||[]).filter(c=>normalizedText(c.clients?.name)===normalizedText(clientName));
-   let matched=sameClient;
-   if(sameClient.length>1){
-    if(value===null){skipped++;addIssue(`${clientName||item.source_list_name}: mais de um contrato para o cliente e valor não identificado; associação não realizada`);continue}
-    const cents=n=>Math.round(Number(n)*100);
-    matched=sameClient.filter(c=>c.contract_value!==null&&c.contract_value!==undefined&&c.contract_value!==''&&cents(c.contract_value)===cents(value));
+   const refsRaw=manual.contract_references??t.contract_references??item.contract_references??[];
+   const refs=referenceTokens(refsRaw);
+   let matched=[];
+   if(refs.size){
+    // Uma lista pode conter vários contratos. Associa somente contratos do cliente
+    // cujos números estejam explicitamente presentes na lista de origem.
+    matched=sameClient.filter(c=>{
+     const full=normalizedText(c.contract_number);
+     const parts=splitContractNumber(c.contract_number);
+     return !!full&&(refs.has(full)||(parts.length>1&&parts.every(part=>refs.has(part))));
+    });
+    if(!matched.length){skipped++;addIssue(`${clientName||item.source_list_name}: nenhum contrato da lista foi localizado para este cliente; associação não realizada`);continue}
+   }else if(sameClient.length===1){
+    // Compatibilidade para registros antigos sem números extraídos na fila.
+    matched=sameClient;
+   }else{
+    skipped++;addIssue(`${clientName||item.source_list_name}: lista sem números de contrato e cliente com mais de um contrato; associação não realizada`);continue;
    }
-   if(matched.length!==1){
-    skipped++;
-    addIssue(`${clientName||item.source_list_name}: ${matched.length>1?'mais de um registro com o mesmo nome e valor':'cliente/valor não localizado de forma única'}; associação não realizada`);
-    continue;
-   }
+   const matchedIds=new Set(matched.map(c=>c.id));
+   if(matchedIds.size!==matched.length){skipped++;addIssue(`${clientName||item.source_list_name}: contrato repetido na correspondência; associação não realizada`);continue}
    matchedLists++;
    const stages=[...new Set((Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean))];
    const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
@@ -298,6 +304,7 @@ async function syncQueueToContracts(){
    const address=manual.work_address??t.work_address;
    const trelloOffice=t.office_name;
    const office=Object.prototype.hasOwnProperty.call(manual,'office_name')&&manual.office_name?String(manual.office_name).trim():cleanOfficeName(trelloOffice);
+   const value=numericValue(manual.contract_value??t.contract_value);
    for(const c of matched){
     const contractPatch={};
     if(stage)contractPatch.current_stage=stage;
@@ -324,23 +331,23 @@ async function syncQueueToContracts(){
    }
   }
   await loadContracts();
-  const summary=`Atualização concluída: ${matchedLists} registro(s) relacionado(s), ${updatedContracts} contrato(s) atualizado(s), ${updatedClients} gestora(s) atualizada(s)${skipped?`, ${skipped} sem correspondência`:''}.`;
+  const summary=`Atualização concluída: ${matchedLists} lista(s) relacionada(s), ${updatedContracts} contrato(s) atualizado(s), ${updatedClients} gestora(s) atualizada(s)${skipped?`, ${skipped} lista(s) sem correspondência`:''}.`;
   $('listMsg').textContent=issues.length?summary+' Atenção: '+issues.join(' · '):summary;
  }catch(err){$('listMsg').textContent='Falha na atualização automática: '+(err.message||String(err));await loadContracts();$('listMsg').textContent='Falha na atualização automática: '+(err.message||String(err))}
  finally{button.disabled=false;button.textContent='Atualizar carteira'}
 }
 function sourceSellerFromQueueRows(queueRows, contract){
  const clientName=normalizedText(contract.clients?.name);
- const contractValue=numericValue(contract.contract_value);
- const cents=n=>n===null?null:Math.round(Number(n)*100);
+ const contractParts=String(contract.contract_number??'').trim().split(/[|;,/]+/).map(x=>normalizedText(x)).filter(Boolean);
  for(const row of (queueRows||[])){
   const extracted=parseJsonObject(row.extracted_data);
   const trello=parseJsonObject(extracted.trello);
-  const rowClient=normalizedText(extracted.manual?.client_name??trello.client_name??row.client_name??'');
-  const rowValue=numericValue(extracted.manual?.contract_value??trello.contract_value);
-  if(clientName&&rowClient===clientName&&contractValue!==null&&rowValue!==null&&cents(contractValue)===cents(rowValue)){
-   return trello.source_seller||null;
-  }
+  const manual=parseJsonObject(extracted.manual);
+  const rowClient=normalizedText(manual.client_name??trello.client_name??row.client_name??'');
+  if(!clientName||rowClient!==clientName)continue;
+  const refs=referenceTokens(manual.contract_references??trello.contract_references??row.contract_references??[]);
+  const full=normalizedText(contract.contract_number);
+  if((full&&refs.has(full))||(contractParts.length&&contractParts.every(part=>refs.has(part))))return trello.source_seller||null;
  }
  return null;
 }
