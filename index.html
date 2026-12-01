@@ -254,6 +254,26 @@ function referenceTokens(value){
  });
  return out;
 }
+
+function extractListContractReferences(...values){
+ const refs=new Set();
+ values.forEach(value=>{
+  referenceTokens(value).forEach(token=>refs.add(token));
+  const text=Array.isArray(value)?value.join(' '):String(value??'');
+  // Números com 4 a 10 dígitos encontrados no título/lista também são referências candidatas.
+  (text.match(/\\b\\d{4,10}\\b/g)||[]).forEach(number=>refs.add(normalizedText(number)));
+ });
+ return refs;
+}
+function cleanListClientName(value){
+ return String(value??'')
+  .replace(/\\b\\d{4,10}\\b/g,' ')
+  .replace(/[|;,/]+/g,' ')
+  .replace(/\\s+/g,' ')
+  .trim()
+  .replace(/[–—-]+$/,'')
+  .trim();
+}
 async function syncQueueToContracts(){
  const button=$('refresh');button.disabled=true;button.textContent='Atualizando...';
  try{
@@ -270,10 +290,14 @@ async function syncQueueToContracts(){
    const extracted=parseJsonObject(item.extracted_data);
    const t=parseJsonObject(extracted.trello);
    const manual=parseJsonObject(extracted.manual);
-   const clientName=manual.client_name||t.client_name||item.client_name||'';
-   const sameClient=(allContracts||[]).filter(c=>normalizedText(c.clients?.name)===normalizedText(clientName));
-   const refsRaw=manual.contract_references??t.contract_references??item.contract_references??[];
-   const refs=referenceTokens(refsRaw);
+   const clientCandidates=[manual.client_name,t.client_name,item.client_name,item.source_list_name]
+    .map(cleanListClientName).filter(Boolean);
+   const clientName=manual.client_name||t.client_name||item.client_name||item.source_list_name||'';
+   const sameClient=(allContracts||[]).filter(c=>clientCandidates.some(name=>normalizedText(c.clients?.name)===normalizedText(name)));
+   const refs=extractListContractReferences(
+    manual.contract_references,t.contract_references,item.contract_references,
+    t.contract_number,manual.contract_number,item.source_list_name
+   );
    let matched=[];
    if(refs.size){
     // Uma lista pode conter vários contratos. Associa somente contratos do cliente
@@ -281,7 +305,7 @@ async function syncQueueToContracts(){
     matched=sameClient.filter(c=>{
      const full=normalizedText(c.contract_number);
      const parts=splitContractNumber(c.contract_number);
-     return !!full&&(refs.has(full)||(parts.length>1&&parts.every(part=>refs.has(part))));
+     return !!full&&(refs.has(full)||parts.some(part=>refs.has(part)));
     });
     if(!matched.length){skipped++;addIssue(`${clientName||item.source_list_name}: nenhum contrato da lista foi localizado para este cliente; associação não realizada`);continue}
    }else if(sameClient.length===1){
@@ -343,11 +367,15 @@ function sourceSellerFromQueueRows(queueRows, contract){
   const extracted=parseJsonObject(row.extracted_data);
   const trello=parseJsonObject(extracted.trello);
   const manual=parseJsonObject(extracted.manual);
-  const rowClient=normalizedText(manual.client_name??trello.client_name??row.client_name??'');
-  if(!clientName||rowClient!==clientName)continue;
-  const refs=referenceTokens(manual.contract_references??trello.contract_references??row.contract_references??[]);
+  const rowClientCandidates=[manual.client_name,trello.client_name,row.client_name,row.source_list_name]
+   .map(cleanListClientName).filter(Boolean).map(normalizedText);
+  if(!clientName||!rowClientCandidates.includes(clientName))continue;
+  const refs=extractListContractReferences(
+   manual.contract_references,trello.contract_references,row.contract_references,
+   trello.contract_number,manual.contract_number,row.source_list_name
+  );
   const full=normalizedText(contract.contract_number);
-  if((full&&refs.has(full))||(contractParts.length&&contractParts.every(part=>refs.has(part))))return trello.source_seller||null;
+  if((full&&refs.has(full))||(contractParts.length&&contractParts.some(part=>refs.has(part))))return trello.source_seller||null;
  }
  return null;
 }
