@@ -700,7 +700,16 @@ $('showPlanning').addEventListener('click',()=>{$('portfolioView').classList.add
 $('holidayForm').addEventListener('submit',async e=>{
  e.preventDefault();const start=$('holidayDate').value,end=$('holidayEndDate').value,name=$('holidayName').value.trim();
  if(end<start){$('holidayMsg').textContent='A data final não pode ser anterior à inicial.';return}
- const rows=[];for(let d=parseLocalDate(start);d<=parseLocalDate(end);d=addDays(d,1))rows.push({holiday_date:dateKey(d),name});
+ const rows=[];for(let d=parseLocalDate(start);d<=parseLocalDate(end);d=addDays(d,1))rows.push({
+  holiday_date:dateKey(d),
+  name,
+  scope:'Municipal',
+  country:'BR',
+  state:'SP',
+  municipality:'São Paulo',
+  source:'Cadastro manual - recesso/bloqueio da loja',
+  active:true
+ });
  const {error}=await db.from('business_holidays').upsert(rows,{onConflict:'holiday_date'});
  if(error){$('holidayMsg').textContent='Erro ao cadastrar bloqueio: '+error.message;return}
  $('holidayForm').reset();$('holidayMsg').textContent=`Bloqueio cadastrado de ${formatDate(start)} a ${formatDate(end)}.`;await loadPlanning();
