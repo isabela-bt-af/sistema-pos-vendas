@@ -143,11 +143,13 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
  <div class="panel">
   <h2>Novo agendamento</h2>
   <form id="planningForm"><div class="grid">
-   <label>Data<input type="date" id="planDate" min="2027-01-01" required></label>
+   <label>Data inicial<input type="date" id="planDate" min="2027-01-01" required></label>
+   <label>Data final<input type="date" id="planEndDate" min="2027-01-01" required></label>
    <label>Equipe / atividade<select id="planResource" required></select></label>
-   <label>Período<select id="planPeriod"><option value="Manhã">Manhã</option><option value="Tarde">Tarde</option></select></label>
+   <label>Período<select id="planPeriod"><option value="Manhã">Manhã</option><option value="Tarde">Tarde</option><option value="Dia Todo">Dia Todo</option></select></label>
    <label>Cliente / contrato<select id="planContract" required><option value="">Selecione o cliente e contrato</option></select></label>
    <label>Tipo de serviço<select id="planService" required><option>Montagem</option><option>Assistência</option><option>Finalização</option><option>E&R</option><option>Entrega de Material</option><option>Vistoria Pós-Montagem</option></select></label>
+   <label>Status<select id="planStatus"><option value="Programado">Programado</option><option value="Confirmado">Confirmado</option></select></label>
    <label>Observações<input id="planNotes" placeholder="Opcional"></label>
   </div><div class="actions"><button class="primary" type="submit">Salvar agendamento</button><button type="button" id="cancelPlanEdit" class="hidden">Cancelar edição</button><span id="planFormMsg" class="muted"></span></div><input type="hidden" id="planId"></form>
  </div>
