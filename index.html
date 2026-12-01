@@ -118,10 +118,10 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <div class="dashboard-panel owner-panel owner-vitoria-panel"><h3><span class="owner-dot vitoria-dot"></span>Vitória</h3><div class="owner-total"><strong id="dashVitoriaTotal">—</strong><span>Total de clientes</span></div><div class="owner-stats"><div><span>Em montagem</span><strong id="dashVitoriaAssembly">—</strong></div><div><span>Em finalização</span><strong id="dashVitoriaFinalization">—</strong></div></div></div>
 </div>
 </section>
-<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de contratos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
 <div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele</button><button class="tab" data-owner="Vitória">Vitória</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
-<th>Cliente</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>Certificado de garantia</th><th>PCP</th><th>Observações</th><th>Ações</th>
+<th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>Certificado de garantia</th><th>PCP</th><th>Observações</th><th>Ações</th>
 </tr></thead><tbody id="rows"><tr><td colspan="13">Carregando...</td></tr></tbody></table></div>
 <div id="listMsg" class="muted" style="margin-top:10px"></div></section></section>
 <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
@@ -254,26 +254,6 @@ function referenceTokens(value){
  });
  return out;
 }
-
-function extractListContractReferences(...values){
- const refs=new Set();
- values.forEach(value=>{
-  referenceTokens(value).forEach(token=>refs.add(token));
-  const text=Array.isArray(value)?value.join(' '):String(value??'');
-  // Números com 4 a 10 dígitos encontrados no título/lista também são referências candidatas.
-  (text.match(/\\b\\d{4,10}\\b/g)||[]).forEach(number=>refs.add(normalizedText(number)));
- });
- return refs;
-}
-function cleanListClientName(value){
- return String(value??'')
-  .replace(/\\b\\d{4,10}\\b/g,' ')
-  .replace(/[|;,/]+/g,' ')
-  .replace(/\\s+/g,' ')
-  .trim()
-  .replace(/[–—-]+$/,'')
-  .trim();
-}
 async function syncQueueToContracts(){
  const button=$('refresh');button.disabled=true;button.textContent='Atualizando...';
  try{
@@ -290,14 +270,10 @@ async function syncQueueToContracts(){
    const extracted=parseJsonObject(item.extracted_data);
    const t=parseJsonObject(extracted.trello);
    const manual=parseJsonObject(extracted.manual);
-   const clientCandidates=[manual.client_name,t.client_name,item.client_name,item.source_list_name]
-    .map(cleanListClientName).filter(Boolean);
-   const clientName=manual.client_name||t.client_name||item.client_name||item.source_list_name||'';
-   const sameClient=(allContracts||[]).filter(c=>clientCandidates.some(name=>normalizedText(c.clients?.name)===normalizedText(name)));
-   const refs=extractListContractReferences(
-    manual.contract_references,t.contract_references,item.contract_references,
-    t.contract_number,manual.contract_number,item.source_list_name
-   );
+   const clientName=manual.client_name||t.client_name||item.client_name||'';
+   const sameClient=(allContracts||[]).filter(c=>normalizedText(c.clients?.name)===normalizedText(clientName));
+   const refsRaw=manual.contract_references??t.contract_references??item.contract_references??[];
+   const refs=referenceTokens(refsRaw);
    let matched=[];
    if(refs.size){
     // Uma lista pode conter vários contratos. Associa somente contratos do cliente
@@ -305,7 +281,7 @@ async function syncQueueToContracts(){
     matched=sameClient.filter(c=>{
      const full=normalizedText(c.contract_number);
      const parts=splitContractNumber(c.contract_number);
-     return !!full&&(refs.has(full)||parts.some(part=>refs.has(part)));
+     return !!full&&(refs.has(full)||(parts.length>1&&parts.every(part=>refs.has(part))));
     });
     if(!matched.length){skipped++;addIssue(`${clientName||item.source_list_name}: nenhum contrato da lista foi localizado para este cliente; associação não realizada`);continue}
    }else if(sameClient.length===1){
@@ -367,15 +343,11 @@ function sourceSellerFromQueueRows(queueRows, contract){
   const extracted=parseJsonObject(row.extracted_data);
   const trello=parseJsonObject(extracted.trello);
   const manual=parseJsonObject(extracted.manual);
-  const rowClientCandidates=[manual.client_name,trello.client_name,row.client_name,row.source_list_name]
-   .map(cleanListClientName).filter(Boolean).map(normalizedText);
-  if(!clientName||!rowClientCandidates.includes(clientName))continue;
-  const refs=extractListContractReferences(
-   manual.contract_references,trello.contract_references,row.contract_references,
-   trello.contract_number,manual.contract_number,row.source_list_name
-  );
+  const rowClient=normalizedText(manual.client_name??trello.client_name??row.client_name??'');
+  if(!clientName||rowClient!==clientName)continue;
+  const refs=referenceTokens(manual.contract_references??trello.contract_references??row.contract_references??[]);
   const full=normalizedText(contract.contract_number);
-  if((full&&refs.has(full))||(contractParts.length&&contractParts.some(part=>refs.has(part))))return trello.source_seller||null;
+  if((full&&refs.has(full))||(contractParts.length&&contractParts.every(part=>refs.has(part))))return trello.source_seller||null;
  }
  return null;
 }
@@ -400,33 +372,44 @@ async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
 const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,clients(name,portfolio_owner)').order('created_at',{ascending:false});
 if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar os contratos.</td></tr>';$('listMsg').textContent=error.message;return}
-const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('client_name,contract_references,extracted_data,source_list_name').order('updated_at',{ascending:false});
-if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar vendedores: '+queueError.message;}
+const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name').order('updated_at',{ascending:false});
+if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
 const allData=(data||[]).map(c=>({...c,source_seller:sourceSellerFromQueueRows(queueRows||[],c)}));
 renderDashboard(allData);
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
-const visibleData=(currentOwner==='todos'?allData:allData.filter(c=>c.clients?.portfolio_owner===currentOwner)).slice().sort((a,b)=>{
- const stageDiff=(stageOrder[a.current_stage]||99)-(stageOrder[b.current_stage]||99);
- if(stageDiff!==0)return stageDiff;
- return String(a.clients?.name||'').localeCompare(String(b.clients?.name||''),'pt-BR',{sensitivity:'base'});
-});
-if(!visibleData.length){$('rows').innerHTML='<tr><td colspan="13">Nenhum contrato atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 contrato(s) · 0 cliente(s) único(s)';return}
-$('rows').innerHTML=visibleData.map(c=>`<tr>
-<td><button class="client-name" data-open-contract="${esc(c.id)}">${esc(c.clients?.name)}</button></td>
-<td>${esc(c.source_seller||'—')}</td>
- <td>${stageBadge(c.current_stage)}</td>
-<td>${c.clients?.portfolio_owner?`<span class="owner-badge ${c.clients.portfolio_owner==='Gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(c.clients.portfolio_owner)}</span>`:'—'}</td>
-<td>${c.trello_url?`<a class="trello-link" href="${esc(c.trello_url)}" target="_blank" rel="noopener noreferrer">Abrir Trello ↗</a>`:'—'}</td>
-<td>${daysInPortfolio(c.assembly_started_at)}</td><td>${money(c.contract_value)}</td><td>${esc(c.office_name||'—')}</td>
-<td>${formatDate(c.inspection_date)}</td><td>${formatDate(c.warranty_certificate_attached_at)}</td>
-<td>${c.pcp_completed?'Concluído':'Pendente'}</td><td class="obs-cell">${esc(c.contract_notes||'—')}</td>
-<td><div class="row-actions"><button data-edit-contract="${esc(c.id)}">Editar</button><button class="danger" data-delete-contract="${esc(c.id)}">Excluir</button></div></td>
-</tr>${expandedContractId===c.id?`<tr class="detail-row"><td colspan="13"><div id="timeline-${esc(c.id)}">Carregando linha do tempo...</div></td></tr>`:''}`).join('');
-$('listMsg').textContent=`${visibleData.length} contrato(s) · ${new Set(visibleData.map(c=>c.client_id).filter(Boolean)).size} cliente(s) único(s)`;
-document.querySelectorAll('[data-open-contract]').forEach(b=>b.addEventListener('click',()=>toggleTimeline(b.dataset.openContract)));
+// Cada registro da fila representa uma lista/pedido do Trello. Números múltiplos
+// dentro da mesma lista são reunidos no mesmo pedido, sem somar valores repetidos.
+const orders=[];const assigned=new Set();
+for(const q of (queueRows||[])){
+ const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+ const clientName=m.client_name??t.client_name??q.client_name??'';
+ const clientKey=normalizedText(clientName);const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
+ if(!clientKey||!refs.size)continue;
+ const matches=allData.filter(c=>!assigned.has(c.id)&&normalizedText(c.clients?.name)===clientKey&&(()=>{const full=normalizedText(c.contract_number);const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);return refs.has(full)||(parts.length>1&&parts.every(x=>refs.has(x)))})());
+ if(!matches.length)continue;
+ matches.forEach(c=>assigned.add(c.id));
+ const first=matches[0];
+ orders.push({key:String(q.trello_list_id||q.id),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:first.trello_url||t.url||null,office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:matches.map(c=>c.assembly_started_at).find(Boolean)});
+}
+// Registros ainda sem associação a uma lista válida ficam visíveis individualmente;
+// nenhuma informação ou contrato é excluído da carteira.
+for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:[c.contract_number].filter(Boolean),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:c.assembly_started_at});}}
+const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
+let visibleGroups=[...clientGroups.values()].filter(g=>currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner));
+visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
+if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="13">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
+$('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr>
+<td><strong>${esc(g.client||'—')}</strong><div class="muted">${os.length} pedido(s) · ${os.reduce((n,o)=>n+o.contracts.length,0)} número(s) de contrato</div></td>
+<td>${cell(o=>esc(o.seller||'—'))}</td><td>${cell(o=>stageBadge(o.stage))}</td>
+<td>${first.manager?`<span class="owner-badge ${first.manager==='Gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(first.manager)}</span>`:'—'}</td>
+<td>${cell(o=>o.trello?`<a class="trello-link" href="${esc(o.trello)}" target="_blank" rel="noopener noreferrer">Abrir pedido ↗</a>`:'—')}</td>
+<td>${cell(o=>daysInPortfolio(o.start))}</td><td>${cell(o=>money(o.value))}</td><td>${cell(o=>esc(o.office||'—'))}</td>
+<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>formatDate(o.warranty))}</td><td>${cell(o=>o.pcp?'Concluído':'Pendente')}</td><td class="obs-cell">${cell(o=>esc(o.notes||'—'))}</td>
+<td>${os.map((o,i)=>`<div class="row-actions" style="padding:4px 0"><button data-edit-contract="${esc(o.contracts[0].id)}">Editar pedido ${i+1}</button></div>`).join('')}</td>
+</tr>`}).join('');
+const visibleOrders=visibleGroups.reduce((n,g)=>n+g.orders.length,0);
+$('listMsg').textContent=`${visibleOrders} pedido(s) · ${visibleGroups.length} cliente(s) único(s) · ${allData.length} contrato(s) preservados no cadastro`;
 document.querySelectorAll('[data-edit-contract]').forEach(b=>b.addEventListener('click',()=>editContract(b.dataset.editContract)));
-document.querySelectorAll('[data-delete-contract]').forEach(b=>b.addEventListener('click',()=>deleteContract(b.dataset.deleteContract)));
-if(expandedContractId)loadTimeline(expandedContractId);
 }
 
 async function editContract(id){
