@@ -70,7 +70,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .obs-cell{min-width:180px;max-width:260px}
  
 .planning-legend{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.planning-legend span{padding:6px 9px;border-radius:6px;font-size:11px}
-.calendar-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}.planning-grid{border-collapse:collapse;min-width:1900px;width:100%;font-size:11px}.planning-grid th,.planning-grid td{border:1px solid #e4e1dc;padding:4px;text-align:center;vertical-align:top}.planning-grid th{position:sticky;top:0;background:#f8f7f4;z-index:2}.planning-grid .resource-head{color:#fff;font-size:14px;min-width:150px}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px}.planning-grid .day-col{min-width:52px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{min-width:74px;height:64px}.planning-grid tr.blocked td{background:#dedede!important;color:#777}.planning-grid tr.blocked .day-col{background:#c9c9c9}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:block;border-radius:5px;padding:5px;margin:2px 0;color:#222;text-align:center;overflow-wrap:anywhere;font-size:10px}.plan-item button{font-size:9px;padding:2px 4px;margin:2px;border:0;background:#ffffffa8}.plan-item.programado{outline:1px solid #c9a45c}.plan-item.confirmado{outline:2px solid #4f8a58}.plan-item .plan-status{display:inline-block;font-size:9px;font-weight:bold;margin-top:3px;padding:2px 5px;border-radius:8px;background:#ffffffb8}.plan-item.confirmado .plan-status{color:#286238}.plan-item.programado .plan-status{color:#8a641b}.plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:10px;font-weight:bold}.planning-grid .resource-head:nth-child(2){background:#155461}
+.calendar-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}.planning-grid{border-collapse:collapse;min-width:1900px;width:100%;font-size:11px}.planning-grid th,.planning-grid td{border:1px solid #e4e1dc;padding:4px;text-align:center;vertical-align:top}.planning-grid th{position:sticky;top:0;background:#f8f7f4;z-index:2}.planning-grid .resource-head{color:#fff;font-size:14px;min-width:150px}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{min-width:74px;height:64px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:block;border-radius:5px;padding:5px;margin:2px 0;color:#222;text-align:center;overflow-wrap:anywhere;font-size:10px}.plan-item button{font-size:9px;padding:2px 4px;margin:2px;border:0;background:#ffffffa8}.plan-item.programado{outline:1px solid #c9a45c}.plan-item.confirmado{outline:2px solid #4f8a58}.plan-item .plan-status{display:inline-block;font-size:9px;font-weight:bold;margin-top:3px;padding:2px 5px;border-radius:8px;background:#ffffffb8}.plan-item.confirmado .plan-status{color:#286238}.plan-item.programado .plan-status{color:#8a641b}.plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
 @media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1750px}}
 \n@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
 @media(max-width:650px){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -133,7 +133,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
  <div class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
    <div><h2 style="margin:0">Calendário de Planejamento</h2><div class="muted">Agendamento manual · início em janeiro de 2027</div></div>
-   <div class="actions" style="margin:0"><button type="button" id="prevMonth">‹ Mês anterior</button><strong id="monthLabel" style="min-width:150px;text-align:center"></strong><button type="button" id="nextMonth">Próximo mês ›</button><button type="button" class="primary" id="newPlanning">+ Novo agendamento</button></div>
+   <div class="actions" style="margin:0"><button type="button" id="prevMonth">‹ Anterior</button><strong id="monthLabel" style="min-width:190px;text-align:center"></strong><button type="button" id="nextMonth">Próximo ›</button><button type="button" class="primary" id="viewMonth">Mês</button><button type="button" id="viewWeek">Semana</button><button type="button" class="primary" id="newPlanning">+ Novo agendamento</button></div>
   </div>
   <div class="muted" style="margin:12px 0">↻ indica o dia de rodízio da equipe. Sábados, domingos e feriados aparecem bloqueados para atendimento.</div>
   <div class="planning-legend"><span class="svc-montagem">Montagem</span><span class="svc-assistencia">Assistência</span><span class="svc-finalizacao">Finalização</span><span class="svc-er">E&R</span><span class="svc-entrega">Entrega de Material</span><span class="svc-vistoria">Vistoria Pós-Montagem</span></div>
@@ -526,7 +526,7 @@ ${next?`<div class="next-date"><strong>Previsão de conclusão:</strong> ${forma
 // Módulo Planejamento — intervalos, validação por equipe e histórico
 const ROTATION_DAYS={Osvaldo:4,Pedro:3,Wellington:4,Wilson:2,Caique:5,Freelancer:null,Josimar:3,Marcelo:4};
 let planTeams=[],planContracts=[];
-let planMonth=new Date(2027,0,1),planEntries=[],customHolidays=[];
+let planMonth=new Date(2027,0,1),planEntries=[],customHolidays=[],planningViewMode='month';
 const weekdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const serviceClass={'Montagem':'montagem','Assistência':'assistencia','Finalização':'finalizacao','E&R':'er','Entrega de Material':'entrega','Vistoria Pós-Montagem':'vistoria'};
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
@@ -585,20 +585,30 @@ async function findPlanningConflict(payload,excludeId){
   periodsConflict(e.period,payload.period));
 }
 function renderPlanning(){
- const y=planMonth.getFullYear(),m=planMonth.getMonth(),monthName=planMonth.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
- $('monthLabel').textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1);
- const days=new Date(y,m+1,0).getDate(),resources=orderedPlanTeams();
+ const resources=orderedPlanTeams();
+ const monthName=planMonth.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ let dates=[];
+ if(planningViewMode==='week'){
+  const first=new Date(planMonth);first.setDate(first.getDate()-((first.getDay()+6)%7));
+  dates=Array.from({length:7},(_,i)=>addDays(first,i));
+  $('monthLabel').textContent=`${formatDate(dateKey(first))} a ${formatDate(dateKey(dates[6]))}`;
+ }else{
+  const y=planMonth.getFullYear(),m=planMonth.getMonth();
+  $('monthLabel').textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1);
+  dates=Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>new Date(y,m,i+1));
+ }
+ $('viewMonth').classList.toggle('primary',planningViewMode==='month');
+ $('viewWeek').classList.toggle('primary',planningViewMode==='week');
  let html='<table class="planning-grid"><thead><tr><th rowspan="2" class="day-col">Dia</th>';
  for(const r of resources){const day=ROTATION_DAYS[r.name]??null;const rot=day?`<span class="rotation">↻ ${weekdays[day]}</span>`:'';html+=`<th colspan="2" class="resource-head" style="background:${r.name==='Josimar'?'#8e7cc3':r.name==='Marcelo'?'#93c47d':r.category==='Entrega de Material'?'#dd806c':r.category==='Vistoria Pós-Montagem'?'#c27ba0':'#155461'}">${esc(r.name)}${rot}</th>`}
  html+='</tr><tr>';for(let i=0;i<resources.length;i++)html+='<th class="period-head">MANHÃ</th><th class="period-head">TARDE</th>';html+='</tr></thead><tbody>';
- for(let day=1;day<=days;day++){
-  const date=new Date(y,m,day),key=dateKey(date),blocked=isBlocked(date),holiday=holidayFor(date),dow=date.getDay();
-  html+=`<tr class="${blocked?'blocked':''}"><th class="day-col">${String(day).padStart(2,'0')}<br><small>${weekdays[dow].slice(0,3)}</small>${holiday?`<div class="blocked-label">${esc(holiday.name)}</div>`:''}${blocked&&!holiday?'<div class="blocked-label">Sem atendimento</div>':''}</th>`;
+ for(const date of dates){
+  const key=dateKey(date),blocked=isBlocked(date),holiday=holidayFor(date),dow=date.getDay();
+  html+=`<tr class="${blocked?'blocked':''}"><th class="day-col">${String(date.getDate()).padStart(2,'0')}<br><small>${weekdays[dow].slice(0,3)}</small>${holiday?`<div class="blocked-label">${esc(holiday.name)}</div>`:''}${blocked&&!holiday?'<div class="blocked-label">Sem atendimento</div>':''}</th>`;
   for(const r of resources){
    for(const period of ['Manhã','Tarde']){
     if(blocked){html+='<td class="slot"><span class="blocked-label">—</span></td>';continue}
-    const entries=planEntries.filter(e=>(e.start_date||e.service_date)<=key&&(e.end_date||e.service_date)>=key&&e.team_id===r.id&&
-      (e.period==='Dia Todo'||e.period===period)&&e.status!=='Cancelado');
+    const entries=planEntries.filter(e=>(e.start_date||e.service_date)<=key&&(e.end_date||e.service_date)>=key&&e.team_id===r.id&&(e.period==='Dia Todo'||e.period===period)&&e.status!=='Cancelado');
     const rotation=(ROTATION_DAYS[r.name]??null)===dow?'<div style="font-size:10px;color:#9a6a00;font-weight:bold">↻</div>':'';
     html+=`<td class="slot">${rotation}${entries.map(e=>{
       const client=e.contracts?.clients?.name||'Cliente',contract=e.contracts?.contract_number?` · ${e.contracts.contract_number}`:'';
@@ -617,15 +627,17 @@ function renderPlanning(){
 }
 async function loadPlanning(){
  $('planningMsg').textContent='Carregando planejamento...';
- const monthStart=`${planMonth.getFullYear()}-${String(planMonth.getMonth()+1).padStart(2,'0')}-01`,monthEnd=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth()+1,0));
+ let rangeStart,rangeEnd;
+ if(planningViewMode==='week'){const monday=new Date(planMonth);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));rangeStart=dateKey(monday);rangeEnd=dateKey(addDays(monday,6));}
+ else{rangeStart=`${planMonth.getFullYear()}-${String(planMonth.getMonth()+1).padStart(2,'0')}-01`;rangeEnd=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth()+1,0));}
  const [p,h,t,c]=await Promise.all([
-  db.from('planning_entries').select('id,contract_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name))').neq('status','Cancelado').lte('start_date',monthEnd).gte('end_date',monthStart).order('start_date'),
+  db.from('planning_entries').select('id,contract_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name))').neq('status','Cancelado').lte('start_date',rangeEnd).gte('end_date',rangeStart).order('start_date'),
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
   db.from('contracts').select('id,contract_number,clients(name)').order('contract_number')
  ]);
  if(p.error){$('planningMsg').textContent='Erro ao carregar agendamentos: '+p.error.message;planEntries=[];}
- else{planEntries=p.data||[];$('planningMsg').textContent=`${planEntries.length} agendamento(s) ativo(s) neste mês.`;}
+ else{planEntries=p.data||[];$('planningMsg').textContent=`${planEntries.length} agendamento(s) ativo(s) neste período.`;}
  if(h.error){customHolidays=[];}else customHolidays=(h.data||[]).map(x=>({date:x.holiday_date,name:x.name,id:x.id}));
  if(t.error){planTeams=[];$('planningMsg').textContent+=' · Erro ao carregar equipes: '+t.error.message;}else planTeams=t.data||[];
  if(c.error){planContracts=[];$('planningMsg').textContent+=' · Erro ao carregar contratos: '+c.error.message;}else planContracts=c.data||[];
@@ -679,8 +691,10 @@ $('planningForm').addEventListener('submit',async e=>{
 $('cancelPlanEdit').addEventListener('click',resetPlanningForm);
 $('planDate').addEventListener('change',()=>{if(!$('planEndDate').value||$('planEndDate').value<$('planDate').value)$('planEndDate').value=$('planDate').value;});
 $('newPlanning').addEventListener('click',()=>{$('planDate').value=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));$('planEndDate').value=$('planDate').value;$('planContract').focus();$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});});
-$('prevMonth').addEventListener('click',()=>{const d=new Date(planMonth.getFullYear(),planMonth.getMonth()-1,1);if(d<new Date(2027,0,1))return;planMonth=d;loadPlanning();});
-$('nextMonth').addEventListener('click',()=>{planMonth=new Date(planMonth.getFullYear(),planMonth.getMonth()+1,1);loadPlanning();});
+$('prevMonth').addEventListener('click',()=>{const d=planningViewMode==='week'?addDays(planMonth,-7):new Date(planMonth.getFullYear(),planMonth.getMonth()-1,1);if(d<new Date(2027,0,1))return;planMonth=d;loadPlanning();});
+$('nextMonth').addEventListener('click',()=>{planMonth=planningViewMode==='week'?addDays(planMonth,7):new Date(planMonth.getFullYear(),planMonth.getMonth()+1,1);loadPlanning();});
+$('viewMonth').addEventListener('click',()=>{planningViewMode='month';loadPlanning();});
+$('viewWeek').addEventListener('click',()=>{planningViewMode='week';loadPlanning();});
 $('showPortfolio').addEventListener('click',()=>{$('portfolioView').classList.remove('hidden');$('planningView').classList.add('hidden');$('showPortfolio').classList.add('active');$('showPlanning').classList.remove('active');});
 $('showPlanning').addEventListener('click',()=>{$('portfolioView').classList.add('hidden');$('planningView').classList.remove('hidden');$('showPlanning').classList.add('active');$('showPortfolio').classList.remove('active');loadPlanning();});
 $('holidayForm').addEventListener('submit',async e=>{
