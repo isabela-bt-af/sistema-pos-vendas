@@ -120,8 +120,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .plan-hover-details button:hover{background:#e8eef5}
 .plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
 @media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1750px}}
-
-@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
+\n@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
 @media(max-width:650px){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){header{padding:15px}.grid{grid-template-columns:1fr}main{margin:16px auto}.panel{padding:15px}.stage-head{align-items:flex-start}.stage-meta{gap:8px;display:grid}}
 
@@ -177,7 +176,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
 <div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted">Cadastro central · acesso compartilhado</div></div>
-<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button></div>
+<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button></div>
 <div id="portfolioView">
 <section class="panel" id="newContractPanel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -274,35 +273,6 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
   <div id="astecaMsg" class="muted" style="margin-top:10px"></div>
  </div>
 </section></section>
-
-<section id="deliveriesView" class="hidden">
- <div class="panel">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-   <div><h2 style="margin:0">Controle de Entregas e Retiradas de OCs</h2><div class="muted">Acompanhamento de entregas, retiradas e notas fiscais</div></div>
-   <div class="actions"><button type="button" id="toggleDeliveryForm" class="primary">+ Novo registro</button><label class="button" style="margin:0">Importar CSV<input id="deliveryImportFile" type="file" accept=".csv,text/csv" style="display:none"></label></div>
-  </div>
-  <div class="grid" style="margin-top:16px">
-   <label>Pesquisar cliente<input id="deliverySearch" type="search" placeholder="Nome do cliente ou número da OC"></label>
-   <label>Tipo<select id="deliveryTypeFilter"><option value="">Todos</option><option>ENTREGA</option><option>RETIRADA</option></select></label>
-   <label>Status<select id="deliveryStatusFilter"><option value="">Todos</option><option>Pendente</option><option>Programado</option><option>Concluído</option><option>Cancelado</option></select></label>
-  </div>
-  <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>OC 136</th><th>OC Asteca</th><th>NF</th><th>Tipo</th><th>Data prevista</th><th>Status</th><th>Observações</th><th>Ações</th></tr></thead><tbody id="deliveryRows"><tr><td colspan="9">Carregando...</td></tr></tbody></table></div>
-  <div id="deliveryMsg" class="muted" style="margin-top:10px"></div>
- </div>
- <section class="panel hidden" id="deliveryFormPanel">
-  <h2 id="deliveryFormTitle">Novo registro</h2>
-  <form id="deliveryForm"><input type="hidden" id="deliveryId"><div class="grid">
-   <label>Cliente<input id="deliveryClient" required></label>
-   <label>OC 136<input id="deliveryOc136"></label>
-   <label>OC Asteca<input id="deliveryOcAsteca"></label>
-   <label>NF<input id="deliveryNF"></label>
-   <label>Tipo<select id="deliveryType" required><option value="ENTREGA">Entrega</option><option value="RETIRADA">Retirada</option></select></label>
-   <label>Data prevista<input id="deliveryDate" type="date"></label>
-   <label>Status<select id="deliveryStatus"><option>Pendente</option><option>Programado</option><option>Concluído</option><option>Cancelado</option></select></label>
-   <label style="grid-column:1/-1">Observações<textarea id="deliveryNotes"></textarea></label>
-  </div><div class="actions"><button class="primary" type="submit">Salvar registro</button><button type="button" id="cancelDeliveryEdit">Cancelar</button><span id="deliveryFormMsg" class="muted"></span></div></form>
- </section>
-</section>
 
 <section id="financeView" class="hidden">
  <section class="panel">
@@ -1058,46 +1028,17 @@ function showMainView(view){
  $('planningView').classList.toggle('hidden',view!=='planning');
  $('astecaView').classList.toggle('hidden',view!=='asteca');
  $('financeView').classList.toggle('hidden',view!=='finance');
- $('deliveriesView').classList.toggle('hidden',view!=='deliveries');
  $('showPortfolio').classList.toggle('active',view==='portfolio');
  $('showPlanning').classList.toggle('active',view==='planning');
  $('showAsteca').classList.toggle('active',view==='asteca');
  $('showFinance').classList.toggle('active',view==='finance');
- $('showDeliveries').classList.toggle('active',view==='deliveries');
  if(view==='asteca' && !astecaRows.length)loadAsteca();
  if(view==='finance')loadFinance();
- if(view==='deliveries')loadDeliveries();
 }
 $('showPortfolio').addEventListener('click',()=>showMainView('portfolio'));
 $('showPlanning').addEventListener('click',()=>showMainView('planning'));
 $('showAsteca').addEventListener('click',()=>showMainView('asteca'));
 $('showFinance').addEventListener('click',()=>showMainView('finance'));
-$('showDeliveries').addEventListener('click',()=>showMainView('deliveries'));
-
-
-// Entregas e Retiradas de OCs
-let deliveryData=[];
-const deliveryTable='post_sales_deliveries';
-function deliveryEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function deliveryDateFmt(v){return v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';}
-async function loadDeliveries(){
- const {data,error}=await db.from(deliveryTable).select('*').order('scheduled_date',{ascending:true,nullsFirst:false}).order('created_at',{ascending:false});
- if(error){$('deliveryMsg').textContent='Não foi possível carregar. Execute o SQL do módulo no Supabase. '+error.message;$('deliveryRows').innerHTML='<tr><td colspan="9">Tabela ainda não configurada.</td></tr>';return;}
- deliveryData=data||[];renderDeliveries();
-}
-function renderDeliveries(){
- const q=$('deliverySearch').value.toLowerCase(),type=$('deliveryTypeFilter').value,status=$('deliveryStatusFilter').value;
- const list=deliveryData.filter(x=>(!q||[x.client_name,x.oc_136,x.oc_asteca].join(' ').toLowerCase().includes(q))&&(!type||x.operation_type===type)&&(!status||x.status===status));
- $('deliveryRows').innerHTML=list.length?list.map(x=>`<tr><td><strong>${deliveryEsc(x.client_name)}</strong></td><td>${deliveryEsc(x.oc_136||'—')}</td><td>${deliveryEsc(x.oc_asteca||'—')}</td><td>${deliveryEsc(x.invoice_number||'—')}</td><td>${deliveryEsc(x.operation_type)}</td><td>${deliveryDateFmt(x.scheduled_date)}</td><td>${deliveryEsc(x.status)}</td><td>${deliveryEsc(x.notes||'')}</td><td><button type="button" onclick="editDelivery('${x.id}')">Editar</button> <button type="button" onclick="deleteDelivery('${x.id}')">Excluir</button></td></tr>`).join(''):'<tr><td colspan="9">Nenhum registro encontrado.</td></tr>';
-}
-function resetDeliveryForm(){$('deliveryForm').reset();$('deliveryId').value='';$('deliveryFormTitle').textContent='Novo registro';$('deliveryFormPanel').classList.add('hidden');$('deliveryFormMsg').textContent='';}
-window.editDelivery=id=>{const x=deliveryData.find(r=>r.id===id);if(!x)return;$('deliveryId').value=x.id;$('deliveryClient').value=x.client_name;$('deliveryOc136').value=x.oc_136||'';$('deliveryOcAsteca').value=x.oc_asteca||'';$('deliveryNF').value=x.invoice_number||'';$('deliveryType').value=x.operation_type;$('deliveryDate').value=x.scheduled_date||'';$('deliveryStatus').value=x.status;$('deliveryNotes').value=x.notes||'';$('deliveryFormTitle').textContent='Editar registro';$('deliveryFormPanel').classList.remove('hidden');$('deliveryFormPanel').scrollIntoView({behavior:'smooth'});};
-window.deleteDelivery=async id=>{if(!confirm('Excluir este registro?'))return;const {error}=await db.from(deliveryTable).delete().eq('id',id);if(error){alert(error.message);return;}loadDeliveries();};
-$('toggleDeliveryForm').addEventListener('click',()=>{$('deliveryFormPanel').classList.toggle('hidden');$('deliveryFormTitle').textContent='Novo registro';});
-$('cancelDeliveryEdit').addEventListener('click',resetDeliveryForm);
-$('deliverySearch').addEventListener('input',renderDeliveries);$('deliveryTypeFilter').addEventListener('change',renderDeliveries);$('deliveryStatusFilter').addEventListener('change',renderDeliveries);
-$('deliveryForm').addEventListener('submit',async e=>{e.preventDefault();const payload={client_name:$('deliveryClient').value.trim(),oc_136:$('deliveryOc136').value.trim()||null,oc_asteca:$('deliveryOcAsteca').value.trim()||null,invoice_number:$('deliveryNF').value.trim()||null,operation_type:$('deliveryType').value,scheduled_date:$('deliveryDate').value||null,status:$('deliveryStatus').value,notes:$('deliveryNotes').value.trim()||null};const id=$('deliveryId').value;const result=id?await db.from(deliveryTable).update(payload).eq('id',id):await db.from(deliveryTable).insert(payload);if(result.error){$('deliveryFormMsg').textContent='Erro ao salvar: '+result.error.message;return;}resetDeliveryForm();loadDeliveries();});
-$('deliveryImportFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;const text=await file.text();const lines=text.replace(/^\\uFEFF/,'').split(/\\r?\\n/).filter(Boolean);const parse=line=>{const out=[];let cur='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'){cur+='"';i++;}else if(c==='"')quoted=!quoted;else if(c===';'&&!quoted){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;};const headers=parse(lines.shift());const ix=k=>headers.indexOf(k);const imported=lines.map(line=>{const a=parse(line);return {client_name:a[ix('client_name')]||'',oc_136:a[ix('oc_136')]||null,oc_asteca:a[ix('oc_asteca')]||null,invoice_number:a[ix('invoice_number')]||null,operation_type:a[ix('operation_type')]||'ENTREGA',scheduled_date:a[ix('scheduled_date')]||null,notes:a[ix('notes')]||null,status:a[ix('status')]||'Pendente'};}).filter(x=>x.client_name);if(!imported.length){$('deliveryMsg').textContent='Nenhum registro válido encontrado no CSV.';return;}const {error}=await db.from(deliveryTable).insert(imported);$('deliveryMsg').textContent=error?'Erro na importação: '+error.message:`${imported.length} registros importados.`;if(!error)loadDeliveries();e.target.value='';});
 const astecaStageOrder=[
  'Novas solicitações','Em análise / diagnóstico','Orçamento / taxa',
  'Aguardando pagamento cliente','Aguardando compra','Em produção',
