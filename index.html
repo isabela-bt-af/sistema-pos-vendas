@@ -4,47 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bontempo | Gestão Integrada de Pós-vendas</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-// Financeiro de Pós-vendas
-let financeRows=[];
-const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-function financeDiscount(promob,charged){const p=Number(promob||0),c=Number(charged||0);return p>0&&c<p?{amount:p-c,percent:(p-c)/p*100}:{amount:0,percent:0};}
-function updateFinanceDiscount(){const d=financeDiscount($('financePromob').value,$('financeCharged').value);$('financeDiscountDisplay').value=`${brl(d.amount)} (${d.percent.toFixed(1).replace('.',',')}%)`;}
-$('financePromob').addEventListener('input',updateFinanceDiscount);
-$('financeCharged').addEventListener('input',updateFinanceDiscount);
-function resetFinanceForm(){ $('financeForm').reset();$('financeId').value='';$('financeDate').value=new Date().toISOString().slice(0,10);$('financeFormTitle').textContent='Registrar venda';$('financeFormMsg').textContent='';updateFinanceDiscount(); }
-$('toggleFinanceForm').addEventListener('click',()=>{$('financeFormPanel').classList.toggle('hidden');if(!$('financeFormPanel').classList.contains('hidden'))resetFinanceForm();});
-$('cancelFinanceEdit').addEventListener('click',()=>{$('financeFormPanel').classList.add('hidden');resetFinanceForm();});
-async function loadFinance(){
- $('financeMsg').textContent='Carregando dados financeiros...';
- if(!$('financeMonth').value)$('financeMonth').value=new Date().toISOString().slice(0,7);
- const [year,month]=$('financeMonth').value.split('-');
- let q=db.from('post_sales_finance_entries').select('*').gte('sale_date',`${year}-${month}-01`).lt('sale_date',`${month==='12'?Number(year)+1:year}-${month==='12'?'01':String(Number(month)+1).padStart(2,'0')}-01`).order('sale_date',{ascending:false});
- if($('financeManagerFilter').value)q=q.eq('manager',$('financeManagerFilter').value);
- const {data,error}=await q;
- if(error){$('financeMsg').textContent='Não foi possível carregar. Execute o SQL de criação da tabela do Financeiro no Supabase. '+error.message;$('financeRows').innerHTML='<tr><td colspan="9">Sem dados disponíveis.</td></tr>';return;}
- financeRows=data||[];renderFinance();
-}
-function renderFinance(){
- const total=(key)=>financeRows.reduce((a,r)=>a+Number(r[key]||0),0);
- const discounts=financeRows.reduce((a,r)=>a+financeDiscount(r.promob_value,r.charged_value).amount,0);
- const above=financeRows.reduce((a,r)=>a+Math.max(0,Number(r.charged_value||0)-Number(r.promob_value||0)),0);
- const alerts=financeRows.filter(r=>financeDiscount(r.promob_value,r.charged_value).percent>15);
- $('finSold').textContent=brl(total('charged_value'));$('finReceived').textContent=brl(total('received_value'));
- $('finDiscount').textContent=brl(discounts);$('finAbove').textContent=brl(above);
- $('finCount').textContent=financeRows.length;$('finAlerts').textContent=alerts.length;
- $('financeRows').innerHTML=financeRows.length?financeRows.map(r=>{const d=financeDiscount(r.promob_value,r.charged_value);return `<tr><td>${formatDate(r.sale_date)}</td><td>${esc(r.client_name)}</td><td>${esc(r.category)}</td><td>${esc(r.manager)}</td><td>${brl(r.promob_value)}</td><td>${brl(r.charged_value)}</td><td class="${d.percent>15?'finance-alert':''}">${brl(d.amount)} (${d.percent.toFixed(1).replace('.',',')}%) ${d.percent>15?'⚠':''}</td><td>${brl(r.received_value)}</td><td class="row-actions"><button type="button" data-fin-edit="${r.id}">Editar</button><button type="button" class="danger" data-fin-delete="${r.id}">Excluir</button></td></tr>`}).join(''):'<tr><td colspan="9" class="muted">Nenhuma venda cadastrada neste mês.</td></tr>';
- document.querySelectorAll('[data-fin-edit]').forEach(b=>b.addEventListener('click',()=>editFinance(b.dataset.finEdit)));
- document.querySelectorAll('[data-fin-delete]').forEach(b=>b.addEventListener('click',()=>deleteFinance(b.dataset.finDelete)));
- const alertText=alerts.length?` Atenção: ${alerts.length} venda(s) com desconto acima de 15% precisam de conferência.`:'';
- $('financeMsg').textContent=`${financeRows.length} registro(s) no período.${alertText}`;
-}
-function editFinance(id){const r=financeRows.find(x=>String(x.id)===String(id));if(!r)return;$('financeId').value=r.id;$('financeDate').value=r.sale_date;$('financeCategory').value=r.category;$('financeClient').value=r.client_name;$('financeManager').value=r.manager;$('financePromob').value=r.promob_value;$('financeCharged').value=r.charged_value;$('financeReceived').value=r.received_value;$('financeNotes').value=r.notes||'';$('financeFormTitle').textContent='Editar venda';updateFinanceDiscount();$('financeFormPanel').classList.remove('hidden');$('financeFormPanel').scrollIntoView({behavior:'smooth',block:'center'});}
-async function deleteFinance(id){if(!confirm('Excluir este registro financeiro?'))return;const {error}=await db.from('post_sales_finance_entries').delete().eq('id',id);if(error){alert('Erro ao excluir: '+error.message);return}await loadFinance();}
-$('financeForm').addEventListener('submit',async e=>{e.preventDefault();const promob=Number($('financePromob').value),charged=Number($('financeCharged').value),received=Number($('financeReceived').value);if(received<0||charged<0||promob<0){$('financeFormMsg').textContent='Os valores não podem ser negativos.';return;}const payload={sale_date:$('financeDate').value,category:$('financeCategory').value,client_name:$('financeClient').value.trim(),manager:$('financeManager').value,promob_value:promob,charged_value:charged,received_value:received,notes:$('financeNotes').value.trim()||null};const id=$('financeId').value;const result=id?await db.from('post_sales_finance_entries').update(payload).eq('id',id):await db.from('post_sales_finance_entries').insert(payload);if(result.error){$('financeFormMsg').textContent='Erro ao salvar: '+result.error.message;return;}$('financeFormPanel').classList.add('hidden');resetFinanceForm();await loadFinance();});
-$('financeMonth').addEventListener('change',loadFinance);$('financeManagerFilter').addEventListener('change',loadFinance);
-
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#242424;--muted:#777;--line:#e5e3df;--paper:#f7f6f3;--accent:#6d5a83;--soft:#f2eef6}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px Arial,sans-serif}
@@ -1082,4 +1042,44 @@ async function syncAsteca(){
 $('syncAsteca').addEventListener('click',syncAsteca);
 $('astecaSearch').addEventListener('input',renderAsteca);
 $('refresh').addEventListener('click',syncQueueToContracts);$('syncTrello').addEventListener('click',syncTrelloBoards);db.auth.getSession().then(({data})=>showApp(data.session));db.auth.onAuthStateChange((_event,session)=>showApp(session));
+</script>
+<script>
+// Financeiro de Pós-vendas
+let financeRows=[];
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function financeDiscount(promob,charged){const p=Number(promob||0),c=Number(charged||0);return p>0&&c<p?{amount:p-c,percent:(p-c)/p*100}:{amount:0,percent:0};}
+function updateFinanceDiscount(){const d=financeDiscount($('financePromob').value,$('financeCharged').value);$('financeDiscountDisplay').value=`${brl(d.amount)} (${d.percent.toFixed(1).replace('.',',')}%)`;}
+$('financePromob').addEventListener('input',updateFinanceDiscount);
+$('financeCharged').addEventListener('input',updateFinanceDiscount);
+function resetFinanceForm(){ $('financeForm').reset();$('financeId').value='';$('financeDate').value=new Date().toISOString().slice(0,10);$('financeFormTitle').textContent='Registrar venda';$('financeFormMsg').textContent='';updateFinanceDiscount(); }
+$('toggleFinanceForm').addEventListener('click',()=>{$('financeFormPanel').classList.toggle('hidden');if(!$('financeFormPanel').classList.contains('hidden'))resetFinanceForm();});
+$('cancelFinanceEdit').addEventListener('click',()=>{$('financeFormPanel').classList.add('hidden');resetFinanceForm();});
+async function loadFinance(){
+ $('financeMsg').textContent='Carregando dados financeiros...';
+ if(!$('financeMonth').value)$('financeMonth').value=new Date().toISOString().slice(0,7);
+ const [year,month]=$('financeMonth').value.split('-');
+ let q=db.from('post_sales_finance_entries').select('*').gte('sale_date',`${year}-${month}-01`).lt('sale_date',`${month==='12'?Number(year)+1:year}-${month==='12'?'01':String(Number(month)+1).padStart(2,'0')}-01`).order('sale_date',{ascending:false});
+ if($('financeManagerFilter').value)q=q.eq('manager',$('financeManagerFilter').value);
+ const {data,error}=await q;
+ if(error){$('financeMsg').textContent='Não foi possível carregar. Execute o SQL de criação da tabela do Financeiro no Supabase. '+error.message;$('financeRows').innerHTML='<tr><td colspan="9">Sem dados disponíveis.</td></tr>';return;}
+ financeRows=data||[];renderFinance();
+}
+function renderFinance(){
+ const total=(key)=>financeRows.reduce((a,r)=>a+Number(r[key]||0),0);
+ const discounts=financeRows.reduce((a,r)=>a+financeDiscount(r.promob_value,r.charged_value).amount,0);
+ const above=financeRows.reduce((a,r)=>a+Math.max(0,Number(r.charged_value||0)-Number(r.promob_value||0)),0);
+ const alerts=financeRows.filter(r=>financeDiscount(r.promob_value,r.charged_value).percent>15);
+ $('finSold').textContent=brl(total('charged_value'));$('finReceived').textContent=brl(total('received_value'));
+ $('finDiscount').textContent=brl(discounts);$('finAbove').textContent=brl(above);
+ $('finCount').textContent=financeRows.length;$('finAlerts').textContent=alerts.length;
+ $('financeRows').innerHTML=financeRows.length?financeRows.map(r=>{const d=financeDiscount(r.promob_value,r.charged_value);return `<tr><td>${formatDate(r.sale_date)}</td><td>${esc(r.client_name)}</td><td>${esc(r.category)}</td><td>${esc(r.manager)}</td><td>${brl(r.promob_value)}</td><td>${brl(r.charged_value)}</td><td class="${d.percent>15?'finance-alert':''}">${brl(d.amount)} (${d.percent.toFixed(1).replace('.',',')}%) ${d.percent>15?'⚠':''}</td><td>${brl(r.received_value)}</td><td class="row-actions"><button type="button" data-fin-edit="${r.id}">Editar</button><button type="button" class="danger" data-fin-delete="${r.id}">Excluir</button></td></tr>`}).join(''):'<tr><td colspan="9" class="muted">Nenhuma venda cadastrada neste mês.</td></tr>';
+ document.querySelectorAll('[data-fin-edit]').forEach(b=>b.addEventListener('click',()=>editFinance(b.dataset.finEdit)));
+ document.querySelectorAll('[data-fin-delete]').forEach(b=>b.addEventListener('click',()=>deleteFinance(b.dataset.finDelete)));
+ const alertText=alerts.length?` Atenção: ${alerts.length} venda(s) com desconto acima de 15% precisam de conferência.`:'';
+ $('financeMsg').textContent=`${financeRows.length} registro(s) no período.${alertText}`;
+}
+function editFinance(id){const r=financeRows.find(x=>String(x.id)===String(id));if(!r)return;$('financeId').value=r.id;$('financeDate').value=r.sale_date;$('financeCategory').value=r.category;$('financeClient').value=r.client_name;$('financeManager').value=r.manager;$('financePromob').value=r.promob_value;$('financeCharged').value=r.charged_value;$('financeReceived').value=r.received_value;$('financeNotes').value=r.notes||'';$('financeFormTitle').textContent='Editar venda';updateFinanceDiscount();$('financeFormPanel').classList.remove('hidden');$('financeFormPanel').scrollIntoView({behavior:'smooth',block:'center'});}
+async function deleteFinance(id){if(!confirm('Excluir este registro financeiro?'))return;const {error}=await db.from('post_sales_finance_entries').delete().eq('id',id);if(error){alert('Erro ao excluir: '+error.message);return}await loadFinance();}
+$('financeForm').addEventListener('submit',async e=>{e.preventDefault();const promob=Number($('financePromob').value),charged=Number($('financeCharged').value),received=Number($('financeReceived').value);if(received<0||charged<0||promob<0){$('financeFormMsg').textContent='Os valores não podem ser negativos.';return;}const payload={sale_date:$('financeDate').value,category:$('financeCategory').value,client_name:$('financeClient').value.trim(),manager:$('financeManager').value,promob_value:promob,charged_value:charged,received_value:received,notes:$('financeNotes').value.trim()||null};const id=$('financeId').value;const result=id?await db.from('post_sales_finance_entries').update(payload).eq('id',id):await db.from('post_sales_finance_entries').insert(payload);if(result.error){$('financeFormMsg').textContent='Erro ao salvar: '+result.error.message;return;}$('financeFormPanel').classList.add('hidden');resetFinanceForm();await loadFinance();});
+$('financeMonth').addEventListener('change',loadFinance);$('financeManagerFilter').addEventListener('change',loadFinance);
 </script></body></html>
