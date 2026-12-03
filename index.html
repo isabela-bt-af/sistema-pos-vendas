@@ -107,7 +107,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .planning-grid thead tr:nth-child(2) th{position:sticky!important;top:42px!important;height:24px;z-index:19!important}
 .planning-grid tbody th.day-col{position:sticky!important;left:0!important;z-index:10!important;background:#faf9f7}
 .planning-grid thead th.day-col{left:0!important;z-index:25!important}
-.planning-grid .resource-head{color:#fff;font-size:14px;min-width:0!important;width:220px!important;max-width:220px!important}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px;width:110px!important;min-width:110px!important;max-width:110px!important}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{width:110px;min-width:110px;max-width:110px;height:64px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:flex;position:relative;box-sizing:border-box;align-items:center;justify-content:center;width:100%;height:46px;min-height:46px;padding:4px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:10px;z-index:1;border-radius:5px}
+.planning-grid .resource-head{color:#fff;font-size:14px;min-width:0!important;width:220px!important;max-width:220px!important}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px;width:110px!important;min-width:110px!important;max-width:110px!important}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{box-sizing:border-box;width:110px;min-width:110px;max-width:110px;height:110px;min-height:110px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:flex;position:relative;box-sizing:border-box;align-items:center;justify-content:center;width:100%;height:96px;min-height:96px;padding:6px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:10px;z-index:1;border-radius:5px}
 .plan-item.programado{background:transparent!important;outline:none;border:1px solid #d8d8d8}
 .plan-item.confirmado{background:#cfe2f3!important;outline:1px solid #8bb5d8;border:1px solid #8bb5d8}
 .plan-item .plan-client-name{display:-webkit-box;width:118px;max-width:100%;margin:0 auto;font-size:10px;font-weight:700;line-height:1.15;max-height:2.3em;overflow:hidden;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;word-break:normal}
@@ -135,6 +135,33 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .finance-type-orcamento{background:#fff1d8;color:#8a5a12;border:1px solid #f0d9aa}
 .finance-type-taxa{background:#dff2ef;color:#216b63;border:1px solid #bfe3dc}
 .finance-type-complemento{background:#edf0f2;color:#59636d;border:1px solid #d9dfe4}
+
+
+/* Organização dos indicadores do Financeiro */
+.finance-indicator-group{padding:16px 18px 18px;border:1px solid var(--line);border-radius:12px;margin-top:16px}
+.finance-month-group{background:#faf8fc;border-color:#e6dced}
+.finance-general-group{background:#f7f9fc;border-color:#dce5ef}
+.finance-indicator-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.finance-indicator-heading h3{font-size:16px;margin:3px 0 0;color:var(--ink)}
+.finance-kicker{font-size:9px;font-weight:700;letter-spacing:1.1px;color:var(--muted)}
+.finance-period-tag{font-size:11px;font-weight:600;padding:5px 9px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.finance-indicator-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.finance-indicator-grid .metric-card{min-width:0;padding:15px 16px;background:#fff;border:1px solid var(--line);border-top:3px solid #b9a7c9;border-radius:9px}
+.finance-general-group .finance-indicator-grid .metric-card{border-top-color:#9bb5d0}
+.finance-indicator-grid .metric-card small{min-height:30px;line-height:1.35;font-size:11px}
+.finance-indicator-grid .metric-card strong{display:block;font-size:clamp(19px,1.6vw,25px);line-height:1.2;white-space:nowrap}
+@media(max-width:1050px){.finance-indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.finance-indicator-group{padding:13px}.finance-indicator-grid{grid-template-columns:1fr}.finance-indicator-heading{align-items:flex-start}.finance-indicator-grid .metric-card strong{font-size:22px}}
+
+
+/* Destaque para tempo de permanência na carteira */
+.days-pill{display:inline-flex;align-items:center;justify-content:center;min-width:76px;padding:7px 11px;border-radius:9px;background:#e9e1f1;color:#5f4679;font-size:14px;font-weight:800;letter-spacing:.1px;white-space:nowrap;border:1px solid #d5c6e4;box-shadow:0 1px 2px #0000000d}
+.days-pill.warning{background:#fff0cf;color:#8a5700;border-color:#f0d99f}
+.days-pill.critical{background:#fde2e2;color:#a12d2d;border-color:#efc0c0}
+.asteca-days-highlight{display:inline-flex;align-items:center;justify-content:center;min-width:82px;padding:7px 10px;border-radius:9px;background:#e9e1f1;color:#5f4679;border:1px solid #d5c6e4;font-size:15px;font-weight:800;line-height:1.1;white-space:nowrap}
+.asteca-days-highlight.warning{background:#fff0cf;color:#8a5700;border-color:#f0d99f}
+.asteca-days-highlight.critical{background:#fde2e2;color:#a12d2d;border-color:#efc0c0}
+.asteca-client-meta .days-caption{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
 
 </style>
 </head>
@@ -257,19 +284,23 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
    <label>Mês de referência<input type="month" id="financeMonth"></label>
    <label>Gestora<select id="financeManagerFilter"><option value="">Todas</option><option>Gabriele</option><option>Vitória</option></select></label>
   </div>
-  <h3 style="margin:18px 0 8px">Indicadores do mês</h3>
-  <div class="dashboard-grid">
-   <div class="metric-card"><small>Total vendido pelo Pós-vendas</small><strong id="finSold">R$ 0,00</strong></div>
-   <div class="metric-card"><small>Total recebido</small><strong id="finReceived">R$ 0,00</strong></div>
-   <div class="metric-card"><small>Total de descontos</small><strong id="finDiscount">R$ 0,00</strong></div>
-   <div class="metric-card"><small>Acima do valor Promob</small><strong id="finAbove">R$ 0,00</strong></div>
+  <div class="finance-indicator-group finance-month-group">
+   <div class="finance-indicator-heading"><div><span class="finance-kicker">ACOMPANHAMENTO</span><h3>Indicadores do mês</h3></div><span class="finance-period-tag">Mês selecionado</span></div>
+   <div class="finance-indicator-grid">
+    <div class="metric-card"><small>Total vendido pelo Pós-vendas</small><strong id="finSold">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Total recebido</small><strong id="finReceived">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Total de descontos</small><strong id="finDiscount">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Acima do valor Promob</small><strong id="finAbove">R$ 0,00</strong></div>
+   </div>
   </div>
-  <h3 style="margin:18px 0 8px">Indicadores gerais</h3>
-  <div class="dashboard-grid">
-   <div class="metric-card"><small>Total vendido pelo Pós-vendas</small><strong id="finAllSold">R$ 0,00</strong></div>
-   <div class="metric-card"><small>Total recebido</small><strong id="finAllReceived">R$ 0,00</strong></div>
-   <div class="metric-card"><small>Total de descontos</small><strong id="finAllDiscount">R$ 0,00</strong></div>
-   <div class="metric-card"><small>Acima do valor Promob</small><strong id="finAllAbove">R$ 0,00</strong></div>
+  <div class="finance-indicator-group finance-general-group">
+   <div class="finance-indicator-heading"><div><span class="finance-kicker">ACUMULADO</span><h3>Indicadores gerais</h3></div><span class="finance-period-tag">Todo o histórico</span></div>
+   <div class="finance-indicator-grid">
+    <div class="metric-card"><small>Total vendido pelo Pós-vendas</small><strong id="finAllSold">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Total recebido</small><strong id="finAllReceived">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Total de descontos</small><strong id="finAllDiscount">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Acima do valor Promob</small><strong id="finAllAbove">R$ 0,00</strong></div>
+   </div>
   </div>
   <div id="financeMsg" class="muted"></div>
  </section>
@@ -350,6 +381,19 @@ function daysCount(startDate){
 function daysInPortfolio(startDate){
  const days=daysCount(startDate);
  if(days===null)return '—';
+ const cls=days>120?'critical':days>90?'warning':'';
+ return `<span class="days-pill ${cls}">${days} dia(s)</span>`;
+}
+function trelloListCreatedDate(listId){
+ const id=String(listId||'').trim();
+ if(!/^[a-f0-9]{24}$/i.test(id))return null;
+ const seconds=parseInt(id.slice(0,8),16);
+ if(!Number.isFinite(seconds)||seconds<1000000000||seconds>4102444800)return null;
+ return new Date(seconds*1000).toISOString().slice(0,10);
+}
+function daysInPortfolioNumber(startDate){
+ const days=daysCount(startDate);
+ if(days===null)return '<span class="days-pill">Sem data</span>';
  const cls=days>120?'critical':days>90?'warning':'';
  return `<span class="days-pill ${cls}">${days} dia(s)</span>`;
 }
@@ -626,11 +670,11 @@ for(const q of (queueRows||[])){
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
  const first=matches[0];
- orders.push({key:String(q.trello_list_id||q.id),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:matches.map(c=>c.assembly_started_at).find(Boolean)});
+ orders.push({key:String(q.trello_list_id||q.id),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
 }
 // Registros ainda sem associação a uma lista válida ficam visíveis individualmente;
 // nenhuma informação ou contrato é excluído da carteira.
-for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:[c.contract_number].filter(Boolean),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:c.assembly_started_at});}}
+for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:[c.contract_number].filter(Boolean),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,listCreated:null,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:null});}}
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
 let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage))})).filter(g=>g.orders.length&&(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner)));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
@@ -1035,7 +1079,7 @@ function renderAsteca(){
  const groups=[...astecaStageOrder.filter(k=>grouped[k]),...Object.keys(grouped).filter(k=>!astecaStageOrder.includes(k)).sort()];
  $('astecaRows').innerHTML=groups.length?groups.map(stage=>{
   const items=grouped[stage].slice().sort((a,b)=>String(a.scheduled_date||'9999').localeCompare(String(b.scheduled_date||'9999'))||String(a.client_name||'').localeCompare(String(b.client_name||''),'pt-BR'));
-  return `<section class="asteca-stage-group" style="${astecaStageStyle(stage)}"><div class="asteca-stage-group-head"><h3>${esc(stage)}</h3><span class="asteca-stage-count">${items.length} ${items.length===1?'atendimento':'atendimentos'}</span></div><div class="asteca-client-list">${items.map(r=>`<div class="asteca-client-row"><div class="asteca-client-name">${esc(r.client_name||'—')}</div><span class="owner-badge ${(r.manager||'').toLocaleLowerCase('pt-BR')==='gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(r.manager||'—')}</span><div class="asteca-client-meta">Entrada<br><strong>${formatDate(r.entry_date)}</strong></div><div class="asteca-client-meta">Agendamento<br><strong>${formatDate(r.scheduled_date)}</strong></div>${r.trello_url?`<a class="trello-link" href="${esc(r.trello_url)}" target="_blank" rel="noopener">Abrir cartão ↗</a>`:'<span class="muted">—</span>'}</div>`).join('')}</div></section>`;
+  return `<section class="asteca-stage-group" style="${astecaStageStyle(stage)}"><div class="asteca-stage-group-head"><h3>${esc(stage)}</h3><span class="asteca-stage-count">${items.length} ${items.length===1?'atendimento':'atendimentos'}</span></div><div class="asteca-client-list">${items.map(r=>`<div class="asteca-client-row"><div class="asteca-client-name">${esc(r.client_name||'—')}</div><span class="owner-badge ${(r.manager||'').toLocaleLowerCase('pt-BR')==='gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(r.manager||'—')}</span><div class="asteca-client-meta"><span class="days-caption">Tempo na carteira</span>${daysInPortfolioNumber(r.entry_date)}<div style="margin-top:4px">Entrada: ${formatDate(r.entry_date)}</div></div><div class="asteca-client-meta">Agendamento<br><strong>${formatDate(r.scheduled_date)}</strong></div>${r.trello_url?`<a class="trello-link" href="${esc(r.trello_url)}" target="_blank" rel="noopener">Abrir cartão ↗</a>`:'<span class="muted">—</span>'}</div>`).join('')}</div></section>`;
  }).join(''):'<div class="empty">Nenhum atendimento encontrado.</div>';
 }
 async function loadAsteca(){
