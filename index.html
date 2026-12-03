@@ -104,7 +104,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
 <div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted">Cadastro central · acesso compartilhado</div></div>
-<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button></div>
+<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button></div>
 <div id="portfolioView">
 <section class="panel" id="newContractPanel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -175,6 +175,29 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
   <div class="muted">Feriados nacionais, estaduais de São Paulo e municipais da capital são considerados automaticamente. Você também pode cadastrar datas de recesso ou bloqueios adicionais.</div>
   <form id="holidayForm" class="actions"><label style="min-width:170px">Data inicial<input type="date" id="holidayDate" min="2027-01-01" required></label><label style="min-width:170px">Data final<input type="date" id="holidayEndDate" min="2027-01-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
   <div id="holidayMsg" class="muted"></div>
+ </div>
+</section>
+<section id="astecaView" class="hidden">
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin:0">Assistências Asteca</h2><div class="muted">Quadro independente · dados atualizados sob demanda</div></div>
+   <div class="actions" style="margin:0"><a class="trello-link" href="https://trello.com/b/z85ZU3vM/asteca" target="_blank" rel="noopener">Abrir quadro no Trello ↗</a><button type="button" id="syncAsteca" class="primary">Sincronizar Asteca</button></div>
+  </div>
+  <div class="dashboard-grid" style="margin-top:18px">
+   <div class="metric-card"><small>Atendimentos ativos</small><strong id="astecaTotal">—</strong></div>
+   <div class="metric-card"><small>Agendamentos da semana</small><strong id="astecaWeek">—</strong></div>
+   <div class="metric-card"><small>Sem agendamento</small><strong id="astecaUnscheduled">—</strong></div>
+  </div>
+  <div class="dashboard-subgrid">
+   <div class="dashboard-panel"><h3>Atendimentos por etapa</h3><div id="astecaByStage" class="muted">Sincronize para carregar os indicadores.</div></div>
+   <div class="dashboard-panel"><h3>Atendimentos por gestora</h3><div id="astecaByManager" class="muted">Sincronize para carregar os indicadores.</div></div>
+  </div>
+ </div>
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Atendimentos Asteca</h2><span id="astecaUpdated" class="muted">Ainda não sincronizado nesta sessão</span></div>
+  <div style="margin:12px 0;max-width:420px"><label for="astecaSearch" style="display:block;font-weight:600;margin-bottom:5px">Pesquisar cliente</label><input id="astecaSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off"></div>
+  <div class="table-wrap"><table id="astecaTable" style="min-width:850px"><thead><tr><th>Cliente</th><th>Etapa</th><th>Gestora</th><th>Data de entrada</th><th>Data de agendamento</th><th>Trello</th></tr></thead><tbody id="astecaRows"><tr><td colspan="6">Clique em “Sincronizar Asteca” para carregar os atendimentos.</td></tr></tbody></table></div>
+  <div id="astecaMsg" class="muted" style="margin-top:10px"></div>
  </div>
 </section></section>
 <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
@@ -855,5 +878,51 @@ $('clientSearch').addEventListener('input',filterPortfolioRows);
 $('selectAllStages').addEventListener('click',()=>{['Comercial','Engenharia','Pós-vendas','Montagem','Finalização'].forEach(x=>selectedStages.add(x));$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=true);loadContracts()});
 $('clearStages').addEventListener('click',()=>{selectedStages.clear();$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);loadContracts()});
 $('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.checked)selectedStages.add(cb.value);else selectedStages.delete(cb.value);loadContracts()}));
+
+let astecaRows=[];
+function showMainView(view){
+ $('portfolioView').classList.toggle('hidden',view!=='portfolio');
+ $('planningView').classList.toggle('hidden',view!=='planning');
+ $('astecaView').classList.toggle('hidden',view!=='asteca');
+ $('showPortfolio').classList.toggle('active',view==='portfolio');
+ $('showPlanning').classList.toggle('active',view==='planning');
+ $('showAsteca').classList.toggle('active',view==='asteca');
+ if(view==='asteca' && !astecaRows.length)loadAsteca();
+}
+$('showPortfolio').addEventListener('click',()=>showMainView('portfolio'));
+$('showPlanning').addEventListener('click',()=>showMainView('planning'));
+$('showAsteca').addEventListener('click',()=>showMainView('asteca'));
+function renderAsteca(){
+ const rows=astecaRows;
+ $('astecaTotal').textContent=rows.length;
+ const now=new Date();now.setHours(0,0,0,0);const day=now.getDay();const monday=new Date(now);monday.setDate(now.getDate()-(day===0?6:day-1));const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);sunday.setHours(23,59,59,999);
+ const scheduled=rows.filter(r=>r.scheduled_date);const week=scheduled.filter(r=>{const d=new Date(r.scheduled_date+'T12:00:00');return d>=monday&&d<=sunday}).length;
+ $('astecaWeek').textContent=week;$('astecaUnscheduled').textContent=rows.filter(r=>!r.scheduled_date).length;
+ const countBy=(key)=>{const m={};rows.forEach(r=>{const k=r[key]||'Não informado';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+ const lines=(items)=>items.length?items.map(([k,v])=>`<div class="dashboard-line"><span>${esc(k)}</span><strong>${v}</strong></div>`).join(''):'<div class="muted">Nenhum atendimento.</div>';
+ $('astecaByStage').innerHTML=lines(countBy('stage'));
+ $('astecaByManager').innerHTML=lines(countBy('manager'));
+ const q=($('astecaSearch').value||'').trim().toLocaleLowerCase('pt-BR');
+ const visible=rows.filter(r=>!q||String(r.client_name||'').toLocaleLowerCase('pt-BR').includes(q));
+ $('astecaRows').innerHTML=visible.length?visible.map(r=>`<tr><td>${esc(r.client_name||'—')}</td><td>${esc(r.stage||'—')}</td><td>${esc(r.manager||'—')}</td><td>${formatDate(r.entry_date)}</td><td>${formatDate(r.scheduled_date)}</td><td>${r.trello_url?`<a class="trello-link" href="${esc(r.trello_url)}" target="_blank" rel="noopener">Abrir cartão ↗</a>`:'—'}</td></tr>`).join(''):'<tr><td colspan="6">Nenhum atendimento encontrado.</td></tr>';
+}
+async function loadAsteca(){
+ $('astecaMsg').textContent='Carregando atendimentos...';
+ const {data,error}=await db.from('asteca_cards').select('trello_card_id,client_name,stage,manager,entry_date,scheduled_date,trello_url').eq('is_active',true).order('scheduled_date',{ascending:true,nullsFirst:false});
+ if(error){$('astecaMsg').textContent='Não foi possível carregar o Asteca: '+error.message;return}
+ astecaRows=data||[];renderAsteca();$('astecaMsg').textContent=astecaRows.length+' atendimento(s) ativo(s).';
+}
+async function syncAsteca(){
+ const btn=$('syncAsteca');btn.disabled=true;btn.textContent='Sincronizando...';$('astecaMsg').textContent='Consultando o quadro Asteca no Trello...';
+ try{
+  const {data,error}=await db.functions.invoke('trello-asteca-sync');
+  if(error)throw error;
+  await loadAsteca();$('astecaUpdated').textContent='Última sincronização: '+new Date().toLocaleString('pt-BR');
+  $('astecaMsg').textContent=(data&&data.message)||'Sincronização concluída.';
+ }catch(e){$('astecaMsg').textContent='Falha na sincronização: '+(e.message||String(e));}
+ finally{btn.disabled=false;btn.textContent='Sincronizar Asteca'}
+}
+$('syncAsteca').addEventListener('click',syncAsteca);
+$('astecaSearch').addEventListener('input',renderAsteca);
 $('refresh').addEventListener('click',syncQueueToContracts);$('syncTrello').addEventListener('click',syncTrelloBoards);db.auth.getSession().then(({data})=>showApp(data.session));db.auth.onAuthStateChange((_event,session)=>showApp(session));
 </script></body></html>
