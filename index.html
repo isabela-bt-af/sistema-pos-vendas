@@ -31,7 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .stage-finalizacao{background:#ededed;color:#555}
 /* Identidade visual do painel Asteca */
 .asteca-owner-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
-.asteca-owner-grid .owner-panel{padding:20px 22px;min-height:1}
+.asteca-owner-grid .owner-panel{padding:20px 22px;min-height:150px}
 .owner-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .owner-heading h3{font-size:21px;margin:0;font-weight:700;letter-spacing:.1px}
 .owner-gabriele-panel{background:linear-gradient(135deg,#fbf8ff 0%,#fff 75%);border:1px solid #d9c8eb;border-top:4px solid #80649a}
@@ -107,7 +107,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .planning-grid thead tr:nth-child(2) th{position:sticky!important;top:42px!important;height:24px;z-index:19!important}
 .planning-grid tbody th.day-col{position:sticky!important;left:0!important;z-index:10!important;background:#faf9f7}
 .planning-grid thead th.day-col{left:0!important;z-index:25!important}
-.planning-grid .resource-head{color:#fff;font-size:14px;min-width:0!important;width:220px!important;max-width:220px!important}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px;width:85px!important;min-width:85px!important;max-width:85px!important}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{box-sizing:border-box;width:30px;min-width:30px;max-width:30px;height:30px;min-height:30px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:flex;position:relative;box-sizing:border-box;align-items:center;justify-content:center;width:100%;height:72px;min-height:72px;padding:4px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:10px;z-index:1;border-radius:5px}
+.planning-grid .resource-head{color:#fff;font-size:14px;min-width:0!important;width:220px!important;max-width:220px!important}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px;width:85px!important;min-width:85px!important;max-width:85px!important}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{box-sizing:border-box;width:85px;min-width:85px;max-width:85px;height:85px;min-height:85px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:flex;position:relative;box-sizing:border-box;align-items:center;justify-content:center;width:100%;height:72px;min-height:72px;padding:4px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:10px;z-index:1;border-radius:5px}
 .plan-item.programado{background:transparent!important;outline:none;border:1px solid #d8d8d8}
 .plan-item.confirmado{background:#cfe2f3!important;outline:1px solid #8bb5d8;border:1px solid #8bb5d8}
 .plan-item .plan-client-name{display:-webkit-box;width:118px;max-width:100%;margin:0 auto;font-size:10px;font-weight:700;line-height:1.15;max-height:2.3em;overflow:hidden;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;word-break:normal}
@@ -119,13 +119,13 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .plan-hover-details button{font-size:9px;padding:3px 6px;border:1px solid #ddd;border-radius:4px;background:#f7f7f7;color:#222;cursor:pointer}
 .plan-hover-details button:hover{background:#e8eef5}
 .plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
-@media(max-width:6){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:17}}
+@media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1750px}}
 \n@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
-@media(max-width:6){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:6){header{padding:15px}.grid{grid-template-columns:1fr}main{margin:16px auto}.panel{padding:15px}.stage-head{align-items:flex-start}.stage-meta{gap:8px;display:grid}}
+@media(max-width:650px){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){header{padding:15px}.grid{grid-template-columns:1fr}main{margin:16px auto}.panel{padding:15px}.stage-head{align-items:flex-start}.stage-meta{gap:8px;display:grid}}
 
 .finance-alert{color:#a12d2d;font-weight:700}.finance-positive{color:#35613a;font-weight:700}
-@media(max-width:6){#financeView .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#financeView .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
 /* Identidade visual do Financeiro */
@@ -150,7 +150,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .finance-general-group .finance-indicator-grid .metric-card{border-top-color:#9bb5d0}
 .finance-indicator-grid .metric-card small{min-height:30px;line-height:1.35;font-size:11px}
 .finance-indicator-grid .metric-card strong{display:block;font-size:clamp(19px,1.6vw,25px);line-height:1.2;white-space:nowrap}
-@media(max-width:10){.finance-indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1050px){.finance-indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.finance-indicator-group{padding:13px}.finance-indicator-grid{grid-template-columns:1fr}.finance-indicator-heading{align-items:flex-start}.finance-indicator-grid .metric-card strong{font-size:22px}}
 
 
@@ -176,7 +176,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
 <div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted">Cadastro central · acesso compartilhado</div></div>
-<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button></div>
+<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button></div>
 <div id="portfolioView">
 <section class="panel" id="newContractPanel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -274,7 +274,35 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
  </div>
 </section></section>
 
-<section id="financeView" class="hidden">
+<section id="deliveriesView" class="hidden">
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin:0">Controle de Entregas e Retiradas de OCs</h2><div class="muted">Acompanhamento de entregas, retiradas e notas fiscais</div></div>
+   <div class="actions"><button type="button" id="toggleDeliveryForm" class="primary">+ Novo registro</button><label class="button" style="margin:0">Importar CSV<input id="deliveryImportFile" type="file" accept=".csv,text/csv" style="display:none"></label></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+   <label>Pesquisar cliente<input id="deliverySearch" type="search" placeholder="Nome do cliente ou número da OC"></label>
+   <label>Tipo<select id="deliveryTypeFilter"><option value="">Todos</option><option>ENTREGA</option><option>RETIRADA</option></select></label>
+   <label>Status<select id="deliveryStatusFilter"><option value="">Todos</option><option>Pendente</option><option>Programado</option><option>Concluído</option><option>Cancelado</option></select></label>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>OC 136</th><th>OC Asteca</th><th>NF</th><th>Tipo</th><th>Data prevista</th><th>Status</th><th>Observações</th><th>Ações</th></tr></thead><tbody id="deliveryRows"><tr><td colspan="9">Carregando...</td></tr></tbody></table></div>
+  <div id="deliveryMsg" class="muted" style="margin-top:10px"></div>
+ </div>
+ <section class="panel hidden" id="deliveryFormPanel">
+  <h2 id="deliveryFormTitle">Novo registro</h2>
+  <form id="deliveryForm"><input type="hidden" id="deliveryId"><div class="grid">
+   <label>Cliente<input id="deliveryClient" required></label>
+   <label>OC 136<input id="deliveryOc136"></label>
+   <label>OC Asteca<input id="deliveryOcAsteca"></label>
+   <label>NF<input id="deliveryNF"></label>
+   <label>Tipo<select id="deliveryType" required><option value="ENTREGA">Entrega</option><option value="RETIRADA">Retirada</option></select></label>
+   <label>Data prevista<input id="deliveryDate" type="date"></label>
+   <label>Status<select id="deliveryStatus"><option>Pendente</option><option>Programado</option><option>Concluído</option><option>Cancelado</option></select></label>
+   <label style="grid-column:1/-1">Observações<textarea id="deliveryNotes"></textarea></label>
+  </div><div class="actions"><button class="primary" type="submit">Salvar registro</button><button type="button" id="cancelDeliveryEdit">Cancelar</button><span id="deliveryFormMsg" class="muted"></span></div></form>
+ </section>
+</section>
+\n<section id="financeView" class="hidden">
  <section class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
    <div><h2 style="margin:0">Financeiro de Pós-vendas</h2><div class="muted">Controle mensal de orçamentos, taxas de deslocamento e complementos</div></div>
@@ -863,7 +891,7 @@ function renderPlanning(){
  }
  $('viewMonth').classList.toggle('primary',planningViewMode==='month');
  $('viewWeek').classList.toggle('primary',planningViewMode==='week');
- let html=`<table class="planning-grid" style="--resource-count:${resources.length};width:${58+resources.length*170}px;min-width:${58+resources.length*170}px"><colgroup><col style="width:30px;min-width:30px;max-width:30px">`;for(let i=0;i<resources.length*2;i++)html+='<col style="width:30px;min-width:;max-width:30px">';html+='</colgroup><thead><tr><th rowspan="2" class="day-col">Dia</th>';
+ let html=`<table class="planning-grid" style="--resource-count:${resources.length};width:${58+resources.length*170}px;min-width:${58+resources.length*170}px"><colgroup><col style="width:58px;min-width:58px;max-width:58px">`;for(let i=0;i<resources.length*2;i++)html+='<col style="width:85px;min-width:85px;max-width:85px">';html+='</colgroup><thead><tr><th rowspan="2" class="day-col">Dia</th>';
  for(const r of resources){const day=ROTATION_DAYS[r.name]??null;const rot=day?`<span class="rotation">↻ ${weekdays[day]}</span>`:'';html+=`<th colspan="2" class="resource-head" style="background:${r.name==='Josimar'?'#8e7cc3':r.name==='Marcelo'?'#93c47d':r.category==='Entrega de Material'?'#dd806c':r.category==='Vistoria Pós-Montagem'?'#c27ba0':'#155461'}">${esc(r.name)}${rot}</th>`}
  html+='</tr><tr>';for(let i=0;i<resources.length;i++)html+='<th class="period-head">MANHÃ</th><th class="period-head">TARDE</th>';html+='</tr></thead><tbody>';
  for(const date of dates){
@@ -1027,19 +1055,44 @@ function showMainView(view){
  $('portfolioView').classList.toggle('hidden',view!=='portfolio');
  $('planningView').classList.toggle('hidden',view!=='planning');
  $('astecaView').classList.toggle('hidden',view!=='asteca');
- $('financeView').classList.toggle('hidden',view!=='finance');
+ $('financeView').classList.toggle('hidden',view!=='finance');\n $('deliveriesView').classList.toggle('hidden',view!=='deliveries');
  $('showPortfolio').classList.toggle('active',view==='portfolio');
  $('showPlanning').classList.toggle('active',view==='planning');
  $('showAsteca').classList.toggle('active',view==='asteca');
- $('showFinance').classList.toggle('active',view==='finance');
+ $('showFinance').classList.toggle('active',view==='finance');\n $('showDeliveries').classList.toggle('active',view==='deliveries');
  if(view==='asteca' && !astecaRows.length)loadAsteca();
- if(view==='finance')loadFinance();
+ if(view==='finance')loadFinance();\n if(view==='deliveries')loadDeliveries();
 }
 $('showPortfolio').addEventListener('click',()=>showMainView('portfolio'));
 $('showPlanning').addEventListener('click',()=>showMainView('planning'));
 $('showAsteca').addEventListener('click',()=>showMainView('asteca'));
-$('showFinance').addEventListener('click',()=>showMainView('finance'));
-const astecaStageOrder=[
+$('showFinance').addEventListener('click',()=>showMainView('finance'));\n$('showDeliveries').addEventListener('click',()=>showMainView('deliveries'));
+
+
+// Entregas e Retiradas de OCs
+let deliveryData=[];
+const deliveryTable='post_sales_deliveries';
+function deliveryEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function deliveryDateFmt(v){return v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';}
+async function loadDeliveries(){
+ const {data,error}=await db.from(deliveryTable).select('*').order('scheduled_date',{ascending:true,nullsFirst:false}).order('created_at',{ascending:false});
+ if(error){$('deliveryMsg').textContent='Não foi possível carregar. Execute o SQL do módulo no Supabase. '+error.message;$('deliveryRows').innerHTML='<tr><td colspan="9">Tabela ainda não configurada.</td></tr>';return;}
+ deliveryData=data||[];renderDeliveries();
+}
+function renderDeliveries(){
+ const q=$('deliverySearch').value.toLowerCase(),type=$('deliveryTypeFilter').value,status=$('deliveryStatusFilter').value;
+ const list=deliveryData.filter(x=>(!q||[x.client_name,x.oc_136,x.oc_asteca].join(' ').toLowerCase().includes(q))&&(!type||x.operation_type===type)&&(!status||x.status===status));
+ $('deliveryRows').innerHTML=list.length?list.map(x=>`<tr><td><strong>${deliveryEsc(x.client_name)}</strong></td><td>${deliveryEsc(x.oc_136||'—')}</td><td>${deliveryEsc(x.oc_asteca||'—')}</td><td>${deliveryEsc(x.invoice_number||'—')}</td><td>${deliveryEsc(x.operation_type)}</td><td>${deliveryDateFmt(x.scheduled_date)}</td><td>${deliveryEsc(x.status)}</td><td>${deliveryEsc(x.notes||'')}</td><td><button type="button" onclick="editDelivery('${x.id}')">Editar</button> <button type="button" onclick="deleteDelivery('${x.id}')">Excluir</button></td></tr>`).join(''):'<tr><td colspan="9">Nenhum registro encontrado.</td></tr>';
+}
+function resetDeliveryForm(){$('deliveryForm').reset();$('deliveryId').value='';$('deliveryFormTitle').textContent='Novo registro';$('deliveryFormPanel').classList.add('hidden');$('deliveryFormMsg').textContent='';}
+window.editDelivery=id=>{const x=deliveryData.find(r=>r.id===id);if(!x)return;$('deliveryId').value=x.id;$('deliveryClient').value=x.client_name;$('deliveryOc136').value=x.oc_136||'';$('deliveryOcAsteca').value=x.oc_asteca||'';$('deliveryNF').value=x.invoice_number||'';$('deliveryType').value=x.operation_type;$('deliveryDate').value=x.scheduled_date||'';$('deliveryStatus').value=x.status;$('deliveryNotes').value=x.notes||'';$('deliveryFormTitle').textContent='Editar registro';$('deliveryFormPanel').classList.remove('hidden');$('deliveryFormPanel').scrollIntoView({behavior:'smooth'});};
+window.deleteDelivery=async id=>{if(!confirm('Excluir este registro?'))return;const {error}=await db.from(deliveryTable).delete().eq('id',id);if(error){alert(error.message);return;}loadDeliveries();};
+$('toggleDeliveryForm').addEventListener('click',()=>{$('deliveryFormPanel').classList.toggle('hidden');$('deliveryFormTitle').textContent='Novo registro';});
+$('cancelDeliveryEdit').addEventListener('click',resetDeliveryForm);
+$('deliverySearch').addEventListener('input',renderDeliveries);$('deliveryTypeFilter').addEventListener('change',renderDeliveries);$('deliveryStatusFilter').addEventListener('change',renderDeliveries);
+$('deliveryForm').addEventListener('submit',async e=>{e.preventDefault();const payload={client_name:$('deliveryClient').value.trim(),oc_136:$('deliveryOc136').value.trim()||null,oc_asteca:$('deliveryOcAsteca').value.trim()||null,invoice_number:$('deliveryNF').value.trim()||null,operation_type:$('deliveryType').value,scheduled_date:$('deliveryDate').value||null,status:$('deliveryStatus').value,notes:$('deliveryNotes').value.trim()||null};const id=$('deliveryId').value;const result=id?await db.from(deliveryTable).update(payload).eq('id',id):await db.from(deliveryTable).insert(payload);if(result.error){$('deliveryFormMsg').textContent='Erro ao salvar: '+result.error.message;return;}resetDeliveryForm();loadDeliveries();});
+$('deliveryImportFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;const text=await file.text();const lines=text.replace(/^\\uFEFF/,'').split(/\\r?\\n/).filter(Boolean);const parse=line=>{const out=[];let cur='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'){cur+='"';i++;}else if(c==='"')quoted=!quoted;else if(c===';'&&!quoted){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;};const headers=parse(lines.shift());const ix=k=>headers.indexOf(k);const imported=lines.map(line=>{const a=parse(line);return {client_name:a[ix('client_name')]||'',oc_136:a[ix('oc_136')]||null,oc_asteca:a[ix('oc_asteca')]||null,invoice_number:a[ix('invoice_number')]||null,operation_type:a[ix('operation_type')]||'ENTREGA',scheduled_date:a[ix('scheduled_date')]||null,notes:a[ix('notes')]||null,status:a[ix('status')]||'Pendente'};}).filter(x=>x.client_name);if(!imported.length){$('deliveryMsg').textContent='Nenhum registro válido encontrado no CSV.';return;}const {error}=await db.from(deliveryTable).insert(imported);$('deliveryMsg').textContent=error?'Erro na importação: '+error.message:`${imported.length} registros importados.`;if(!error)loadDeliveries();e.target.value='';});
+\nconst astecaStageOrder=[
  'Novas solicitações','Em análise / diagnóstico','Orçamento / taxa',
  'Aguardando pagamento cliente','Aguardando compra','Em produção',
  'Cliente agendado','Pendências','Aguardando validação cliente'
