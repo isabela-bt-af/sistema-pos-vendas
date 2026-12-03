@@ -729,6 +729,27 @@ for(const q of (queueRows||[])){
  const first=matches[0];
  orders.push({key:String(q.trello_list_id||q.id),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
 }
+// Consolida registros de fila que apontam para o MESMO cartão do Trello.
+// O cartão é a identidade do pedido; números de contrato são referências do pedido.
+function trelloCardKey(url){
+ try{const u=new URL(String(url||''));const m=u.pathname.match(/\/c\/([A-Za-z0-9]+)/);return m?m[1]:null;}catch(_){return null;}
+}
+const consolidatedOrders=new Map();
+for(const order of orders){
+ const cardKey=trelloCardKey(order.trello);
+ const key=cardKey?`${order.client_id||normalizedText(order.client)}::card:${cardKey}`:order.key;
+ const existing=consolidatedOrders.get(key);
+ if(!existing){consolidatedOrders.set(key,{...order,contracts:[...order.contracts]});continue;}
+ const known=new Set(existing.contracts.map(c=>String(c.id)));
+ for(const contract of order.contracts){if(!known.has(String(contract.id))){existing.contracts.push(contract);known.add(String(contract.id));}}
+ existing.contractNumbers=[...new Set(existing.contracts.map(c=>c.contract_number).filter(Boolean))];
+ // Evita somar ou repetir o valor do mesmo pedido ao consolidar cartões repetidos.
+ existing.value=existing.value??order.value;
+ existing.seller=existing.seller||order.seller;existing.manager=existing.manager||order.manager;
+ existing.trello=existing.trello||order.trello;existing.notes=[...new Set([existing.notes,order.notes].filter(Boolean))].join(' · ');
+ existing.pcp=existing.contracts.every(c=>c.pcp_completed);
+}
+orders.splice(0,orders.length,...consolidatedOrders.values());
 // Registros ainda sem associação a uma lista válida ficam visíveis individualmente;
 // nenhuma informação ou contrato é excluído da carteira.
 for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:[c.contract_number].filter(Boolean),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,listCreated:null,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:null});}}
