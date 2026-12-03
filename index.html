@@ -606,6 +606,10 @@ async function syncQueueToContracts(){
    const value=numericValue(manual.contract_value??t.contract_value);
    for(const c of matched){
     const contractPatch={};
+    // Persiste o quadro de origem no próprio contrato. Assim, o vendedor
+    // continua identificável após recarregar a página, mesmo se a fila mudar.
+    const sourceBoardId=t.source_board_id||ex.source_board_id||null;
+    if(!c.trello_board_id&&sourceBoardId)contractPatch.trello_board_id=sourceBoardId;
     if(stage)contractPatch.current_stage=stage;
     if(!c.work_address&&address!==null&&address!==undefined&&String(address).trim())contractPatch.work_address=String(address).trim();
     if(!c.office_name&&office)contractPatch.office_name=office;
