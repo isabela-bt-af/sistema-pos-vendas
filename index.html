@@ -635,7 +635,21 @@ async function syncQueueToContracts(){
  }catch(err){$('listMsg').textContent='Falha na atualização automática: '+(err.message||String(err));await loadContracts();$('listMsg').textContent='Falha na atualização automática: '+(err.message||String(err))}
  finally{button.disabled=false;button.textContent='Atualizar carteira'}
 }
+const SELLER_BY_TRELLO_BOARD={
+ 'GCnupcMg':'Thayza',
+ 'fa3y86qg':'Candida',
+ 'InxI6oJc':'Isabella',
+ '1Vp9t0J4':'Marissol',
+ 'SBj1jUML':'Luciana',
+ '4pgPE8DB':'Thaís',
+ 'ZfOta9ZW':'Murilo',
+ 'jXoTSOYC':'Lilian'
+};
+function sellerFromBoardId(boardId){return SELLER_BY_TRELLO_BOARD[String(boardId||'').trim()]||null;}
 function sourceSellerFromQueueRows(queueRows, contract){
+ // Prioriza o ID do quadro gravado no próprio contrato: cada quadro pertence a um vendedor.
+ const direct=sellerFromBoardId(contract.trello_board_id);
+ if(direct)return direct;
  const clientName=normalizedText(contract.clients?.name);
  const contractParts=String(contract.contract_number??'').trim().split(/[|;,/]+/).map(x=>normalizedText(x)).filter(Boolean);
  for(const row of (queueRows||[])){
@@ -646,7 +660,9 @@ function sourceSellerFromQueueRows(queueRows, contract){
   if(!clientName||rowClient!==clientName)continue;
   const refs=referenceTokens(manual.contract_references??trello.contract_references??row.contract_references??[]);
   const full=normalizedText(contract.contract_number);
-  if((full&&refs.has(full))||(contractParts.length&&contractParts.every(part=>refs.has(part))))return trello.source_seller||null;
+  if((full&&refs.has(full))||(contractParts.length&&contractParts.every(part=>refs.has(part)))){
+   return sellerFromBoardId(trello.source_board_id)||trello.source_seller||null;
+  }
  }
  return null;
 }
@@ -684,7 +700,7 @@ function filterPortfolioRows(){
 }
 async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
-const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').order('created_at',{ascending:false});
+const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').order('created_at',{ascending:false});
 if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar os contratos.</td></tr>';$('listMsg').textContent=error.message;return}
 const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name').order('updated_at',{ascending:false});
 if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
@@ -728,7 +744,7 @@ $('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checke
 }
 
 async function editContract(id){
-  const {data:c,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').eq('id',id).single();
+  const {data:c,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').eq('id',id).single();
   if(error){alert('Não foi possível abrir o contrato para edição: '+error.message);return;}
   $('editContractId').value=c.id;$('editClientId').value=c.client_id;
   $('editClientName').value=c.clients?.name||'';$('editContractNumber').value=c.contract_number||'';
