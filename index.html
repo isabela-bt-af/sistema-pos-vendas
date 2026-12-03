@@ -296,7 +296,7 @@ async function syncQueueToContracts(){
   if(!queue?.length){$('listMsg').textContent='Nenhum dado sincronizado do Trello para aplicar.';await loadContracts();return}
   const {data:allContracts,error:cError}=await db.from('contracts').select('id,contract_number,client_id,work_address,office_name,contract_value,clients(name,portfolio_owner)');
   if(cError)throw new Error('Não foi possível consultar os contratos: '+cError.message);
-  let updatedContracts=0,updatedClients=0,matchedLists=0,skipped=0;
+  let updatedContracts=0,updatedClients=0,createdClients=0,createdContracts=0,matchedLists=0,skipped=0;
   const issues=[];
   const addIssue=message=>{if(!issues.includes(message))issues.push(message)};
   const splitContractNumber=value=>String(value??'').trim().split(/[|;,/]+/).map(x=>normalizedText(x)).filter(Boolean);
@@ -305,24 +305,75 @@ async function syncQueueToContracts(){
    const t=parseJsonObject(extracted.trello);
    const manual=parseJsonObject(extracted.manual);
    const clientName=manual.client_name||t.client_name||item.client_name||'';
-   const sameClient=(allContracts||[]).filter(c=>normalizedText(c.clients?.name)===normalizedText(clientName));
+   let sameClient=(allContracts||[]).filter(c=>normalizedText(c.clients?.name)===normalizedText(clientName));
    const refsRaw=manual.contract_references??t.contract_references??item.contract_references??[];
    const refs=referenceTokens(refsRaw);
    let matched=[];
    if(refs.size){
-    // Uma lista pode conter vários contratos. Associa somente contratos do cliente
-    // cujos números estejam explicitamente presentes na lista de origem.
+    // Aceita tanto a referência composta quanto os números individuais do pedido.
     matched=sameClient.filter(c=>{
      const full=normalizedText(c.contract_number);
      const parts=splitContractNumber(c.contract_number);
-     return !!full&&(refs.has(full)||(parts.length>1&&parts.every(part=>refs.has(part))));
+     return !!full&&(refs.has(full)||parts.some(part=>refs.has(part))||
+       [...refs].some(ref=>splitContractNumber(ref).length>1&&splitContractNumber(ref).every(part=>parts.includes(part))));
     });
-    if(!matched.length){skipped++;addIssue(`${clientName||item.source_list_name}: nenhum contrato da lista foi localizado para este cliente; associação não realizada`);continue}
    }else if(sameClient.length===1){
     // Compatibilidade para registros antigos sem números extraídos na fila.
     matched=sameClient;
    }else{
     skipped++;addIssue(`${clientName||item.source_list_name}: lista sem números de contrato e cliente com mais de um contrato; associação não realizada`);continue;
+   }
+
+   // A fila também é fonte de novos cadastros. Pendências de conferência
+   // não impedem a entrada na carteira; os campos ausentes permanecem sinalizados.
+   if(!matched.length&&refs.size&&clientName){
+    let clientId=sameClient[0]?.client_id||null;
+    if(!clientId){
+     const {data:existingClient,error:clientLookupError}=await db.from('clients').select('id,name,portfolio_owner').ilike('name',clientName).limit(1).maybeSingle();
+     if(clientLookupError)throw new Error(`Erro ao localizar cliente ${clientName}: ${clientLookupError.message}`);
+     if(existingClient)clientId=existingClient.id;
+     else{
+      const postSalesCards=(Array.isArray(t.card_stage_details)?t.card_stage_details:[]).filter(x=>x.is_post_sales_card===true);
+      const owners=[...new Set(postSalesCards.map(x=>validOwner(x.portfolio_owner)).filter(Boolean))];
+      const {data:newClient,error:clientInsertError}=await db.from('clients').insert({name:clientName,portfolio_owner:owners.length===1?owners[0]:null}).select('id,name,portfolio_owner').single();
+      if(clientInsertError)throw new Error(`Erro ao cadastrar cliente ${clientName}: ${clientInsertError.message}`);
+      clientId=newClient.id;createdClients++;
+     }
+    }
+    const referenceLabel=[...refsRaw].map(x=>String(x??'').trim()).filter(Boolean).join(' | ').replace(/\s*[|/]\s*/g,' | ');
+    const cardDetails=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+    const trelloUrl=cardDetails.find(x=>x.card_url||x.url)?.card_url||cardDetails.find(x=>x.card_url||x.url)?.url||null;
+    const stage=resolveQueueStage(t);
+    const address=manual.work_address??t.work_address??null;
+    const office=Object.prototype.hasOwnProperty.call(manual,'office_name')&&manual.office_name?String(manual.office_name).trim():cleanOfficeName(t.office_name);
+    const value=numericValue(manual.contract_value??t.contract_value);
+    const signedAt=manual.executive_signed_at??t.executive_signed_at??t.executive_attachment?.date??null;
+    const productionDays=manual.production_days??t.production_days??null;
+    const dueDate=t.expected_completion_date??null;
+    const contractPayload={
+     client_id:clientId,
+     contract_number:referenceLabel||String(refsRaw),
+     work_address:address,
+     trello_url:trelloUrl,
+     current_stage:stage,
+     trello_board_id:t.source_board_id||null,
+     trello_list_id:item.trello_list_id||null,
+     trello_last_synced_at:new Date().toISOString(),
+     executive_signed_at:signedAt,
+     production_days:productionDays?Number(productionDays):null,
+     production_due_date:dueDate,
+     office_name:office,
+     contract_value:value
+    };
+    const {data:newContract,error:contractInsertError}=await db.from('contracts').insert(contractPayload).select('id,contract_number,client_id,work_address,office_name,contract_value,clients(name,portfolio_owner)').single();
+    if(contractInsertError)throw new Error(`Erro ao cadastrar pedido ${referenceLabel}: ${contractInsertError.message}`);
+    matched=[newContract];allContracts.push(newContract);sameClient.push(newContract);createdContracts++;
+    const {error:queueUpdateError}=await db.from('trello_list_import_queue').update({status:'Importado',imported_at:new Date().toISOString(),imported_client_id:clientId,imported_contract_id:newContract.id,error_details:null}).eq('id',item.id);
+    if(queueUpdateError)throw new Error(`Pedido criado, mas não foi possível atualizar o controle da fila: ${queueUpdateError.message}`);
+    addIssue(`${clientName} (${referenceLabel}): importado para a carteira com campos pendentes para conferência`);
+   }else if(matched.length){
+    const {error:queueUpdateError}=await db.from('trello_list_import_queue').update({status:'Importado',imported_at:new Date().toISOString(),imported_client_id:matched[0].client_id,imported_contract_id:matched[0].id,error_details:null}).eq('id',item.id);
+    if(queueUpdateError)throw new Error(`Contrato localizado, mas não foi possível atualizar o controle da fila: ${queueUpdateError.message}`);
    }
    const matchedIds=new Set(matched.map(c=>c.id));
    if(matchedIds.size!==matched.length){skipped++;addIssue(`${clientName||item.source_list_name}: contrato repetido na correspondência; associação não realizada`);continue}
@@ -365,7 +416,7 @@ async function syncQueueToContracts(){
    }
   }
   await loadContracts();
-  const summary=`Atualização concluída: ${matchedLists} lista(s) relacionada(s), ${updatedContracts} contrato(s) atualizado(s), ${updatedClients} gestora(s) atualizada(s)${skipped?`, ${skipped} lista(s) sem correspondência`:''}.`;
+  const summary=`Atualização concluída: ${createdClients} cliente(s) criado(s), ${createdContracts} pedido(s) importado(s), ${matchedLists} lista(s) relacionada(s), ${updatedContracts} contrato(s) atualizado(s), ${updatedClients} gestora(s) atualizada(s)${skipped?`, ${skipped} lista(s) sem correspondência`:''}.`;
   $('listMsg').textContent=issues.length?summary+' Atenção: '+issues.join(' · '):summary;
  }catch(err){$('listMsg').textContent='Falha na atualização automática: '+(err.message||String(err));await loadContracts();$('listMsg').textContent='Falha na atualização automática: '+(err.message||String(err))}
  finally{button.disabled=false;button.textContent='Atualizar carteira'}
@@ -394,7 +445,7 @@ async function syncTrelloBoards(){
   if(error)throw new Error(error.message||'Falha ao executar a sincronização dos quadros.');
   if(data?.success===false)throw new Error(data.error||'A sincronização não foi concluída.');
   await syncQueueToContracts();
-  $('listMsg').textContent=`Sincronização concluída. Quadros consultados: ${data?.total_boards??8}. A carteira foi atualizada com os dados da fila.`;
+  $('listMsg').textContent=`Sincronização concluída. Quadros consultados: ${data?.total_boards??8}. ${$('listMsg').textContent}`;
  }catch(err){
   $('listMsg').textContent='Falha ao sincronizar os quadros Trello: '+(err.message||String(err));
  }finally{
