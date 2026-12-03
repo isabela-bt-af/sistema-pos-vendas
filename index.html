@@ -979,7 +979,7 @@ async function loadAsteca(){
 async function syncAsteca(){
  const btn=$('syncAsteca');btn.disabled=true;btn.textContent='Sincronizando...';$('astecaMsg').textContent='Consultando o quadro Asteca no Trello...';
  try{
-  const {data,error}=await db.functions.invoke('trello-asteca-sync--n-o-rapid-handler---n-o-rapid-handler-', {method:'POST',body:{}});
+  const {data,error}=await db.functions.invoke('trello-asteca-sync--n-o-rapid-handler-',{body:{}});
   if(error)throw error;
   await loadAsteca();$('astecaUpdated').textContent='Última sincronização: '+new Date().toLocaleString('pt-BR');
   $('astecaMsg').textContent=(data&&data.message)||'Sincronização concluída.';
