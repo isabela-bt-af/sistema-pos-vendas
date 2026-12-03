@@ -217,8 +217,8 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <div style="margin:12px 0;max-width:420px"><label for="clientSearch" style="display:block;font-weight:600;margin-bottom:5px">Pesquisar cliente</label><input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off" style="width:100%;box-sizing:border-box"></div>
 <div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
-<th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>Certificado de garantia</th><th>PCP</th><th>Observações</th><th>Ações</th>
-</tr></thead><tbody id="rows"><tr><td colspan="13">Carregando...</td></tr></tbody></table></div>
+<th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Observações</th><th>Ações</th>
+</tr></thead><tbody id="rows"><tr><td colspan="12">Carregando...</td></tr></tbody></table></div>
 <div id="listMsg" class="muted" style="margin-top:10px"></div></section></div>
 <section id="planningView" class="hidden">
  <div class="panel">
@@ -711,14 +711,14 @@ for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.i
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
 let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage))})).filter(g=>g.orders.length&&(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner)));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
-if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="13">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
+if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="12">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr>
 <td><strong>${esc(g.client||'—')}</strong><div class="muted">${os.length} pedido(s) · ${os.reduce((n,o)=>n+o.contracts.length,0)} número(s) de contrato</div></td>
 <td>${cell(o=>esc(o.seller||'—'))}</td><td>${cell(o=>stageBadge(o.stage))}</td>
 <td>${first.manager?`<span class="owner-badge ${first.manager==='Gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(first.manager)}</span>`:'—'}</td>
 <td>${cell(o=>o.trello?`<a class="trello-link" href="${esc(o.trello)}" target="_blank" rel="noopener noreferrer">Abrir pedido ↗</a>`:'—')}</td>
 <td>${cell(o=>daysInPortfolio(o.start))}</td><td>${cell(o=>money(o.value))}</td><td>${cell(o=>esc(o.office||'—'))}</td>
-<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>formatDate(o.warranty))}</td><td>${cell(o=>o.pcp?'Concluído':'Pendente')}</td><td class="obs-cell">${cell(o=>esc(o.notes||'—'))}</td>
+<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>`<input type="checkbox" disabled ${o.pcp?'checked':''} aria-label="PCP ${o.pcp?'concluído':'pendente'}" style="width:15px;height:15px;accent-color:#397b58">`)}</td><td class="obs-cell">${cell(o=>esc(o.notes||'—'))}</td>
 <td>${os.map((o,i)=>`<div class="row-actions" style="padding:4px 0"><button data-edit-contract="${esc(o.contracts[0].id)}">Editar pedido ${i+1}</button></div>`).join('')}</td>
 </tr>`}).join('');
 const visibleOrders=visibleGroups.reduce((n,g)=>n+g.orders.length,0);
