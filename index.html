@@ -70,7 +70,18 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .obs-cell{min-width:180px;max-width:260px}
  
 .planning-legend{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.planning-legend span{padding:6px 9px;border-radius:6px;font-size:11px}
-.calendar-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}.planning-grid{border-collapse:collapse;min-width:1900px;width:100%;font-size:11px}.planning-grid th,.planning-grid td{border:1px solid #e4e1dc;padding:4px;text-align:center;vertical-align:top}.planning-grid th{position:sticky;top:0;background:#f8f7f4;z-index:2}.planning-grid .resource-head{color:#fff;font-size:14px;min-width:150px}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{min-width:74px;height:64px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:block;border-radius:5px;padding:5px;margin:2px 0;color:#222;text-align:center;overflow-wrap:anywhere;font-size:10px}.plan-item button{font-size:9px;padding:2px 4px;margin:2px;border:0;background:#ffffffa8}.plan-item.programado{outline:1px solid #c9a45c}.plan-item.confirmado{outline:2px solid #4f8a58}.plan-item .plan-status{display:inline-block;font-size:9px;font-weight:bold;margin-top:3px;padding:2px 5px;border-radius:8px;background:#ffffffb8}.plan-item.confirmado .plan-status{color:#286238}.plan-item.programado .plan-status{color:#8a641b}.plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
+.calendar-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}.planning-grid{border-collapse:collapse;min-width:1900px;width:100%;font-size:11px}.planning-grid th,.planning-grid td{border:1px solid #e4e1dc;padding:4px;text-align:center;vertical-align:top}.planning-grid th{position:sticky;top:0;background:#f8f7f4;z-index:2}.planning-grid .resource-head{color:#fff;font-size:14px;min-width:150px}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{min-width:74px;height:64px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:block;position:relative;border-radius:5px;padding:6px 4px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:10px;z-index:1}
+.plan-item.programado{background:transparent!important;outline:none;border:1px solid #d8d8d8}
+.plan-item.confirmado{background:#cfe2f3!important;outline:1px solid #8bb5d8;border:1px solid #8bb5d8}
+.plan-item .plan-client-name{display:block;font-size:10px;font-weight:700;line-height:1.2}
+.plan-hover-details{display:none;position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);min-width:190px;max-width:260px;padding:9px;background:#fff;color:#222;border:1px solid #aaa;border-radius:7px;box-shadow:0 4px 14px #0003;text-align:left;font-size:10px;line-height:1.45;z-index:1000}
+.plan-item:hover .plan-hover-details,.plan-item:focus-within .plan-hover-details{display:block}
+.plan-item:hover{z-index:1001}
+.plan-hover-details strong{font-size:10px}
+.plan-hover-details .plan-actions{display:flex;flex-wrap:wrap;gap:3px;margin-top:7px}
+.plan-hover-details button{font-size:9px;padding:3px 6px;border:1px solid #ddd;border-radius:4px;background:#f7f7f7;color:#222;cursor:pointer}
+.plan-hover-details button:hover{background:#e8eef5}
+.plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
 @media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1750px}}
 \n@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
 @media(max-width:650px){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -695,9 +706,31 @@ function renderPlanning(){
     const entries=planEntries.filter(e=>(e.start_date||e.service_date)<=key&&(e.end_date||e.service_date)>=key&&e.team_id===r.id&&(e.period==='Dia Todo'||e.period===period)&&e.status!=='Cancelado');
     const rotation=(ROTATION_DAYS[r.name]??null)===dow?'<div style="font-size:10px;color:#9a6a00;font-weight:bold">↻</div>':'';
     html+=`<td class="slot">${rotation}${entries.map(e=>{
-      const client=e.contracts?.clients?.name||'Cliente',contract=e.contracts?.contract_number?` · ${e.contracts.contract_number}`:'';
-      const status=e.status||'Programado',range=(e.start_date||e.service_date)!==(e.end_date||e.service_date)?`<div class="plan-range">${formatDate(e.start_date||e.service_date)} a ${formatDate(e.end_date||e.service_date)}</div>`:'';
-      return `<div class="plan-item ${serviceClass[e.service_type]||''} ${status.toLowerCase()}"><strong>${esc(client+contract)}</strong>${range}<br>${esc(e.service_type)}<br><span class="plan-status">${esc(status)}</span>${e.notes?`<br><small>${esc(e.notes)}</small>`:''}<br><button type="button" data-plan-edit="${e.id}">Editar</button><button type="button" data-plan-status="${e.id}" data-next-status="${status==='Confirmado'?'Programado':'Confirmado'}">${status==='Confirmado'?'Desconfirmar':'Confirmar'}</button><button type="button" data-plan-cancel="${e.id}">Cancelar</button><button type="button" data-plan-history="${e.id}">Histórico</button></div>`;
+      const client=e.contracts?.clients?.name||'Cliente';
+      const contract=e.contracts?.contract_number||'';
+      const status=e.status||'Programado';
+      const start=e.start_date||e.service_date,end=e.end_date||e.service_date;
+      const range=start!==end?`${formatDate(start)} a ${formatDate(end)}`:formatDate(start);
+      const periodLabel=e.period||period;
+      const notes=e.notes?esc(e.notes):'Sem observações';
+      return `<div class="plan-item ${status.toLowerCase()}" tabindex="0" aria-label="${esc(client)}">
+        <strong class="plan-client-name">${esc(client)}</strong>
+        <div class="plan-hover-details">
+          <strong>${esc(client)}</strong><br>
+          ${contract?`Contrato: ${esc(contract)}<br>`:''}
+          Atividade: ${esc(e.service_type||'Não informada')}<br>
+          Período: ${esc(periodLabel)}<br>
+          Datas: ${esc(range)}<br>
+          Status: ${esc(status)}<br>
+          Observações: ${notes}
+          <div class="plan-actions">
+            <button type="button" data-plan-edit="${e.id}">Editar</button>
+            <button type="button" data-plan-status="${e.id}" data-next-status="${status==='Confirmado'?'Programado':'Confirmado'}">${status==='Confirmado'?'Desconfirmar':'Confirmar'}</button>
+            <button type="button" data-plan-cancel="${e.id}">Cancelar</button>
+            <button type="button" data-plan-history="${e.id}">Histórico</button>
+          </div>
+        </div>
+      </div>`;
     }).join('')}</td>`;
    }
   }
