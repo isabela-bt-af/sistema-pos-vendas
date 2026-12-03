@@ -31,7 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .stage-finalizacao{background:#ededed;color:#555}
 /* Identidade visual do painel Asteca */
 .asteca-owner-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
-.asteca-owner-grid .owner-panel{padding:20px 22px;min-height:150px}
+.asteca-owner-grid .owner-panel{padding:20px 22px;min-height:1}
 .owner-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .owner-heading h3{font-size:21px;margin:0;font-weight:700;letter-spacing:.1px}
 .owner-gabriele-panel{background:linear-gradient(135deg,#fbf8ff 0%,#fff 75%);border:1px solid #d9c8eb;border-top:4px solid #80649a}
@@ -107,7 +107,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .planning-grid thead tr:nth-child(2) th{position:sticky!important;top:42px!important;height:24px;z-index:19!important}
 .planning-grid tbody th.day-col{position:sticky!important;left:0!important;z-index:10!important;background:#faf9f7}
 .planning-grid thead th.day-col{left:0!important;z-index:25!important}
-.planning-grid .resource-head{color:#fff;font-size:14px;min-width:0!important;width:220px!important;max-width:220px!important}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px;width:85px!important;min-width:85px!important;max-width:85px!important}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{box-sizing:border-box;width:85px;min-width:85px;max-width:85px;height:85px;min-height:85px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:flex;position:relative;box-sizing:border-box;align-items:center;justify-content:center;width:100%;height:72px;min-height:72px;padding:4px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:10px;z-index:1;border-radius:5px}
+.planning-grid .resource-head{color:#fff;font-size:14px;min-width:0!important;width:220px!important;max-width:220px!important}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px;width:85px!important;min-width:85px!important;max-width:85px!important}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{box-sizing:border-box;width:50px;min-width:50px;max-width:50px;height:50px;min-height:50px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:flex;position:relative;box-sizing:border-box;align-items:center;justify-content:center;width:100%;height:72px;min-height:72px;padding:4px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:10px;z-index:1;border-radius:5px}
 .plan-item.programado{background:transparent!important;outline:none;border:1px solid #d8d8d8}
 .plan-item.confirmado{background:#cfe2f3!important;outline:1px solid #8bb5d8;border:1px solid #8bb5d8}
 .plan-item .plan-client-name{display:-webkit-box;width:118px;max-width:100%;margin:0 auto;font-size:10px;font-weight:700;line-height:1.15;max-height:2.3em;overflow:hidden;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;word-break:normal}
@@ -119,13 +119,13 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .plan-hover-details button{font-size:9px;padding:3px 6px;border:1px solid #ddd;border-radius:4px;background:#f7f7f7;color:#222;cursor:pointer}
 .plan-hover-details button:hover{background:#e8eef5}
 .plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3}.svc-assistencia,.plan-item.assistencia{background:#fce2c5}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9}.svc-er,.plan-item.er{background:#d9ead3}.svc-entrega,.plan-item.entrega{background:#e58b78;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0;color:#fff}.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
-@media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1750px}}
+@media(max-width:6){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:17}}
 \n@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
-@media(max-width:650px){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){header{padding:15px}.grid{grid-template-columns:1fr}main{margin:16px auto}.panel{padding:15px}.stage-head{align-items:flex-start}.stage-meta{gap:8px;display:grid}}
+@media(max-width:6){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:6){header{padding:15px}.grid{grid-template-columns:1fr}main{margin:16px auto}.panel{padding:15px}.stage-head{align-items:flex-start}.stage-meta{gap:8px;display:grid}}
 
 .finance-alert{color:#a12d2d;font-weight:700}.finance-positive{color:#35613a;font-weight:700}
-@media(max-width:650px){#financeView .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:6){#financeView .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
 /* Identidade visual do Financeiro */
@@ -150,7 +150,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .finance-general-group .finance-indicator-grid .metric-card{border-top-color:#9bb5d0}
 .finance-indicator-grid .metric-card small{min-height:30px;line-height:1.35;font-size:11px}
 .finance-indicator-grid .metric-card strong{display:block;font-size:clamp(19px,1.6vw,25px);line-height:1.2;white-space:nowrap}
-@media(max-width:1050px){.finance-indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:10){.finance-indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.finance-indicator-group{padding:13px}.finance-indicator-grid{grid-template-columns:1fr}.finance-indicator-heading{align-items:flex-start}.finance-indicator-grid .metric-card strong{font-size:22px}}
 
 
@@ -863,7 +863,7 @@ function renderPlanning(){
  }
  $('viewMonth').classList.toggle('primary',planningViewMode==='month');
  $('viewWeek').classList.toggle('primary',planningViewMode==='week');
- let html=`<table class="planning-grid" style="--resource-count:${resources.length};width:${58+resources.length*170}px;min-width:${58+resources.length*170}px"><colgroup><col style="width:58px;min-width:58px;max-width:58px">`;for(let i=0;i<resources.length*2;i++)html+='<col style="width:85px;min-width:50px;max-width:50px">';html+='</colgroup><thead><tr><th rowspan="2" class="day-col">Dia</th>';
+ let html=`<table class="planning-grid" style="--resource-count:${resources.length};width:${58+resources.length*170}px;min-width:${58+resources.length*170}px"><colgroup><col style="width:58px;min-width:58px;max-width:58px">`;for(let i=0;i<resources.length*2;i++)html+='<col style="width:50px;min-width:;max-width:50px">';html+='</colgroup><thead><tr><th rowspan="2" class="day-col">Dia</th>';
  for(const r of resources){const day=ROTATION_DAYS[r.name]??null;const rot=day?`<span class="rotation">↻ ${weekdays[day]}</span>`:'';html+=`<th colspan="2" class="resource-head" style="background:${r.name==='Josimar'?'#8e7cc3':r.name==='Marcelo'?'#93c47d':r.category==='Entrega de Material'?'#dd806c':r.category==='Vistoria Pós-Montagem'?'#c27ba0':'#155461'}">${esc(r.name)}${rot}</th>`}
  html+='</tr><tr>';for(let i=0;i<resources.length;i++)html+='<th class="period-head">MANHÃ</th><th class="period-head">TARDE</th>';html+='</tr></thead><tbody>';
  for(const date of dates){
