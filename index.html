@@ -981,6 +981,7 @@ async function syncAsteca(){
  try{
   const {data,error}=await db.functions.invoke('trello-asteca-sync--n-o-rapid-handler-',{body:{}});
   if(error)throw error;
+  if(data?.success===false) throw new Error(data.message||'Falha na sincronização.');
   await loadAsteca();$('astecaUpdated').textContent='Última sincronização: '+new Date().toLocaleString('pt-BR');
   $('astecaMsg').textContent=(data&&data.message)||'Sincronização concluída.';
  }catch(e){$('astecaMsg').textContent='Falha na sincronização: '+(e.message||String(e));}
