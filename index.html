@@ -706,8 +706,25 @@ async function syncTrelloBoards(){
 function resolveTrelloLink(queueRow,trelloData,contracts=[]){
  const t=trelloData||{};
  const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
- const candidates=[t.list_url,t.trello_url,t.url,t.board_url,t.board?.url,t.board?.shortUrl,t.shortUrl,...details.map(x=>x.url||x.card_url||x.shortUrl),...contracts.map(c=>c.trello_url)];
- return candidates.find(v=>typeof v==='string'&&/^https?:\/\//i.test(v))||null;
+ // Prioriza links de cartão. Links de quadro/lista não identificam um pedido único.
+ const candidates=[t.card_url,t.trello_card_url,t.url,t.trello_url,...details.map(x=>x.card_url||x.url||x.shortUrl||x.shortLink),...contracts.map(c=>c.trello_url),t.list_url,t.board_url,t.board?.url,t.board?.shortUrl];
+ return candidates.find(v=>typeof v==='string'&&/^https?:\/\//i.test(v)&&/trello\.com\/c\//i.test(v))||
+        candidates.find(v=>typeof v==='string'&&/^https?:\/\//i.test(v))||null;
+}
+function extractTrelloCardKey(trelloData,queueRow,contracts=[]){
+ const t=trelloData||{};
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const candidates=[t.card_url,t.trello_card_url,t.url,t.trello_url,t.shortLink,t.shortlink,t.card_short_link,
+  ...details.flatMap(x=>[x.card_url,x.url,x.shortUrl,x.shortLink,x.shortlink]),
+  ...contracts.map(c=>c.trello_url)];
+ for(const value of candidates){
+  if(typeof value!=='string'||!value.trim())continue;
+  const text=value.trim();
+  const match=text.match(/(?:trello\.com\/c\/)([A-Za-z0-9]+)/i);
+  if(match)return match[1];
+  if(/^[A-Za-z0-9]{8,24}$/.test(text))return text;
+ }
+ return null;
 }
 
 function filterPortfolioRows(){
@@ -739,7 +756,7 @@ for(const q of (queueRows||[])){
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
  const first=matches[0];
- orders.push({key:String(q.trello_list_id||q.id),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
+ orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
 }
 // Consolida registros de fila que apontam para o MESMO cartão do Trello.
 // O cartão é a identidade do pedido; números de contrato são referências do pedido.
@@ -748,7 +765,7 @@ function trelloCardKey(url){
 }
 const consolidatedOrders=new Map();
 for(const order of orders){
- const cardKey=trelloCardKey(order.trello);
+ const cardKey=order.cardKey||trelloCardKey(order.trello);
  const key=cardKey?`${order.client_id||normalizedText(order.client)}::card:${cardKey}`:order.key;
  const existing=consolidatedOrders.get(key);
  if(!existing){consolidatedOrders.set(key,{...order,contracts:[...order.contracts]});continue;}
