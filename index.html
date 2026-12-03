@@ -653,6 +653,14 @@ function sourceSellerFromQueueRows(queueRows, contract){
  const clientName=normalizedText(contract.clients?.name);
  const contractParts=String(contract.contract_number??'').trim().split(/[|;,/]+/).map(x=>normalizedText(x)).filter(Boolean);
  for(const row of (queueRows||[])){
+  // A ligação pelo ID importado é a mais confiável, inclusive quando o nome ou a referência do contrato mudou.
+  if(row.imported_contract_id&&String(row.imported_contract_id)===String(contract.id)){
+   const extractedById=parseJsonObject(row.extracted_data);
+   const trelloById=parseJsonObject(extractedById.trello);
+   const directById=sellerFromBoardId(trelloById.source_board_id||row.source_board_id);
+   if(directById)return directById;
+   if(trelloById.source_seller)return trelloById.source_seller;
+  }
   const extracted=parseJsonObject(row.extracted_data);
   const trello=parseJsonObject(extracted.trello);
   const manual=parseJsonObject(extracted.manual);
@@ -702,7 +710,7 @@ async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
 const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').order('created_at',{ascending:false});
 if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar os contratos.</td></tr>';$('listMsg').textContent=error.message;return}
-const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name').order('updated_at',{ascending:false});
+const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name,imported_contract_id').order('updated_at',{ascending:false});
 if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
 const allData=(data||[]).map(c=>({...c,source_seller:sourceSellerFromQueueRows(queueRows||[],c)}));
 renderDashboard(allData);
