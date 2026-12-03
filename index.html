@@ -16,7 +16,7 @@ label{display:grid;gap:6px;font-size:12px;color:var(--muted)}main{max-width:none
 .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
 h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab.active{background:#292929;color:#fff}.stage-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:8px 0 14px;background:#faf9f7;border:1px solid var(--line);border-radius:8px}.stage-filters strong{font-size:12px;color:var(--muted);font-weight:600}.stage-filter{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);cursor:pointer}.stage-filter input{width:auto;margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab.active{background:#292929;color:#fff}.stage-filters{position:sticky;top:8px;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:8px 0 14px;background:#faf9f7;border:1px solid var(--line);border-radius:8px}.stage-filters strong{font-size:12px;color:var(--muted);font-weight:600}.stage-filter{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);cursor:pointer}.stage-filter input{width:auto;margin:0}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
 .hidden{display:none!important}.error{color:#a12d2d;margin-top:10px;font-size:13px}
 .client-name{display:block;width:100%;text-align:left;text-transform:capitalize;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
@@ -217,8 +217,8 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <div style="margin:12px 0;max-width:420px"><label for="clientSearch" style="display:block;font-weight:600;margin-bottom:5px">Pesquisar cliente</label><input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off" style="width:100%;box-sizing:border-box"></div>
 <div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
-<th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Observações</th><th>Ações</th>
-</tr></thead><tbody id="rows"><tr><td colspan="12">Carregando...</td></tr></tbody></table></div>
+<th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Pendência</th><th>Data de retorno</th><th>Status</th><th>Observações</th><th>Ações</th>
+</tr></thead><tbody id="rows"><tr><td colspan="15">Carregando...</td></tr></tbody></table></div>
 <div id="listMsg" class="muted" style="margin-top:10px"></div></section></div>
 <section id="planningView" class="hidden">
  <div class="panel">
@@ -379,6 +379,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <label>Data do certificado de garantia<input id="editWarrantyDate" type="date"></label>
 <label>Início da montagem<input id="editAssemblyStartDate" type="date"></label>
 <label class="check-label"><span><input id="editPcpCompleted" type="checkbox">PCP concluído</span></label>
+<div id="followupFields" style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:12px"><strong>Acompanhamento de pós-vendas</strong><div class="grid" style="margin-top:10px"><label>Descrição da pendência<textarea id="editFollowupDescription" placeholder="Descreva o que precisa ser acompanhado..."></textarea></label><label>Data de retorno<input id="editFollowupDate" type="date"></label><label>Status<select id="editFollowupStatus"><option value="">Não definido</option><option>Programado</option><option>Confirmado</option></select></label></div></div>
 <label style="grid-column:1/-1">Observações<textarea id="editContractNotes" placeholder="Registre informações importantes sobre o contrato..."></textarea></label>
       </div>
       <div id="editMsg" class="error"></div>
@@ -683,7 +684,7 @@ function filterPortfolioRows(){
 }
 async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
-const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,clients(name,portfolio_owner)').order('created_at',{ascending:false});
+const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').order('created_at',{ascending:false});
 if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar os contratos.</td></tr>';$('listMsg').textContent=error.message;return}
 const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name').order('updated_at',{ascending:false});
 if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
@@ -710,14 +711,14 @@ for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.i
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
 let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage))})).filter(g=>g.orders.length&&(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner)));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
-if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="12">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
+if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="15">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr>
 <td><strong>${esc(g.client||'—')}</strong><div class="muted">${os.length} pedido(s) · ${os.reduce((n,o)=>n+o.contracts.length,0)} número(s) de contrato</div></td>
 <td>${cell(o=>esc(o.seller||'—'))}</td><td>${cell(o=>stageBadge(o.stage))}</td>
 <td>${first.manager?`<span class="owner-badge ${first.manager==='Gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(first.manager)}</span>`:'—'}</td>
 <td>${cell(o=>o.trello?`<a class="trello-link" href="${esc(o.trello)}" target="_blank" rel="noopener noreferrer">Abrir pedido ↗</a>`:'—')}</td>
 <td>${cell(o=>daysInPortfolio(o.start))}</td><td>${cell(o=>money(o.value))}</td><td>${cell(o=>esc(o.office||'—'))}</td>
-<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>`<input type="checkbox" disabled ${o.pcp?'checked':''} aria-label="PCP ${o.pcp?'concluído':'pendente'}" style="width:15px;height:15px;accent-color:#397b58">`)}</td><td class="obs-cell">${cell(o=>esc(o.notes||'—'))}</td>
+<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>`<input type="checkbox" disabled ${o.pcp?'checked':''} aria-label="PCP ${o.pcp?'concluído':'pendente'}" style="width:15px;height:15px;accent-color:#397b58">`)}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_description||'—'):'—')}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?formatDate(o.contracts[0].followup_date):'—')}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_status||'—'):'—')}</td><td class="obs-cell">${cell(o=>esc(o.notes||'—'))}</td>
 <td>${os.map((o,i)=>`<div class="row-actions" style="padding:4px 0"><button data-edit-contract="${esc(o.contracts[0].id)}">Editar pedido ${i+1}</button></div>`).join('')}</td>
 </tr>`}).join('');
 const visibleOrders=visibleGroups.reduce((n,g)=>n+g.orders.length,0);
@@ -727,7 +728,7 @@ $('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checke
 }
 
 async function editContract(id){
-  const {data:c,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,clients(name,portfolio_owner)').eq('id',id).single();
+  const {data:c,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').eq('id',id).single();
   if(error){alert('Não foi possível abrir o contrato para edição: '+error.message);return;}
   $('editContractId').value=c.id;$('editClientId').value=c.client_id;
   $('editClientName').value=c.clients?.name||'';$('editContractNumber').value=c.contract_number||'';
@@ -740,6 +741,8 @@ async function editContract(id){
   $('editWarrantyDate').value=c.warranty_certificate_attached_at||'';
   $('editAssemblyStartDate').value=c.assembly_started_at||'';
   $('editPcpCompleted').checked=!!c.pcp_completed;
+  $('editFollowupDescription').value=c.followup_description||'';$('editFollowupDate').value=c.followup_date||'';$('editFollowupStatus').value=c.followup_status||'';
+  $('followupFields').classList.toggle('hidden',!['Pós-vendas','Montagem','Finalização'].includes(c.current_stage));
   $('editContractNotes').value=c.contract_notes||'';
   $('editMsg').textContent='';
   $('editModal').classList.remove('hidden');
@@ -747,6 +750,7 @@ async function editContract(id){
 function closeEditModal(){$('editModal').classList.add('hidden')}
 $('closeEdit').addEventListener('click',closeEditModal);$('cancelEdit').addEventListener('click',closeEditModal);
 $('editModal').addEventListener('click',e=>{if(e.target===$('editModal'))closeEditModal()});
+$('editStage').addEventListener('change',()=>{$('followupFields').classList.toggle('hidden',!['Pós-vendas','Montagem','Finalização'].includes($('editStage').value));});
 $('editForm').addEventListener('submit',async e=>{
   e.preventDefault();$('editMsg').textContent='Salvando...';
   const contractId=$('editContractId').value,clientId=$('editClientId').value;
@@ -759,6 +763,9 @@ $('editForm').addEventListener('submit',async e=>{
     warranty_certificate_attached_at:$('editWarrantyDate').value||null,
     assembly_started_at:$('editAssemblyStartDate').value||null,
     pcp_completed:$('editPcpCompleted').checked,
+    followup_description:['Pós-vendas','Montagem','Finalização'].includes($('editStage').value)?($('editFollowupDescription').value.trim()||null):null,
+    followup_date:['Pós-vendas','Montagem','Finalização'].includes($('editStage').value)?($('editFollowupDate').value||null):null,
+    followup_status:['Pós-vendas','Montagem','Finalização'].includes($('editStage').value)?($('editFollowupStatus').value||null):null,
     contract_notes:$('editContractNotes').value.trim()||null
   }).eq('id',contractId);
   if(contractError){$('editMsg').textContent='Cliente atualizado, mas houve erro no contrato: '+contractError.message;return;}
