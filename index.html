@@ -491,6 +491,14 @@ function parseJsonObject(value){
  if(typeof value==='string'){try{const parsed=JSON.parse(value);return parsed&&typeof parsed==='object'?parsed:{}}catch(_){return {}}}
  return {};
 }
+function distinctContractNumberCount(contracts){
+ const nums=new Set();
+ for(const c of (contracts||[])){
+  const value=String(c?.contract_number??'').trim();
+  if(value) nums.add(normalizedText(value));
+ }
+ return nums.size;
+}
 function referenceTokens(value){
  const raw=Array.isArray(value)?value:[value];
  const out=new Set();
@@ -762,7 +770,7 @@ let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filte
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
 if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="15">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr>
-<td><strong>${esc(g.client||'—')}</strong><div class="muted">${os.length} pedido(s) · ${os.reduce((n,o)=>n+o.contracts.length,0)} número(s) de contrato</div></td>
+<td><strong>${esc(g.client||'—')}</strong><div class="muted">${os.length} pedido(s) · ${os.reduce((n,o)=>n+distinctContractNumberCount(o.contracts),0)} número(s) de contrato</div></td>
 <td>${cell(o=>esc(o.seller||'—'))}</td><td>${cell(o=>stageBadge(o.stage))}</td>
 <td>${first.manager?`<span class="owner-badge ${first.manager==='Gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(first.manager)}</span>`:'—'}</td>
 <td>${cell(o=>o.trello?`<a class="trello-link" href="${esc(o.trello)}" target="_blank" rel="noopener noreferrer">Abrir pedido ↗</a>`:'—')}</td>
