@@ -657,7 +657,7 @@ ${next?`<div class="next-date"><strong>Previsão de conclusão:</strong> ${forma
 
 // Módulo Planejamento — intervalos, validação por equipe e histórico
 const ROTATION_DAYS={Osvaldo:4,Pedro:3,Wellington:4,Wilson:2,Caique:5,Freelancer:null,Josimar:3,Marcelo:4};
-let planTeams=[],planContracts=[];
+let planTeams=[],planContracts=[],planAstecaCards=[];
 let planMonth=new Date(2027,0,1),planEntries=[],customHolidays=[],planningViewMode='month';
 const weekdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const serviceClass={'Montagem':'montagem','Assistência':'assistencia','Finalização':'finalizacao','E&R':'er','Entrega de Material':'entrega','Vistoria Pós-Montagem':'vistoria'};
@@ -720,7 +720,7 @@ function populatePlanResources(){
  });
  const groups=new Map();
  visible.forEach(c=>{const name=c.clients?.name||'Cliente sem nome';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(c)});
- $('planContract').innerHTML='<option value="">Selecione o cliente e contrato</option>'+Array.from(groups,([name,items])=>`<optgroup label="${esc(name)}">${items.map(c=>`<option value="${esc(c.id)}">Contrato ${esc(c.contract_number)}</option>`).join('')}</optgroup>`).join('');
+ $('planContract').innerHTML='<option value="">Selecione o cliente ou atendimento</option>'+Array.from(groups,([name,items])=>`<optgroup label="Carteira · ${esc(name)}">${items.map(c=>`<option value="${esc(c.id)}">Contrato ${esc(c.contract_number)}</option>`).join('')}</optgroup>`).join('')+(planAstecaCards.length?`<optgroup label="Asteca · Assistências">${planAstecaCards.map(a=>`<option value="asteca:${esc(a.id)}">${esc(a.client_name)} · ${esc(a.manager||'')}</option>`).join('')}</optgroup>`:'');
 }
 function orderedPlanTeams(){
  const order=['Osvaldo','Pedro','Wellington','Wilson','Caique','Freelancer','Josimar','Marcelo','Entrega de Material','Vistoria Pós-Montagem'];
@@ -730,7 +730,7 @@ function overlaps(aStart,aEnd,bStart,bEnd){return aStart<=bEnd&&bStart<=aEnd}
 function periodsConflict(a,b){return a==='Dia Todo'||b==='Dia Todo'||a===b}
 async function findPlanningConflict(payload,excludeId){
  const {data,error}=await db.from('planning_entries')
-  .select('id,start_date,end_date,service_date,period,team_id,status,contracts(contract_number,clients(name))')
+  .select('id,start_date,end_date,service_date,period,team_id,status,contracts(contract_number,clients(name)),asteca_cards(client_name)')
   .eq('team_id',payload.team_id)
   .neq('status','Cancelado')
   .lte('start_date',payload.end_date)
@@ -767,8 +767,8 @@ function renderPlanning(){
     const entries=planEntries.filter(e=>(e.start_date||e.service_date)<=key&&(e.end_date||e.service_date)>=key&&e.team_id===r.id&&(e.period==='Dia Todo'||e.period===period)&&e.status!=='Cancelado');
     const rotation=(ROTATION_DAYS[r.name]??null)===dow?'<div style="font-size:10px;color:#9a6a00;font-weight:bold">↻</div>':'';
     html+=`<td class="slot">${rotation}${entries.map(e=>{
-      const client=e.contracts?.clients?.name||'Cliente';
-      const contract=e.contracts?.contract_number||'';
+      const client=e.asteca_cards?.client_name||e.contracts?.clients?.name||'Cliente';
+      const contract=e.contracts?.contract_number||(e.asteca_card_id?'Asteca':'');
       const status=e.status||'Programado';
       const start=e.start_date||e.service_date,end=e.end_date||e.service_date;
       const range=start!==end?`${formatDate(start)} a ${formatDate(end)}`:formatDate(start);
@@ -778,7 +778,7 @@ function renderPlanning(){
         <strong class="plan-client-name">${esc(client)}</strong>
         <div class="plan-hover-details">
           <strong>${esc(client)}</strong><br>
-          ${contract?`Contrato: ${esc(contract)}<br>`:''}
+          ${contract?`${e.asteca_card_id?'Origem:':'Contrato:'} ${esc(contract)}<br>`:''}
           Atividade: ${esc(e.service_type||'Não informada')}<br>
           Período: ${esc(periodLabel)}<br>
           Datas: ${esc(range)}<br>
@@ -808,17 +808,19 @@ async function loadPlanning(){
  let rangeStart,rangeEnd;
  if(planningViewMode==='week'){const monday=new Date(planMonth);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));rangeStart=dateKey(monday);rangeEnd=dateKey(addDays(monday,6));}
  else{rangeStart=`${planMonth.getFullYear()}-${String(planMonth.getMonth()+1).padStart(2,'0')}-01`;rangeEnd=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth()+1,0));}
- const [p,h,t,c]=await Promise.all([
-  db.from('planning_entries').select('id,contract_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name))').neq('status','Cancelado').lte('start_date',rangeEnd).gte('end_date',rangeStart).order('start_date'),
+ const [p,h,t,c,a]=await Promise.all([
+  db.from('planning_entries').select('id,contract_id,asteca_card_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name)),asteca_cards(client_name,trello_url)').neq('status','Cancelado').lte('start_date',rangeEnd).gte('end_date',rangeStart).order('start_date'),
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
-  db.from('contracts').select('id,client_id,contract_number,clients(name)').order('contract_number')
+  db.from('contracts').select('id,client_id,contract_number,clients(name)').order('contract_number'),
+  db.from('asteca_cards').select('id,client_name,manager,stage,scheduled_date,trello_url').eq('is_active',true).order('client_name')
  ]);
  if(p.error){$('planningMsg').textContent='Erro ao carregar agendamentos: '+p.error.message;planEntries=[];}
  else{planEntries=p.data||[];$('planningMsg').textContent=`${planEntries.length} agendamento(s) ativo(s) neste período.`;}
  if(h.error){customHolidays=[];}else customHolidays=(h.data||[]).map(x=>({date:x.holiday_date,name:x.name,id:x.id}));
  if(t.error){planTeams=[];$('planningMsg').textContent+=' · Erro ao carregar equipes: '+t.error.message;}else planTeams=t.data||[];
  if(c.error){planContracts=[];$('planningMsg').textContent+=' · Erro ao carregar contratos: '+c.error.message;}else planContracts=c.data||[];
+ if(a.error){planAstecaCards=[];$('planningMsg').textContent+=' · Erro ao carregar Asteca: '+a.error.message;}else planAstecaCards=a.data||[];
  populatePlanResources();renderPlanning();
 }
 function resetPlanningForm(){
@@ -830,7 +832,7 @@ function resetPlanningForm(){
 function editPlanning(id){
  const e=planEntries.find(x=>String(x.id)===String(id));if(!e)return;
  $('planId').value=e.id;$('planDate').value=e.start_date||e.service_date;$('planEndDate').value=e.end_date||e.service_date;
- $('planResource').value=e.team_id;$('planPeriod').value=e.period;$('planContract').value=e.contract_id;
+ $('planResource').value=e.team_id;$('planPeriod').value=e.period;$('planContract').value=e.asteca_card_id?`asteca:${e.asteca_card_id}`:e.contract_id;
  $('planService').value=e.service_type;$('planStatus').value=e.status||'Programado';$('planNotes').value=e.notes||'';
  $('cancelPlanEdit').classList.remove('hidden');$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -857,10 +859,10 @@ $('planningForm').addEventListener('submit',async e=>{
  if(end<start){$('planFormMsg').textContent='A data final não pode ser anterior à data inicial.';return}
  const businessDays=businessDaysInRange(start,end);
  if(!businessDays){$('planFormMsg').textContent='O intervalo não contém nenhum dia útil disponível para atendimento.';return}
- const payload={service_date:start,start_date:start,end_date:end,team_id:$('planResource').value,contract_id:$('planContract').value,period:$('planPeriod').value,service_type:$('planService').value,notes:$('planNotes').value.trim()||null,status:$('planStatus').value,confirmed:$('planStatus').value==='Confirmado'};
+ const selectedClient=$('planContract').value;const isAsteca=selectedClient.startsWith('asteca:');const payload={service_date:start,start_date:start,end_date:end,team_id:$('planResource').value,contract_id:isAsteca?null:selectedClient,asteca_card_id:isAsteca?selectedClient.slice(7):null,period:$('planPeriod').value,service_type:$('planService').value,notes:$('planNotes').value.trim()||null,status:$('planStatus').value,confirmed:$('planStatus').value==='Confirmado'};
  try{
   const conflict=await findPlanningConflict(payload,id);
-  if(conflict){const who=conflict.contracts?.clients?.name||'outro atendimento';const dates=`${formatDate(conflict.start_date||conflict.service_date)} a ${formatDate(conflict.end_date||conflict.service_date)}`;$('planFormMsg').textContent=`Conflito: esta equipe já está reservada para ${who} (${dates}, ${conflict.period}). Escolha outra equipe, período ou data.`;return}
+  if(conflict){const who=conflict.asteca_cards?.client_name||conflict.contracts?.clients?.name||'outro atendimento';const dates=`${formatDate(conflict.start_date||conflict.service_date)} a ${formatDate(conflict.end_date||conflict.service_date)}`;$('planFormMsg').textContent=`Conflito: esta equipe já está reservada para ${who} (${dates}, ${conflict.period}). Escolha outra equipe, período ou data.`;return}
  }catch(err){$('planFormMsg').textContent=err.message;return}
  const result=id?await db.from('planning_entries').update(payload).eq('id',id):await db.from('planning_entries').insert(payload);
  if(result.error){$('planFormMsg').textContent='Erro ao salvar: '+result.error.message+' · Confira se o script SQL de atualização foi executado.';return}
@@ -977,7 +979,7 @@ async function loadAsteca(){
 async function syncAsteca(){
  const btn=$('syncAsteca');btn.disabled=true;btn.textContent='Sincronizando...';$('astecaMsg').textContent='Consultando o quadro Asteca no Trello...';
  try{
-  const {data,error}=await db.functions.invoke('trello-asteca-sync');
+  const {data,error}=await db.functions.invoke('trello-asteca-sync',{method:'POST',body:{}});
   if(error)throw error;
   await loadAsteca();$('astecaUpdated').textContent='Última sincronização: '+new Date().toLocaleString('pt-BR');
   $('astecaMsg').textContent=(data&&data.message)||'Sincronização concluída.';
