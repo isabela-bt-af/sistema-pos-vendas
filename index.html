@@ -29,6 +29,38 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .stage-comercial{background:#f8e5eb;color:#9b526a}.stage-engenharia{background:#eee6f5;color:#654b7d}
 .stage-posvendas{background:#fff4cc;color:#806817}.stage-montagem{background:#e5f0fb;color:#285d91}
 .stage-finalizacao{background:#ededed;color:#555}
+/* Identidade visual do painel Asteca */
+.asteca-owner-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.asteca-owner-grid .owner-panel{padding:20px 22px;min-height:150px}
+.owner-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.owner-heading h3{font-size:21px;margin:0;font-weight:700;letter-spacing:.1px}
+.owner-gabriele-panel{background:linear-gradient(135deg,#fbf8ff 0%,#fff 75%);border:1px solid #d9c8eb;border-top:4px solid #80649a}
+.owner-vitoria-panel{background:linear-gradient(135deg,#f5faff 0%,#fff 75%);border:1px solid #c7def3;border-top:4px solid #397db8}
+.owner-gabriele-panel .owner-heading h3,.owner-gabriele-panel .owner-total strong{color:#654b7d}
+.owner-vitoria-panel .owner-heading h3,.owner-vitoria-panel .owner-total strong{color:#285d91}
+.owner-total{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.owner-total strong{font-size:36px;line-height:1}
+.owner-total span{font-size:12px;color:var(--muted)}
+.owner-stage-list{display:flex;gap:6px;flex-wrap:wrap}
+.owner-stage-chip{font-size:11px;padding:5px 8px;border-radius:7px;background:#fff;border:1px solid var(--line);color:#555}
+.asteca-stage-dashboard{margin-bottom:16px}
+.asteca-stage-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}
+.asteca-stage-summary .stage-summary-card{border:1px solid var(--stage-border);border-left:4px solid var(--stage-color);background:var(--stage-bg);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.stage-summary-card strong{font-size:18px;color:var(--stage-text)}
+.asteca-stage-groups{display:grid;gap:14px;margin-top:12px}
+.asteca-stage-group{border:1px solid var(--stage-border);border-radius:10px;overflow:hidden;background:#fff}
+.asteca-stage-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;background:var(--stage-bg);border-left:5px solid var(--stage-color)}
+.asteca-stage-group-head h3{font-size:13px;margin:0;color:var(--stage-text);letter-spacing:.25px}
+.asteca-stage-count{font-size:12px;font-weight:700;color:var(--stage-text);background:#ffffffbd;border:1px solid var(--stage-border);padding:4px 9px;border-radius:20px;white-space:nowrap}
+.asteca-client-list{display:grid}
+.asteca-client-row{display:grid;grid-template-columns:minmax(180px,2fr) minmax(100px,.8fr) minmax(110px,.8fr) minmax(110px,.8fr) auto;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid #f0eeeb;font-size:12px}
+.asteca-client-row:first-child{border-top:0}
+.asteca-client-name{font-size:13px;font-weight:700;color:#292929}
+.asteca-client-meta{color:var(--muted);line-height:1.4}
+.asteca-client-row .owner-badge{justify-self:start}
+.asteca-client-row .trello-link{justify-self:end}
+.asteca-stage-empty{padding:12px 14px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.asteca-owner-grid{grid-template-columns:1fr}.asteca-client-row{grid-template-columns:1fr 1fr;gap:7px}.asteca-client-name{grid-column:1/-1}.asteca-client-row .trello-link{justify-self:start}.asteca-stage-summary{grid-template-columns:1fr 1fr}}
 textarea{width:100%;min-height:84px;padding:11px;border:1px solid var(--line);border-radius:7px;background:#fff;font:14px Arial,sans-serif;resize:vertical}
 input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .check-label{display:flex;align-items:center;gap:7px;padding:10px 0}
@@ -188,15 +220,16 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
    <div class="metric-card"><small>Agendamentos da semana</small><strong id="astecaWeek">—</strong></div>
    <div class="metric-card"><small>Sem agendamento</small><strong id="astecaUnscheduled">—</strong></div>
   </div>
-  <div class="dashboard-subgrid">
-   <div class="dashboard-panel"><h3>Atendimentos por etapa</h3><div id="astecaByStage" class="muted">Sincronize para carregar os indicadores.</div></div>
-   <div class="dashboard-panel"><h3>Atendimentos por gestora</h3><div id="astecaByManager" class="muted">Sincronize para carregar os indicadores.</div></div>
+  <div class="dashboard-subgrid asteca-owner-grid">
+   <div class="dashboard-panel owner-panel owner-gabriele-panel"><div class="owner-heading"><span class="owner-dot gabriele-dot"></span><h3>Gabriele</h3></div><div class="owner-total"><strong id="astecaGabrieleTotal">—</strong><span>atendimentos ativos</span></div><div id="astecaGabrieleStages" class="owner-stage-list"></div></div>
+   <div class="dashboard-panel owner-panel owner-vitoria-panel"><div class="owner-heading"><span class="owner-dot vitoria-dot"></span><h3>Vitória</h3></div><div class="owner-total"><strong id="astecaVitoriaTotal">—</strong><span>atendimentos ativos</span></div><div id="astecaVitoriaStages" class="owner-stage-list"></div></div>
   </div>
+  <div class="dashboard-panel asteca-stage-dashboard"><h3>Visão geral por etapa</h3><div id="astecaByStage" class="asteca-stage-summary">Sincronize para carregar os indicadores.</div></div>
  </div>
  <div class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Atendimentos Asteca</h2><span id="astecaUpdated" class="muted">Ainda não sincronizado nesta sessão</span></div>
   <div style="margin:12px 0;max-width:420px"><label for="astecaSearch" style="display:block;font-weight:600;margin-bottom:5px">Pesquisar cliente</label><input id="astecaSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off"></div>
-  <div class="table-wrap"><table id="astecaTable" style="min-width:850px"><thead><tr><th>Cliente</th><th>Etapa</th><th>Gestora</th><th>Data de entrada</th><th>Data de agendamento</th><th>Trello</th></tr></thead><tbody id="astecaRows"><tr><td colspan="6">Clique em “Sincronizar Asteca” para carregar os atendimentos.</td></tr></tbody></table></div>
+  <div id="astecaRows" class="asteca-stage-groups"><div class="empty">Clique em “Sincronizar Asteca” para carregar os atendimentos.</div></div>
   <div id="astecaMsg" class="muted" style="margin-top:10px"></div>
  </div>
 </section></section>
@@ -892,19 +925,48 @@ function showMainView(view){
 $('showPortfolio').addEventListener('click',()=>showMainView('portfolio'));
 $('showPlanning').addEventListener('click',()=>showMainView('planning'));
 $('showAsteca').addEventListener('click',()=>showMainView('asteca'));
+const astecaStageOrder=[
+ 'Novas solicitações','Em análise / diagnóstico','Orçamento / taxa',
+ 'Aguardando pagamento cliente','Aguardando compra','Em produção',
+ 'Cliente agendado','Pendências','Aguardando validação cliente'
+];
+const astecaStagePalette={
+ 'Novas solicitações':['#eef2f6','#d8e0e9','#627386','#7d91a6'],
+ 'Em análise / diagnóstico':['#eaf4f1','#cce5dc','#356c5a','#5a9a83'],
+ 'Orçamento / taxa':['#fff3df','#f0dfbd','#8a6428','#c18b36'],
+ 'Aguardando pagamento cliente':['#fff0e8','#f1d5c5','#965a3a','#c17b52'],
+ 'Aguardando compra':['#f1edfa','#ddd3f0','#66518e','#9079b8'],
+ 'Em produção':['#e9f2fb','#cbdff1','#315f8b','#5d91bf'],
+ 'Cliente agendado':['#e8f5ed','#cbe7d5','#356d4b','#68a77c'],
+ 'Pendências':['#fff0f0','#f0d1d1','#984b4b','#c16b6b'],
+ 'Aguardando validação cliente':['#fceefa','#edcfee','#87518a','#b879bb']
+};
+function astecaStageStyle(stage){
+ const p=astecaStagePalette[stage]||['#f2f1ef','#e2dfda','#5f5a53','#8b8379'];
+ return `--stage-bg:${p[0]};--stage-border:${p[1]};--stage-text:${p[2]};--stage-color:${p[3]}`;
+}
 function renderAsteca(){
  const rows=astecaRows;
  $('astecaTotal').textContent=rows.length;
  const now=new Date();now.setHours(0,0,0,0);const day=now.getDay();const monday=new Date(now);monday.setDate(now.getDate()-(day===0?6:day-1));const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);sunday.setHours(23,59,59,999);
  const scheduled=rows.filter(r=>r.scheduled_date);const week=scheduled.filter(r=>{const d=new Date(r.scheduled_date+'T12:00:00');return d>=monday&&d<=sunday}).length;
  $('astecaWeek').textContent=week;$('astecaUnscheduled').textContent=rows.filter(r=>!r.scheduled_date).length;
- const countBy=(key)=>{const m={};rows.forEach(r=>{const k=r[key]||'Não informado';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
- const lines=(items)=>items.length?items.map(([k,v])=>`<div class="dashboard-line"><span>${esc(k)}</span><strong>${v}</strong></div>`).join(''):'<div class="muted">Nenhum atendimento.</div>';
- $('astecaByStage').innerHTML=lines(countBy('stage'));
- $('astecaByManager').innerHTML=lines(countBy('manager'));
+ const g=rows.filter(r=>(r.manager||'').toLocaleLowerCase('pt-BR')==='gabriele');
+ const v=rows.filter(r=>['vitória','vitoria'].includes((r.manager||'').toLocaleLowerCase('pt-BR')));
+ $('astecaGabrieleTotal').textContent=g.length;$('astecaVitoriaTotal').textContent=v.length;
+ const stageChips=(items)=>{const counts={};items.forEach(r=>{const k=r.stage||'Não informado';counts[k]=(counts[k]||0)+1});return Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span class="owner-stage-chip">${esc(k)} · <strong>${n}</strong></span>`).join('')||'<span class="muted">Sem atendimentos</span>'};
+ $('astecaGabrieleStages').innerHTML=stageChips(g);$('astecaVitoriaStages').innerHTML=stageChips(v);
+ const counts={};rows.forEach(r=>{const k=r.stage||'Não informado';counts[k]=(counts[k]||0)+1});
+ const stageKeys=[...astecaStageOrder.filter(k=>counts[k]),...Object.keys(counts).filter(k=>!astecaStageOrder.includes(k)).sort()];
+ $('astecaByStage').innerHTML=stageKeys.length?stageKeys.map(k=>`<div class="stage-summary-card" style="${astecaStageStyle(k)}"><span>${esc(k)}</span><strong>${counts[k]}</strong></div>`).join(''):'<div class="muted">Nenhum atendimento.</div>';
  const q=($('astecaSearch').value||'').trim().toLocaleLowerCase('pt-BR');
  const visible=rows.filter(r=>!q||String(r.client_name||'').toLocaleLowerCase('pt-BR').includes(q));
- $('astecaRows').innerHTML=visible.length?visible.map(r=>`<tr><td>${esc(r.client_name||'—')}</td><td>${esc(r.stage||'—')}</td><td>${esc(r.manager||'—')}</td><td>${formatDate(r.entry_date)}</td><td>${formatDate(r.scheduled_date)}</td><td>${r.trello_url?`<a class="trello-link" href="${esc(r.trello_url)}" target="_blank" rel="noopener">Abrir cartão ↗</a>`:'—'}</td></tr>`).join(''):'<tr><td colspan="6">Nenhum atendimento encontrado.</td></tr>';
+ const grouped={};visible.forEach(r=>{const k=r.stage||'Não informado';(grouped[k] ||= []).push(r)});
+ const groups=[...astecaStageOrder.filter(k=>grouped[k]),...Object.keys(grouped).filter(k=>!astecaStageOrder.includes(k)).sort()];
+ $('astecaRows').innerHTML=groups.length?groups.map(stage=>{
+  const items=grouped[stage].slice().sort((a,b)=>String(a.scheduled_date||'9999').localeCompare(String(b.scheduled_date||'9999'))||String(a.client_name||'').localeCompare(String(b.client_name||''),'pt-BR'));
+  return `<section class="asteca-stage-group" style="${astecaStageStyle(stage)}"><div class="asteca-stage-group-head"><h3>${esc(stage)}</h3><span class="asteca-stage-count">${items.length} ${items.length===1?'atendimento':'atendimentos'}</span></div><div class="asteca-client-list">${items.map(r=>`<div class="asteca-client-row"><div class="asteca-client-name">${esc(r.client_name||'—')}</div><span class="owner-badge ${(r.manager||'').toLocaleLowerCase('pt-BR')==='gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(r.manager||'—')}</span><div class="asteca-client-meta">Entrada<br><strong>${formatDate(r.entry_date)}</strong></div><div class="asteca-client-meta">Agendamento<br><strong>${formatDate(r.scheduled_date)}</strong></div>${r.trello_url?`<a class="trello-link" href="${esc(r.trello_url)}" target="_blank" rel="noopener">Abrir cartão ↗</a>`:'<span class="muted">—</span>'}</div>`).join('')}</div></section>`;
+ }).join(''):'<div class="empty">Nenhum atendimento encontrado.</div>';
 }
 async function loadAsteca(){
  $('astecaMsg').textContent='Carregando atendimentos...';
@@ -915,10 +977,7 @@ async function loadAsteca(){
 async function syncAsteca(){
  const btn=$('syncAsteca');btn.disabled=true;btn.textContent='Sincronizando...';$('astecaMsg').textContent='Consultando o quadro Asteca no Trello...';
  try{
-  const {data,error}=await db.functions.invoke('trello-asteca-sync',{
-  method:'POST',
-  body:{}
-});
+  const {data,error}=await db.functions.invoke('trello-asteca-sync');
   if(error)throw error;
   await loadAsteca();$('astecaUpdated').textContent='Última sincronização: '+new Date().toLocaleString('pt-BR');
   $('astecaMsg').textContent=(data&&data.message)||'Sincronização concluída.';
