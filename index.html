@@ -899,31 +899,29 @@ function stageFromListName(value){
 }
 function resolveQueueStage(t,sourceListName){
  const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
- // A cor da lista do Trello é a fonte oficial da etapa. Considera primeiro
- // a cor da lista de origem e, em seguida, as cores registradas nos cartões.
+ // Fonte prioritária: etapa e cor da própria lista, capturadas pela Edge Function.
+ const explicitStage=validStage(t.source_list_stage||t.list_stage||t.sourceListStage);
+ if(explicitStage)return explicitStage;
  const sourceColor=t.source_list_color??t.list_color??t.listColor??t.sourceListColor??t.list?.color??t.source_list?.color;
  const directColorStage=stageFromListColor(sourceColor);
  if(directColorStage)return directColorStage;
+ // Compatibilidade com a estrutura já gravada nos cartões.
  const detailColorStages=[...new Set(details.map(item=>stageFromListColor(
-  item?.source_list_color??item?.list_color??item?.listColor??item?.stage_color??item?.color??item?.list?.color
+  item?.list_color??item?.stage_color??item?.source_list_color??item?.color??item?.list?.color
  )).filter(Boolean))];
  if(detailColorStages.length===1)return detailColorStages[0];
  if(detailColorStages.length>1)return null;
- // Compatibilidade com registros antigos: usa nome da lista somente quando
- // não há cor disponível no payload.
+ const detailStages=[...new Set(details.map(item=>validStage(item?.stage)).filter(Boolean))];
+ if(detailStages.length===1)return detailStages[0];
+ if(detailStages.length>1)return null;
+ const detected=[...new Set((Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean))];
+ if(detected.length===1)return detected[0];
+ if(detected.length>1)return null;
+ // Nome da lista e cartão de Pós-vendas são apenas último recurso legado.
  const queueListStage=stageFromListName(sourceListName||t.source_list_name||t.list_name||t.listName);
  if(queueListStage)return queueListStage;
  const postSalesDetails=details.filter(item=>item?.is_post_sales_card===true);
  if(postSalesDetails.length)return 'Pós-vendas';
- const detected=[...new Set((Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean))];
- if(detected.length===1)return detected[0];
- if(detected.length>1)return null;
- const mapped=[...new Set(details.map(item=>{
-  if(item.stage&&validStage(item.stage))return item.stage;
-  return stageFromListName(item.list_name||item.listName||item.source_list_name);
- }).filter(Boolean))];
- if(mapped.length===1)return mapped[0];
- if(mapped.length>1)return null;
  return null;
 }
 
