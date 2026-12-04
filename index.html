@@ -368,7 +368,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 </section>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
 <div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele</button><button class="tab" data-owner="Vitória">Vitória</button></div>
-<div style="margin:12px 0;max-width:120px"><label for="clientSearch" style="display:block;font-weight:6120;margin-bottom:5px">Pesquisar cliente</label><input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off" style="width:100%;box-sizing:border-box"></div>
+<div style="margin:12px 0;max-width:420px"><label for="clientSearch" style="display:block;font-weight:600;margin-bottom:5px">Pesquisar cliente</label><input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off" style="width:100%;box-sizing:border-box"></div>
 <div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
 <th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Pendência</th><th>Data de retorno</th><th>Status</th><th>Observações</th><th>Ações</th>
@@ -377,7 +377,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <section id="planningView" class="hidden">
  <div class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-   <div><h2 style="margin:0">Calendário de Planejamento</h2><div class="muted">Agendamento manual · início em janeiro de 2027</div></div>
+   <div><h2 style="margin:0">Calendário de Planejamento</h2><div class="muted">Agendamento manual · planejamento disponível a partir de dezembro de 2026</div></div>
    <div class="actions" style="margin:0"><button type="button" id="prevMonth">‹ Anterior</button><strong id="monthLabel" style="min-width:190px;text-align:center"></strong><button type="button" id="nextMonth">Próximo ›</button><button type="button" class="primary" id="viewMonth">Mês</button><button type="button" id="viewWeek">Semana</button><button type="button" class="primary" id="newPlanning">+ Novo agendamento</button></div>
   </div>
   <div class="muted" style="margin:12px 0">↻ indica o dia de rodízio da equipe. Sábados, domingos e feriados aparecem bloqueados para atendimento.</div>
@@ -388,8 +388,8 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
  <div class="panel">
   <h2>Novo agendamento</h2>
   <form id="planningForm"><div class="grid">
-   <label>Data inicial<input type="date" id="planDate" min="2027-01-01" required></label>
-   <label>Data final<input type="date" id="planEndDate" min="2027-01-01" required></label>
+   <label>Data inicial<input type="date" id="planDate" min="2026-12-01" required></label>
+   <label>Data final<input type="date" id="planEndDate" min="2026-12-01" required></label>
    <label>Equipe / atividade<select id="planResource" required></select></label>
    <label>Período<select id="planPeriod"><option value="Manhã">Manhã</option><option value="Tarde">Tarde</option><option value="Dia Todo">Dia Todo</option></select></label>
    <label>Cliente / contrato<select id="planContract" required><option value="">Selecione o cliente e contrato</option></select></label>
@@ -401,7 +401,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
  <div class="panel">
   <h2>Feriados e dias sem atendimento</h2>
   <div class="muted">Feriados nacionais, estaduais de São Paulo e municipais da capital são considerados automaticamente. Você também pode cadastrar datas de recesso ou bloqueios adicionais.</div>
-  <form id="holidayForm" class="actions"><label style="min-width:170px">Data inicial<input type="date" id="holidayDate" min="2027-01-01" required></label><label style="min-width:170px">Data final<input type="date" id="holidayEndDate" min="2027-01-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
+  <form id="holidayForm" class="actions"><label style="min-width:170px">Data inicial<input type="date" id="holidayDate" min="2026-12-01" required></label><label style="min-width:170px">Data final<input type="date" id="holidayEndDate" min="2026-12-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
   <div id="holidayMsg" class="muted"></div>
  </div>
 </section>
@@ -1317,7 +1317,7 @@ ${next?`<div class="next-date"><strong>Previsão de conclusão:</strong> ${forma
 // Módulo Planejamento — intervalos, validação por equipe e histórico
 const ROTATION_DAYS={Osvaldo:4,Pedro:3,Wellington:4,Wilson:2,Caique:5,Freelancer:null,Josimar:3,Marcelo:4};
 let planTeams=[],planContracts=[],planAstecaCards=[];
-let planMonth=new Date(2027,0,1),planEntries=[],customHolidays=[],planningViewMode='month';
+let planMonth=new Date(2026,11,1),planEntries=[],customHolidays=[],planningViewMode='month';
 const weekdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const serviceClass={'Montagem':'montagem','Assistência':'assistencia','Finalização':'finalizacao','E&R':'er','Entrega de Material':'entrega','Vistoria Pós-Montagem':'vistoria'};
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
@@ -1516,7 +1516,7 @@ $('planningForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const start=$('planDate').value,end=$('planEndDate').value,id=$('planId').value;
  if(!start||!end)return;
- if(start<'2027-01-01'||end<'2027-01-01'){$('planFormMsg').textContent='O calendário começa em janeiro de 2027.';return}
+ if(start<'2026-12-01'||end<'2026-12-01'){$('planFormMsg').textContent='O calendário começa em dezembro de 2026.';return}
  if(end<start){$('planFormMsg').textContent='A data final não pode ser anterior à data inicial.';return}
  const businessDays=businessDaysInRange(start,end);
  if(!businessDays){$('planFormMsg').textContent='O intervalo não contém nenhum dia útil disponível para atendimento.';return}
@@ -1532,7 +1532,7 @@ $('planningForm').addEventListener('submit',async e=>{
 $('cancelPlanEdit').addEventListener('click',resetPlanningForm);
 $('planDate').addEventListener('change',()=>{if(!$('planEndDate').value||$('planEndDate').value<$('planDate').value)$('planEndDate').value=$('planDate').value;});
 $('newPlanning').addEventListener('click',()=>{$('planDate').value=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));$('planEndDate').value=$('planDate').value;$('planContract').focus();$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});});
-$('prevMonth').addEventListener('click',()=>{const d=planningViewMode==='week'?addDays(planMonth,-7):new Date(planMonth.getFullYear(),planMonth.getMonth()-1,1);if(d<new Date(2027,0,1))return;planMonth=d;loadPlanning();});
+$('prevMonth').addEventListener('click',()=>{const d=planningViewMode==='week'?addDays(planMonth,-7):new Date(planMonth.getFullYear(),planMonth.getMonth()-1,1);if(d<new Date(2026,11,1))return;planMonth=d;loadPlanning();});
 $('nextMonth').addEventListener('click',()=>{planMonth=planningViewMode==='week'?addDays(planMonth,7):new Date(planMonth.getFullYear(),planMonth.getMonth()+1,1);loadPlanning();});
 $('viewMonth').addEventListener('click',()=>{planningViewMode='month';loadPlanning();});
 $('viewWeek').addEventListener('click',()=>{planningViewMode='week';loadPlanning();});
