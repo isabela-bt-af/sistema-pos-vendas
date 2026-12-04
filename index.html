@@ -1650,6 +1650,11 @@ $p('showPurchases').addEventListener('click',()=>{
  ['showPortfolio','showPlanning','showAsteca','showFinance','showDeliveries','showPurchases'].forEach(id=>$p(id).classList.toggle('active',id==='showPurchases'));
  loadPurchases();
 });
+$p('showReturns').addEventListener('click',()=>{
+ ['portfolioView','planningView','astecaView','financeView','deliveriesView','purchasesView','returnsView'].forEach(id=>$p(id).classList.toggle('hidden',id!=='returnsView'));
+ ['showPortfolio','showPlanning','showAsteca','showFinance','showDeliveries','showPurchases','showReturns'].forEach(id=>$p(id).classList.toggle('active',id==='showReturns'));
+ loadReturns();
+});
 })();
 
 const returnTable='post_sales_returns';let returnData=[];
