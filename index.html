@@ -249,6 +249,44 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 #purchaseBuyer.buyer-gabriele{background:#fbf4df;border-color:#e5d18e;color:#725719;font-weight:700}
 #purchaseBuyer.buyer-vitoria{background:#faedf2;border-color:#e4b9c9;color:#8e405d;font-weight:700}
 
+
+/* V86 — identidade visual e indicadores compactos de Devoluções */
+#returnsView .panel{border-radius:10px;padding:14px 16px}
+#returnsView h2{color:#56336b}
+#returnsView .returns-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#returnsView .returns-filters{display:grid;grid-template-columns:2fr repeat(3,minmax(145px,1fr));gap:9px;margin-top:12px}
+#returnsView .returns-filters label{gap:4px;font-size:11px;color:#66566d}
+#returnsView .returns-filters input,#returnsView .returns-filters select{padding:8px 9px;border:1px solid #e3d4e9;border-radius:6px;font-size:12px;min-height:34px}
+#returnsView .returns-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
+#returnsView .returns-kpi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid var(--rk-border);border-left:4px solid var(--rk-color);border-radius:7px;background:var(--rk-bg);min-height:56px}
+#returnsView .returns-kpi small{font-size:10px;color:#655b69;line-height:1.2}
+#returnsView .returns-kpi strong{font-size:22px;line-height:1;color:var(--rk-text);font-weight:750}
+#returnsView .returns-kpi.total{--rk-color:#a75ac1;--rk-border:#e5c9ee;--rk-bg:#fcf7fe;--rk-text:#713987}
+#returnsView .returns-kpi.pending{--rk-color:#d79a35;--rk-border:#f0dfbd;--rk-bg:#fffaf0;--rk-text:#9b681c}
+#returnsView .returns-kpi.done{--rk-color:#6a9c75;--rk-border:#d1e5d4;--rk-bg:#f5fbf5;--rk-text:#397449}
+#returnsView .returns-kpi.paid{--rk-color:#4d91bd;--rk-border:#cce0ee;--rk-bg:#f3f9fd;--rk-text:#28678f}
+#returnsView .returns-table th{background:#b968c9;color:#fff;font-size:11px;font-weight:650;white-space:nowrap;border-right:1px solid #d9a6e2}
+#returnsView .returns-table td{font-size:11px;padding:8px 7px;border-bottom:1px dotted #c98ad5}
+#returnsView .returns-table tbody tr:nth-child(even){background:#fdf9fe}
+.return-chip{display:inline-flex;align-items:center;max-width:190px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:650;line-height:1.25;white-space:normal}
+.return-reason-warranty{background:#e6f2fb;color:#28648b}
+.return-reason-factory{background:#eee4f7;color:#684184}
+.return-reason-damage{background:#fff0c9;color:#89620c}
+.return-owner-gabriele{background:#eee6f5;color:#654b7d;border:1px solid #dfd1ec}
+.return-owner-vitoria{background:#e5f0fb;color:#285d91;border:1px solid #cbdff3}
+.return-owner-isabela{background:#f8e5eb;color:#984f68;border:1px solid #edcbd7}
+.return-status-done{background:#e4f2e5;color:#356d40}
+.return-status-pending{background:#fff0d7;color:#946116}
+.return-status-other{background:#eeeaf2;color:#66566d}
+.return-paid-yes{background:#e3f2e4;color:#356d40}
+.return-paid-no{background:#fff0d7;color:#946116}
+#returnsView .return-msg{font-size:11px;margin-top:7px}
+@media(max-width:760px){
+ #returnsView .returns-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #returnsView .returns-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){#returnsView .returns-filters{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -501,23 +539,23 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 
 <section id="returnsView" class="hidden">
  <section class="panel">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <div class="returns-toolbar">
    <div><h2 style="margin:0">Controle de Devoluções</h2><div class="muted">Acompanhamento de itens, coleta, notas fiscais e pagamento pela fábrica</div></div>
-   <div class="actions"><button type="button" id="returnImportBtn">Importar histórico</button><button type="button" class="primary" id="returnNewBtn">+ Nova devolução</button><input type="file" id="returnFile" accept=".csv,.xlsx,.xls" hidden></div>
+   <div class="actions" style="margin:0"><button type="button" id="returnImportBtn">Importar histórico</button><button type="button" class="primary" id="returnNewBtn">+ Nova devolução</button><input type="file" id="returnFile" accept=".csv,.xlsx,.xls" hidden></div>
   </div>
-  <div class="grid" style="margin-top:12px">
-   <label>Buscar cliente, item ou borderô<input id="returnSearch" placeholder="Digite para buscar"></label>
-   <label>Status da devolução<select id="returnStatusFilter"><option value="">Todos</option><option>Peça coletada + Infor.</option><option>Pendente</option><option>Cancelada</option></select></label>
-   <label>Pagamento pela fábrica<select id="returnPaidFilter"><option value="">Todos</option><option>Pago</option><option>Pendente</option></select></label>
+  <div class="returns-filters">
+   <label>Buscar<input id="returnSearch" placeholder="Cliente, item, borderô, NF ou observação"></label>
+   <label>Status<select id="returnStatusFilter"><option value="">Todos</option><option>Peça coletada + Infor.</option><option>Pendente</option><option>Cancelada</option></select></label>
+   <label>Pagamento fábrica<select id="returnPaidFilter"><option value="">Todos</option><option>Pago</option><option>Pendente</option></select></label>
    <label>Responsável<select id="returnOwnerFilter"><option value="">Todos</option><option>GABRIELE</option><option>VITÓRIA</option><option>ISABELA</option></select></label>
   </div>
-  <div class="grid" style="margin-top:12px">
-   <div class="metric-card"><small>Total de devoluções</small><strong id="rTotal">0</strong></div>
-   <div class="metric-card"><small>Pendentes</small><strong id="rPending">0</strong></div>
-   <div class="metric-card"><small>Concluídas / coletadas</small><strong id="rDone">0</strong></div>
-   <div class="metric-card"><small>Pagas pela fábrica</small><strong id="rPaid">0</strong></div>
+  <div class="returns-kpis">
+   <div class="returns-kpi total"><small>Total de<br>devoluções</small><strong id="rTotal">0</strong></div>
+   <div class="returns-kpi pending"><small>Pendentes</small><strong id="rPending">0</strong></div>
+   <div class="returns-kpi done"><small>Concluídas /<br>coletadas</small><strong id="rDone">0</strong></div>
+   <div class="returns-kpi paid"><small>Pagas pela<br>fábrica</small><strong id="rPaid">0</strong></div>
   </div>
-  <div class="muted" id="returnMsg" style="margin:8px 0">Carregando devoluções...</div>
+  <div class="muted return-msg" id="returnMsg" style="margin:8px 0 0">Carregando devoluções...</div>
  </section>
  <section class="panel hidden" id="returnFormPanel">
   <h2 id="returnFormTitle">Nova devolução</h2>
@@ -531,7 +569,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
    <label style="grid-column:1/-1">Obs. / Relato do motivo<textarea id="returnNotes" rows="3"></textarea></label>
   </div><div class="actions"><button class="primary" type="submit">Salvar devolução</button><button type="button" id="returnCancel">Cancelar</button><span id="returnFormMsg" class="muted"></span></div></form>
  </section>
- <section class="panel"><h2>Registros de devoluções</h2><div class="table-wrap"><table style="min-width:1700px"><thead><tr><th>Motivo</th><th>Cliente</th><th>Item</th><th>Data compra</th><th>Borderô</th><th>Prev. chegada</th><th>Responsável</th><th>Status</th><th>NF</th><th>Data devolução</th><th>E-mail</th><th>Obs. / Relato</th><th>Pago fábrica?</th><th></th></tr></thead><tbody id="returnRows"><tr><td colspan="14">Carregando...</td></tr></tbody></table></div></section>
+ <section class="panel"><h2>Registros de devoluções</h2><div class="table-wrap"><table class="returns-table" style="min-width:1700px"><thead><tr><th>Motivo</th><th>Cliente</th><th>Item</th><th>Data compra</th><th>Borderô</th><th>Prev. chegada</th><th>Responsável</th><th>Status</th><th>NF</th><th>Data devolução</th><th>E-mail</th><th>Obs. / Relato</th><th>Pago fábrica?</th><th></th></tr></thead><tbody id="returnRows"><tr><td colspan="14">Carregando...</td></tr></tbody></table></div></section>
 </section>
 
 <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
@@ -1667,18 +1705,22 @@ async function loadReturns(){
  if(error){$r('returnMsg').textContent='Tabela não configurada. Execute o SQL de Devoluções no Supabase. '+error.message;return;}
  returnData=data||[];renderReturns();
 }
+function returnNorm(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');}
 function renderReturns(){
- const q=$r('returnSearch').value.toLowerCase(),st=$r('returnStatusFilter').value,pd=$r('returnPaidFilter').value,ow=$r('returnOwnerFilter').value;
- const list=returnData.filter(x=>(!q||[x.client_name,x.item,x.bordero,x.notes,x.reason].join(' ').toLowerCase().includes(q))&&(!st||x.return_status===st)&&(!pd||x.paid_by_factory===pd)&&(!ow||x.return_owner===ow));
- $r('rTotal').textContent=returnData.length;$r('rPending').textContent=returnData.filter(x=>!x.return_status||!/coletada|conclu/i.test(x.return_status)).length;$r('rDone').textContent=returnData.filter(x=>/coletada|conclu/i.test(x.return_status||'')).length;$r('rPaid').textContent=returnData.filter(x=>x.paid_by_factory==='Pago').length;
- $r('returnRows').innerHTML=list.length?list.map(x=>`<tr><td>${retEsc(x.reason)}</td><td><strong>${retEsc(x.client_name)}</strong></td><td style="white-space:pre-line">${retEsc(x.item)}</td><td>${retDate(x.purchase_date_focco)}</td><td>${retEsc(x.bordero||'—')}</td><td>${retDate(x.expected_item_date)}</td><td>${retEsc(x.return_owner||'—')}</td><td>${retEsc(x.return_status||'—')}</td><td>${retEsc(x.nf||'—')}</td><td>${retDate(x.return_date)}</td><td>${retEsc(x.email_confirmation||'—')}</td><td style="white-space:pre-line;min-width:250px">${retEsc(x.notes||'—')}</td><td>${retEsc(x.paid_by_factory||'—')}</td><td><button type="button" data-ret-edit="${x.id}">Editar</button></td></tr>`).join(''):'<tr><td colspan="14">Nenhum registro encontrado.</td></tr>';
+ const q=returnNorm($r('returnSearch').value),st=returnNorm($r('returnStatusFilter').value),pd=returnNorm($r('returnPaidFilter').value),ow=returnNorm($r('returnOwnerFilter').value);
+ const list=returnData.filter(x=>{
+  const searchable=[x.client_name,x.item,x.bordero,x.notes,x.reason,x.nf,x.return_status,x.return_owner,x.email_confirmation].map(returnNorm).join(' ');
+  return (!q||searchable.includes(q))&&(!st||returnNorm(x.return_status)===st)&&(!pd||returnNorm(x.paid_by_factory)===pd)&&(!ow||returnNorm(x.return_owner)===ow);
+ });
+ $r('rTotal').textContent=returnData.length;$r('rPending').textContent=returnData.filter(x=>!x.return_status||!/coletada|conclu/i.test(x.return_status)).length;$r('rDone').textContent=returnData.filter(x=>/coletada|conclu/i.test(x.return_status||'')).length;$r('rPaid').textContent=returnData.filter(x=>returnNorm(x.paid_by_factory)==='pago').length;
+ $r('returnRows').innerHTML=list.length?list.map(x=>{const reason=returnNorm(x.reason),owner=returnNorm(x.return_owner),status=returnNorm(x.return_status),paid=returnNorm(x.paid_by_factory);const rc=reason.includes('garantia')?'return-reason-warranty':reason.includes('fabrica')?'return-reason-factory':reason.includes('avaria')?'return-reason-damage':'';const oc=owner==='gabriele'?'return-owner-gabriele':owner==='vitoria'?'return-owner-vitoria':owner==='isabela'?'return-owner-isabela':'';const sc=/coletada|conclu/.test(status)?'return-status-done':!status||/pendente/.test(status)?'return-status-pending':'return-status-other';const pc=paid==='pago'?'return-paid-yes':paid==='pendente'?'return-paid-no':'';return `<tr><td><span class="return-chip ${rc}">${retEsc(x.reason||'—')}</span></td><td><strong>${retEsc(x.client_name)}</strong></td><td style="white-space:pre-line">${retEsc(x.item)}</td><td>${retDate(x.purchase_date_focco)}</td><td>${retEsc(x.bordero||'—')}</td><td>${retDate(x.expected_item_date)}</td><td><span class="return-chip ${oc}">${retEsc(x.return_owner||'—')}</span></td><td><span class="return-chip ${sc}">${retEsc(x.return_status||'—')}</span></td><td>${retEsc(x.nf||'—')}</td><td>${retDate(x.return_date)}</td><td>${retEsc(x.email_confirmation||'—')}</td><td style="white-space:pre-line;min-width:250px">${retEsc(x.notes||'—')}</td><td><span class="return-chip ${pc}">${retEsc(x.paid_by_factory||'—')}</span></td><td><button type="button" data-ret-edit="${x.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="14">Nenhum registro encontrado.</td></tr>';
  $r('returnMsg').textContent=list.length+' registro(s) exibido(s).';
 }
 function resetReturn(){ $r('returnForm').reset();$r('returnId').value='';$r('returnFormTitle').textContent='Nova devolução';$r('returnFormPanel').classList.remove('hidden');$r('returnFormPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 function fillReturn(x){$r('returnId').value=x.id;[['Reason','reason'],['Client','client_name'],['Item','item'],['PurchaseDate','purchase_date_focco'],['Bordero','bordero'],['ExpectedDate','expected_item_date'],['Owner','return_owner'],['Status','return_status'],['NF','nf'],['Date','return_date'],['Email','email_confirmation'],['Paid','paid_by_factory'],['Notes','notes']].forEach(([a,b])=>$r('return'+a).value=x[b]||'');$r('returnFormTitle').textContent='Editar devolução';$r('returnFormPanel').classList.remove('hidden');$r('returnFormPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 $r('returnNewBtn').addEventListener('click',resetReturn);$r('returnCancel').addEventListener('click',()=>$r('returnFormPanel').classList.add('hidden'));
 $r('returnRows').addEventListener('click',e=>{const b=e.target.closest('[data-ret-edit]');if(b){const x=returnData.find(z=>String(z.id)===b.dataset.retEdit);if(x)fillReturn(x)}});
-['returnSearch','returnStatusFilter','returnPaidFilter','returnOwnerFilter'].forEach(id=>$r(id).addEventListener('input',renderReturns));
+$r('returnSearch').addEventListener('input',renderReturns);['returnStatusFilter','returnPaidFilter','returnOwnerFilter'].forEach(id=>$r(id).addEventListener('change',renderReturns));
 $r('returnForm').addEventListener('submit',async e=>{e.preventDefault();$r('returnFormMsg').textContent='Salvando...';const payload={reason:$r('returnReason').value,client_name:$r('returnClient').value.trim(),item:$r('returnItem').value.trim(),purchase_date_focco:$r('returnPurchaseDate').value||null,bordero:$r('returnBordero').value.trim(),expected_item_date:$r('returnExpectedDate').value||null,return_owner:$r('returnOwner').value||null,return_status:$r('returnStatus').value.trim()||null,nf:$r('returnNF').value.trim()||null,return_date:$r('returnDate').value||null,email_confirmation:$r('returnEmail').value.trim()||null,paid_by_factory:$r('returnPaid').value||null,notes:$r('returnNotes').value.trim()||null};const id=$r('returnId').value;const q=id?db.from(returnTable).update(payload).eq('id',id):db.from(returnTable).insert(payload);const {error}=await q;if(error){$r('returnFormMsg').textContent='Erro ao salvar: '+error.message;return}$r('returnFormPanel').classList.add('hidden');await loadReturns();});
 $r('returnImportBtn').addEventListener('click',()=>$r('returnFile').click());
 $r('returnFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);const head=lines.shift().split(';').map(x=>x.replace(/^"|"$/g,''));const keys=['reason','client_name','item','purchase_date_focco','bordero','expected_item_date','return_owner','return_status','nf','return_date','email_confirmation','notes','paid_by_factory','import_key'];let n=0;for(const line of lines){const vals=line.split(';').map(x=>x.replace(/^\"|\"$/g,''));const row={};keys.forEach((k,i)=>row[k]=vals[i]||null);['purchase_date_focco','expected_item_date','return_date'].forEach(k=>{if(row[k]&&/^\d{2}\/\d{2}\/\d{4}$/.test(row[k])){let [d,m,y]=row[k].split('/');row[k]=`${y}-${m}-${d}`}});if(row.client_name){const {error}=await db.from(returnTable).upsert(row,{onConflict:'import_key'});if(!error)n++}}$r('returnMsg').textContent=`Importação concluída: ${n} registro(s) processado(s).`;await loadReturns();e.target.value='';});
