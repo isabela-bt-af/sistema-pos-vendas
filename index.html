@@ -764,16 +764,36 @@ if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar 
 const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name,imported_contract_id').order('updated_at',{ascending:false});
 if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
 const allData=(data||[]).map(c=>({...c,source_seller:sourceSellerFromQueueRows(queueRows||[],c)}));
-renderDashboard(allData);
+// Identifica pedidos cuja lista ou todos os cartões de origem foram arquivados.
+// O contrato permanece na tabela contracts; apenas deixa de compor a carteira ativa.
+const archivedContractIds=new Set();
+for(const q of (queueRows||[])){
+ const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
+ if(!archived)continue;
+ const name=normalizedText(m.client_name??t.client_name??q.client_name??'');
+ const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
+ for(const c of allData){
+  if(normalizedText(c.clients?.name)!==name)continue;
+  const full=normalizedText(c.contract_number);
+  const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
+  if(!refs.size||refs.has(full)||parts.some(part=>refs.has(part)))archivedContractIds.add(c.id);
+ }
+}
+const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id));
+renderDashboard(portfolioData);
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
 // Cada registro da fila representa uma lista/pedido do Trello. Números múltiplos
 // dentro da mesma lista são reunidos no mesmo pedido, sem somar valores repetidos.
-const orders=[];const assigned=new Set();
+const orders=[];const assigned=new Set(archivedContractIds);
 for(const q of (queueRows||[])){
  const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
  const clientName=m.client_name??t.client_name??q.client_name??'';
  const clientKey=normalizedText(clientName);const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
- if(!clientKey||!refs.size)continue;
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
+ if(archived||!clientKey||!refs.size)continue;
  const matches=allData.filter(c=>!assigned.has(c.id)&&normalizedText(c.clients?.name)===clientKey&&(()=>{const full=normalizedText(c.contract_number);const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);return refs.has(full)||(parts.length>1&&parts.every(x=>refs.has(x)))})());
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
@@ -786,7 +806,7 @@ function trelloCardKey(url){
  try{const u=new URL(String(url||''));const m=u.pathname.match(/\/c\/([A-Za-z0-9]+)/);return m?m[1]:null;}catch(_){return null;}
 }
 // Mantém visíveis contratos que não foram associados a uma lista da fila.
-for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:contractNumberTokens(c.contract_number),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,listCreated:null,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:null});}}
+for(const c of portfolioData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:contractNumberTokens(c.contract_number),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,listCreated:null,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:null});}}
 const parent=orders.map((_,i)=>i);
 const find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
 const unite=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;};
