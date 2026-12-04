@@ -165,6 +165,64 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .asteca-client-meta .days-caption{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
 
 .delivery-type{display:inline-block;padding:4px 9px;border-radius:7px;font-size:12px;font-weight:600}.delivery-type.delivery{background:#e8f1fb;color:#2e6597}.delivery-type.pickup{background:#f0eafa;color:#674b82}
+
+.purchase-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.purchase-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.purchase-subpanel{margin:0;box-shadow:none;background:#faf9fc}
+.purchase-breakdown{display:grid;gap:8px}
+.purchase-breakdown-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ece8f0;font-size:13px}
+.purchase-chip{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:650;white-space:nowrap}
+.purchase-chip.cost{background:#f5eafa;color:#674b82}
+.purchase-chip.nocost{background:#fff3cb;color:#745b13}
+.purchase-chip.unknown{background:#eee;color:#555}
+.purchase-chip.red{background:#b51219;color:#fff}
+.purchase-chip.blue{background:#cce8f8;color:#245c7b}
+@media(max-width:800px){.purchase-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-panels{grid-template-columns:1fr}}
+
+
+/* Carteira: indicadores quadrados e identidade visual por setor */
+#overviewPanel .dashboard-grid{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0 8px;
+}
+#overviewPanel .portfolio-metric{
+  aspect-ratio:1/1;
+  min-width:0;
+  padding:14px 10px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  border-radius:10px;
+  border-width:1px;
+  border-top-width:5px;
+}
+#overviewPanel .portfolio-metric small{
+  font-size:12px;
+  line-height:1.35;
+  min-height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:10px;
+}
+#overviewPanel .portfolio-metric strong{font-size:32px;line-height:1}
+#overviewPanel .metric-active{background:#f2f2f1;border-color:#d8d8d5;border-top-color:#555;color:#303030}
+#overviewPanel .metric-comercial{background:#fbf0f3;border-color:#eed4dc;border-top-color:#b86b83;color:#93465f}
+#overviewPanel .metric-engenharia{background:#f4eff8;border-color:#e0d4eb;border-top-color:#80649a;color:#654b7d}
+#overviewPanel .metric-posvendas{background:#fff8df;border-color:#f0e2a8;border-top-color:#c5a33d;color:#806817}
+#overviewPanel .metric-montagem{background:#eef5fc;border-color:#d2e2f2;border-top-color:#397db8;color:#285d91}
+#overviewPanel .metric-finalizacao{background:#f1f1f1;border-color:#dedede;border-top-color:#777;color:#555}
+@media(max-width:1000px){
+  #overviewPanel .dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  #overviewPanel .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #overviewPanel .portfolio-metric{aspect-ratio:1/1}
+}
+
 </style>
 </head>
 <body>
@@ -178,7 +236,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
 <div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted">Cadastro central · acesso compartilhado</div></div>
-<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button></div>
+<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button></div>
 <div id="portfolioView">
 <section class="panel" id="newContractPanel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -204,12 +262,12 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <section class="panel" id="overviewPanel">
 <h2>Visão geral da operação</h2>
 <div class="dashboard-grid">
-<div class="metric-card"><small>Clientes ativos</small><strong id="dashClients">—</strong></div>
-<div class="metric-card"><small>Clientes em Comercial</small><strong id="dashComercial">—</strong></div>
-<div class="metric-card"><small>Clientes em Engenharia</small><strong id="dashEngenharia">—</strong></div>
-<div class="metric-card"><small>Clientes em Pós-vendas</small><strong id="dashPosVendas">—</strong></div>
-<div class="metric-card"><small>Clientes em Montagem</small><strong id="dashMontagem">—</strong></div>
-<div class="metric-card"><small>Clientes em Finalização</small><strong id="dashFinalizacaoEtapa">—</strong></div>
+<div class="metric-card portfolio-metric metric-active"><small>Clientes ativos</small><strong id="dashClients">—</strong></div>
+<div class="metric-card portfolio-metric metric-comercial"><small>Clientes em Comercial</small><strong id="dashComercial">—</strong></div>
+<div class="metric-card portfolio-metric metric-engenharia"><small>Clientes em Engenharia</small><strong id="dashEngenharia">—</strong></div>
+<div class="metric-card portfolio-metric metric-posvendas"><small>Clientes em Pós-vendas</small><strong id="dashPosVendas">—</strong></div>
+<div class="metric-card portfolio-metric metric-montagem"><small>Clientes em Montagem</small><strong id="dashMontagem">—</strong></div>
+<div class="metric-card portfolio-metric metric-finalizacao"><small>Clientes em Finalização</small><strong id="dashFinalizacaoEtapa">—</strong></div>
 </div>
 </section>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
@@ -360,6 +418,60 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
   <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Data</th><th>Cliente</th><th>Item</th><th>Gestora</th><th>Promob</th><th>Cobrado</th><th>Desconto</th><th>Recebido</th><th></th></tr></thead><tbody id="financeRows"><tr><td colspan="9" class="muted">Carregando...</td></tr></tbody></table></div>
  </section>
 </section>
+
+<section id="purchasesView" class="hidden">
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin:0">Compras Asteca Focco</h2><div class="muted">Histórico de compras, classificação de custo e devoluções</div></div>
+   <div class="actions"><button type="button" id="purchaseImportBtn">Importar planilha</button><button type="button" id="purchaseNewBtn" class="primary">+ Nova compra</button><input id="purchaseFile" type="file" accept=".xlsx,.xls,.csv" class="hidden"></div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+   <label>Período<select id="purchasePeriod"><option value="month">Mensal</option><option value="quarter">Trimestral</option><option value="custom">Personalizado</option><option value="all">Todo o histórico</option></select></label>
+   <label id="purchaseMonthWrap">Mês<input type="month" id="purchaseMonth" value="2026-12"></label>
+   <label id="purchaseQuarterWrap" class="hidden">Trimestre<select id="purchaseQuarter"><option value="2026-4">T4/2026</option><option value="2026-3">T3/2026</option><option value="2026-2">T2/2026</option><option value="2026-1">T1/2026</option></select></label>
+   <label id="purchaseStartWrap" class="hidden">Início<input type="date" id="purchaseStart"></label>
+   <label id="purchaseEndWrap" class="hidden">Fim<input type="date" id="purchaseEnd"></label>
+  </div>
+  <div class="purchase-metrics">
+   <div class="metric-card"><small>Total de compras</small><strong id="pTotal">0</strong></div>
+   <div class="metric-card"><small>Custo real Bontempo</small><strong id="pImpact">R$ 0,00</strong></div>
+   <div class="metric-card"><small>Sem impacto no custo</small><strong id="pNoImpact">R$ 0,00</strong></div>
+   <div class="metric-card"><small>Devoluções</small><strong id="pReturns">R$ 0,00</strong><small id="pReturnsQty">0 registro(s)</small></div>
+  </div>
+  <div class="purchase-panels">
+   <div class="panel purchase-subpanel"><h3>Motivos que geram custo</h3><div id="pReasonsCost" class="purchase-breakdown"></div></div>
+   <div class="panel purchase-subpanel"><h3>Motivos sem impacto no custo</h3><div id="pReasonsNoCost" class="purchase-breakdown"></div></div>
+   <div class="panel purchase-subpanel"><h3>Top 5 clientes por custo</h3><div id="pTopClients" class="purchase-breakdown"></div></div>
+   <div class="panel purchase-subpanel"><h3>Devoluções no período</h3><div id="pReturnSummary" class="purchase-breakdown"></div></div>
+  </div>
+  <div class="muted" id="purchaseMsg">Carregando registros...</div>
+ </section>
+ <section class="panel hidden" id="purchaseFormPanel">
+  <h2 id="purchaseFormTitle">Nova compra</h2>
+  <form id="purchaseForm">
+   <input type="hidden" id="purchaseId">
+   <div class="grid">
+    <label>Data da compra<input id="purchaseDate" type="date" required></label>
+    <label>Cliente<input id="purchaseClient" required></label>
+    <label>Responsável pela compra<select id="purchaseBuyer"><option value="">Selecione</option><option>Gabriele</option><option>Vitória</option></select></label>
+    <label>Borderô<input id="purchaseBordero"></label>
+    <label>Custo (R$)<input id="purchaseCost" type="number" min="0" step="0.01"></label>
+    <label>Motivo Focco<select id="purchaseFocco"></select></label>
+    <label>Responsável financeiro<input id="purchaseFinancial"></label>
+    <label>Motivo real<select id="purchaseReal"></select></label>
+    <label style="grid-column:1/-1">Item<textarea id="purchaseItem" rows="2"></textarea></label>
+    <label style="grid-column:1/-1">Relato do motivo<textarea id="purchaseReport" rows="3"></textarea></label>
+   </div>
+   <div id="purchaseFormMsg" class="error"></div>
+   <div class="actions"><button class="primary" type="submit">Salvar compra</button><button type="button" id="purchaseCancel">Cancelar</button></div>
+  </form>
+ </section>
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Registros de compras</h2><input id="purchaseSearch" placeholder="Buscar cliente, borderô ou motivo" style="max-width:320px"></div>
+  <div class="table-wrap"><table style="min-width:1250px"><thead><tr><th>Data</th><th>Cliente</th><th>Responsável</th><th>Borderô</th><th>Custo</th><th>Item</th><th>Motivo Focco</th><th>Responsável financeiro</th><th>Motivo real</th><th>Classificação</th><th></th></tr></thead><tbody id="purchaseRows"><tr><td colspan="11">Carregando...</td></tr></tbody></table></div>
+ </section>
+</section>
+
 <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="modal">
     <div class="modal-head"><h2 id="editTitle">Editar cliente e contrato</h2><button type="button" id="closeEdit">Fechar</button></div>
@@ -1213,11 +1325,13 @@ function showMainView(view){
  $('astecaView').classList.toggle('hidden',view!=='asteca');
  $('financeView').classList.toggle('hidden',view!=='finance');
  $('deliveriesView').classList.toggle('hidden',view!=='deliveries');
+ $('purchasesView').classList.toggle('hidden',view!=='purchases');
  $('showPortfolio').classList.toggle('active',view==='portfolio');
  $('showPlanning').classList.toggle('active',view==='planning');
  $('showAsteca').classList.toggle('active',view==='asteca');
  $('showFinance').classList.toggle('active',view==='finance');
  $('showDeliveries').classList.toggle('active',view==='deliveries');
+ $('showPurchases').classList.toggle('active',view==='purchases');
  if(view==='asteca' && !astecaRows.length)loadAsteca();
  if(view==='finance')loadFinance();
  if(view==='deliveries')loadDeliveries();
@@ -1377,4 +1491,91 @@ function editFinance(id){const r=financeRows.find(x=>String(x.id)===String(id));
 async function deleteFinance(id){if(!confirm('Excluir este registro financeiro?'))return;const {error}=await db.from('post_sales_finance_entries').delete().eq('id',id);if(error){alert('Erro ao excluir: '+error.message);return}await loadFinance();}
 $('financeForm').addEventListener('submit',async e=>{e.preventDefault();const promob=Number($('financePromob').value),charged=Number($('financeCharged').value),received=Number($('financeReceived').value);if(received<0||charged<0||promob<0){$('financeFormMsg').textContent='Os valores não podem ser negativos.';return;}const payload={sale_date:$('financeDate').value,category:$('financeCategory').value,client_name:$('financeClient').value.trim(),manager:$('financeManager').value,promob_value:promob,charged_value:charged,received_value:received,notes:$('financeNotes').value.trim()||null};const id=$('financeId').value;const result=id?await db.from('post_sales_finance_entries').update(payload).eq('id',id):await db.from('post_sales_finance_entries').insert(payload);if(result.error){$('financeFormMsg').textContent='Erro ao salvar: '+result.error.message;return;}$('financeFormPanel').classList.add('hidden');resetFinanceForm();await loadFinance();});
 $('financeMonth').addEventListener('change',loadFinance);$('financeManagerFilter').addEventListener('change',loadFinance);
-</script></body></html>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(()=>{
+const $p=id=>document.getElementById(id);
+const table='asteca_focco_purchases';
+const norm=s=>String(s??'').trim().toLocaleUpperCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const foccoOptions=['ASTECA PÓS VENDAS','CINEX','CONFERÊNCIA','CORTESIA','DEVOLUÇÃO','ESTOQUE','KING','MEDIÇÃO','MONTAGEM','NEGOCIAÇÃO FÁBRICA','NESTOR','PAGO PELO CLIENTE','VENDAS','ERRO FÁBRICA'];
+const realOptions=['VENDAS','MEDIÇÃO','CONFERÊNCIA','MONTAGEM','ASTECA PÓS VENDAS','CORTESIA','ESTOQUE','KING','NEGOCIAÇÃO FÁBRICA','CINEX','ERRO FÁBRICA','NESTOR','DEVOLUÇÃO','PAGO PELO CLIENTE','COMPLEMENTO','URGÊNCIAS','PERDIDO EM OBRA','AVÁRIA PÓS OBRA','AVÁRIA PÓS MUDANÇA','INSATISFAÇÃO DO CLIENTE','DIVERGÊNCIA TÉCNICA'];
+const costReasons=new Set(['VENDAS','MEDIÇÃO','CONFERÊNCIA','MONTAGEM','ASTECA PÓS VENDAS','CORTESIA','ESTOQUE','URGÊNCIAS','PERDIDO EM OBRA','AVÁRIA PÓS OBRA','AVÁRIA PÓS MUDANÇA','INSATISFAÇÃO DO CLIENTE','DIVERGÊNCIA TÉCNICA'].map(norm));
+const noCostReasons=new Set(['KING','NEGOCIAÇÃO FÁBRICA','CINEX','ERRO FÁBRICA','NESTOR','DEVOLUÇÃO','PAGO PELO CLIENTE','COMPLEMENTO'].map(norm));
+let purchaseData=[];
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dateFmt=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+const classification=r=>costReasons.has(norm(r))?'Custo Bontempo':noCostReasons.has(norm(r))?'Sem impacto':'Não classificado';
+const moneyVal=v=>{if(typeof v==='number')return v;let s=String(v??'').trim().replace(/R\$/gi,'').replace(/\s/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');let n=Number(s);return Number.isFinite(n)?n:null};
+const importKey=r=>{let s=[r.purchase_date,r.client_name,r.buyer,r.bordero,r.cost,r.item,r.motivo_focco,r.financial_responsible,r.motivo_real,r.reason_report].map(x=>String(x??'').trim().toUpperCase()).join('|');let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 'af-'+(h>>>0).toString(16)};
+const setOptions=(id,arr)=>{$p(id).innerHTML='<option value="">Selecione</option>'+arr.map(x=>`<option>${esc(x)}</option>`).join('')};
+setOptions('purchaseFocco',foccoOptions);setOptions('purchaseReal',realOptions);
+function currentRows(){
+ const mode=$p('purchasePeriod').value, m=$p('purchaseMonth').value, q=$p('purchaseQuarter').value;
+ let start='',end='';
+ if(mode==='month'&&m){start=m+'-01';let [y,mo]=m.split('-').map(Number);end=new Date(y,mo,0).toISOString().slice(0,10);}
+ if(mode==='quarter'&&q){let [y,t]=q.split('-').map(Number),mo=(t-1)*3+1;start=`${y}-${String(mo).padStart(2,'0')}-01`;end=new Date(y,mo+2,0).toISOString().slice(0,10);}
+ if(mode==='custom'){start=$p('purchaseStart').value;end=$p('purchaseEnd').value;}
+ return purchaseData.filter(r=>!r.purchase_date||(mode==='all'||((!start||r.purchase_date>=start)&&(!end||r.purchase_date<=end))));
+}
+function breakdown(el,arr,field='motivo_focco'){
+ const grouped={};arr.forEach(r=>{let k=r[field]||'Não informado';grouped[k]??={cost:0,qty:0};grouped[k].cost+=Number(r.cost||0);grouped[k].qty++});
+ const items=Object.entries(grouped).sort((a,b)=>b[1].cost-a[1].cost);
+ $p(el).innerHTML=items.length?items.map(([k,v])=>`<div class="purchase-breakdown-row"><span>${esc(k)} <small>(${v.qty})</small></span><strong>${brl(v.cost)}</strong></div>`).join(''):'<div class="muted">Sem registros no período.</div>';
+}
+function renderPurchases(){
+ const rows=currentRows(),impact=rows.filter(r=>costReasons.has(norm(r.motivo_real))),noimpact=rows.filter(r=>noCostReasons.has(norm(r.motivo_real))),returns=rows.filter(r=>norm(r.motivo_real)==='DEVOLUCAO');
+ $p('pTotal').textContent=rows.length;
+ $p('pImpact').textContent=brl(impact.reduce((s,r)=>s+Number(r.cost||0),0));
+ $p('pNoImpact').textContent=brl(noimpact.reduce((s,r)=>s+Number(r.cost||0),0));
+ $p('pReturns').textContent=brl(returns.reduce((s,r)=>s+Number(r.cost||0),0));
+ $p('pReturnsQty').textContent=returns.length+' registro(s)';
+ breakdown('pReasonsCost',impact,'motivo_focco');breakdown('pReasonsNoCost',noimpact,'motivo_focco');
+ const clients={};impact.forEach(r=>{let k=r.client_name||'Sem cliente';clients[k]=(clients[k]||0)+Number(r.cost||0)});
+ const top=Object.entries(clients).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $p('pTopClients').innerHTML=top.length?top.map(([n,v],i)=>`<div class="purchase-breakdown-row"><span>${i+1}. ${esc(n)}</span><strong>${brl(v)}</strong></div>`).join(''):'<div class="muted">Sem registros no período.</div>';
+ $p('pReturnSummary').innerHTML=`<div class="purchase-breakdown-row"><span>Quantidade</span><strong>${returns.length}</strong></div><div class="purchase-breakdown-row"><span>Valor registrado</span><strong>${brl(returns.reduce((s,r)=>s+Number(r.cost||0),0))}</strong></div>`;
+ const term=norm($p('purchaseSearch').value);
+ const visible=rows.filter(r=>!term||norm([r.client_name,r.bordero,r.motivo_focco,r.motivo_real,r.item].join(' ')).includes(term)).sort((a,b)=>(b.purchase_date||'').localeCompare(a.purchase_date||''));
+ $p('purchaseRows').innerHTML=visible.length?visible.map(r=>{let c=classification(r.motivo_real),chip=c==='Custo Bontempo'?'cost':c==='Sem impacto'?'nocost':'unknown';return `<tr><td>${dateFmt(r.purchase_date)}</td><td>${esc(r.client_name)}</td><td>${esc(r.buyer)}</td><td>${esc(r.bordero)}</td><td>${brl(r.cost)}</td><td style="white-space:pre-line">${esc(r.item)}</td><td>${esc(r.motivo_focco)}</td><td>${esc(r.financial_responsible)}</td><td>${esc(r.motivo_real)}</td><td><span class="purchase-chip ${chip}">${c}</span></td><td><button type="button" data-pedit="${r.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="11">Nenhum registro encontrado.</td></tr>';
+}
+async function loadPurchases(){
+ $p('purchaseMsg').textContent='Carregando registros...';
+ const {data,error}=await db.from(table).select('*').order('purchase_date',{ascending:false});
+ if(error){$p('purchaseMsg').textContent='Tabela não configurada. Execute o arquivo SQL do módulo no Supabase. '+error.message;return;}
+ purchaseData=data||[];$p('purchaseMsg').textContent=purchaseData.length+' registro(s) carregado(s).';renderPurchases();
+}
+function resetPurchase(){ $p('purchaseForm').reset();$p('purchaseId').value='';$p('purchaseDate').value=new Date().toISOString().slice(0,10);$p('purchaseFormTitle').textContent='Nova compra';$p('purchaseFormPanel').classList.remove('hidden');}
+function fillPurchase(r){$p('purchaseId').value=r.id;$p('purchaseDate').value=r.purchase_date||'';$p('purchaseClient').value=r.client_name||'';$p('purchaseBuyer').value=r.buyer||'';$p('purchaseBordero').value=r.bordero||'';$p('purchaseCost').value=r.cost??'';$p('purchaseItem').value=r.item||'';$p('purchaseFocco').value=r.motivo_focco||'';$p('purchaseFinancial').value=r.financial_responsible||'';$p('purchaseReal').value=r.motivo_real||'';$p('purchaseReport').value=r.reason_report||'';$p('purchaseFormTitle').textContent='Editar compra';$p('purchaseFormPanel').classList.remove('hidden');}
+$p('purchaseNewBtn').addEventListener('click',resetPurchase);
+$p('purchaseCancel').addEventListener('click',()=>$p('purchaseFormPanel').classList.add('hidden'));
+$p('purchaseRows').addEventListener('click',e=>{let b=e.target.closest('[data-pedit]');if(b){let r=purchaseData.find(x=>String(x.id)===b.dataset.pedit);if(r)fillPurchase(r)}});
+$p('purchaseForm').addEventListener('submit',async e=>{e.preventDefault();let payload={purchase_date:$p('purchaseDate').value,client_name:$p('purchaseClient').value.trim(),buyer:$p('purchaseBuyer').value||null,bordero:$p('purchaseBordero').value.trim()||null,cost:moneyVal($p('purchaseCost').value),item:$p('purchaseItem').value.trim()||null,motivo_focco:$p('purchaseFocco').value||null,financial_responsible:$p('purchaseFinancial').value.trim()||null,motivo_real:$p('purchaseReal').value||null,reason_report:$p('purchaseReport').value.trim()||null};payload.import_key=importKey(payload);let id=$p('purchaseId').value;let res=id?await db.from(table).update(payload).eq('id',id):await db.from(table).upsert(payload,{onConflict:'import_key'});if(res.error){$p('purchaseFormMsg').textContent=res.error.message;return}$p('purchaseFormPanel').classList.add('hidden');await loadPurchases();});
+$p('purchaseImportBtn').addEventListener('click',()=>$p('purchaseFile').click());
+$p('purchaseFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  let workbook;if(file.name.toLowerCase().endsWith('.csv')){let txt=await file.text();workbook=XLSX.read(txt,{type:'string',FS:';'});}else{let buf=await file.arrayBuffer();workbook=XLSX.read(buf,{type:'array',cellDates:true});}
+  let sheet=workbook.Sheets['Compras Asteca Focco']||workbook.Sheets[workbook.SheetNames[0]];
+  let raw=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false});
+  let mapped=raw.map(r=>{const get=(...keys)=>{let k=Object.keys(r).find(x=>keys.some(y=>norm(x)===norm(y)));return k?r[k]:''};let date=get('Data da compra','purchase_date');let cost=moneyVal(get('Custo','cost'));return {purchase_date:date?normalizeImportDate(date):null,client_name:String(get('Cliente','client_name')).trim(),buyer:String(get('Responsável pela compra','Responsavel pela compra','buyer')).trim()||null,bordero:String(get('Borderô','Bordero','bordero')).trim()||null,cost,item:String(get('Item','item')).trim()||null,motivo_focco:String(get('Motivo focco','motivo_focco')).trim()||null,financial_responsible:String(get('Responsavel Financeiro','Responsável Financeiro','financial_responsible')).trim()||null,motivo_real:String(get('Motivo real','motivo_real')).trim()||null,reason_report:String(get('Relato Motivo','reason_report')).trim()||null};}).filter(r=>r.client_name||r.bordero||r.item);
+  if(!mapped.length){$p('purchaseMsg').textContent='Nenhum registro válido encontrado.';return;}
+  mapped=mapped.map(r=>({...r,import_key:importKey(r)}));let inserted=0;for(let i=0;i<mapped.length;i+=100){let batch=mapped.slice(i,i+100);let {error}=await db.from(table).upsert(batch,{onConflict:'import_key'});if(error)throw error;inserted+=batch.length;}
+  $p('purchaseMsg').textContent=inserted+' registro(s) processado(s). A importação atualiza registros repetidos em vez de duplicá-los.';await loadPurchases();
+ }catch(err){$p('purchaseMsg').textContent='Falha na importação: '+(err.message||err)}finally{e.target.value='';}
+});
+function normalizeImportDate(v){if(v instanceof Date)return v.toISOString().slice(0,10);let s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;let d=new Date(s);return Number.isNaN(d.getTime())?null:d.toISOString().slice(0,10)}
+['purchasePeriod','purchaseMonth','purchaseQuarter','purchaseStart','purchaseEnd','purchaseSearch'].forEach(id=>$p(id).addEventListener('input',renderPurchases));
+$p('purchasePeriod').addEventListener('change',()=>{let mode=$p('purchasePeriod').value;$p('purchaseMonthWrap').classList.toggle('hidden',mode!=='month');$p('purchaseQuarterWrap').classList.toggle('hidden',mode!=='quarter');$p('purchaseStartWrap').classList.toggle('hidden',mode!=='custom');$p('purchaseEndWrap').classList.toggle('hidden',mode!=='custom');renderPurchases()});
+const oldShow=window.showMainView;
+$p('showPurchases').addEventListener('click',()=>{
+ ['portfolioView','planningView','astecaView','financeView','deliveriesView','purchasesView'].forEach(id=>$p(id).classList.toggle('hidden',id!=='purchasesView'));
+ ['showPortfolio','showPlanning','showAsteca','showFinance','showDeliveries','showPurchases'].forEach(id=>$p(id).classList.toggle('active',id==='showPurchases'));
+ loadPurchases();
+});
+})();
+</script>
+
+</body></html>
