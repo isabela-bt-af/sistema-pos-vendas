@@ -863,6 +863,30 @@ function renderDashboard(data){
 }
 function normalizedText(v){return String(v??'').trim().toLocaleLowerCase('pt-BR')}
 function validStage(v){return ['Comercial','Engenharia','Pós-vendas','Montagem','Finalização'].includes(v)?v:null}
+function stageFromListColor(value){
+ const raw=String(value??'').trim().toLocaleLowerCase('pt-BR');
+ if(!raw)return null;
+ const color=raw.replace(/^#/, '').replace(/\s+/g,'');
+ const aliases={
+  rosa:'Comercial',pink:'Comercial',rose:'Comercial', '#':'',
+  roxo:'Engenharia',lilas:'Engenharia',lilás:'Engenharia',purple:'Engenharia',violet:'Engenharia',
+  amarelo:'Pós-vendas',yellow:'Pós-vendas',gold:'Pós-vendas',
+  azul:'Montagem',blue:'Montagem',teal:'Montagem',
+  cinza:'Finalização',grey:'Finalização',gray:'Finalização',silver:'Finalização'
+ };
+ if(aliases[raw])return aliases[raw];
+ if(aliases[color])return aliases[color];
+ const hex=color.length===3?color.split('').map(x=>x+x).join(''):color;
+ if(!/^[0-9a-f]{6}$/.test(hex))return null;
+ const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+ // Paleta de identidade do Trello: rosa, lilás, amarelo, azul e cinza.
+ if(r>=175&&r>g*1.12&&r>b*1.04)return 'Comercial';
+ if(r>g*1.12&&b>g*1.10&&r>125&&b>125)return 'Engenharia';
+ if(r>175&&g>145&&b<150&&r-g<100)return 'Pós-vendas';
+ if(b>105&&b>r*1.12&&b>g*1.04)return 'Montagem';
+ if(Math.max(r,g,b)-Math.min(r,g,b)<28)return 'Finalização';
+ return null;
+}
 function stageFromListName(value){
  const name=normalizedText(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_–—]/g,'-').replace(/\s+/g,' ').trim();
  if(!name)return null;
@@ -874,13 +898,21 @@ function stageFromListName(value){
  return null;
 }
 function resolveQueueStage(t,sourceListName){
- // Primeiro considera a lista vinculada à linha da fila.
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ // A cor da lista do Trello é a fonte oficial da etapa. Considera primeiro
+ // a cor da lista de origem e, em seguida, as cores registradas nos cartões.
+ const sourceColor=t.source_list_color??t.list_color??t.listColor??t.sourceListColor??t.list?.color??t.source_list?.color;
+ const directColorStage=stageFromListColor(sourceColor);
+ if(directColorStage)return directColorStage;
+ const detailColorStages=[...new Set(details.map(item=>stageFromListColor(
+  item?.source_list_color??item?.list_color??item?.listColor??item?.stage_color??item?.color??item?.list?.color
+ )).filter(Boolean))];
+ if(detailColorStages.length===1)return detailColorStages[0];
+ if(detailColorStages.length>1)return null;
+ // Compatibilidade com registros antigos: usa nome da lista somente quando
+ // não há cor disponível no payload.
  const queueListStage=stageFromListName(sourceListName||t.source_list_name||t.list_name||t.listName);
  if(queueListStage)return queueListStage;
- const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
- // A Edge Function também marca explicitamente os cartões que pertencem
- // ao fluxo de Pós-vendas. Use essa evidência quando o nome da lista não vier
- // preenchido na fila, evitando current_stage nulo em cartões já identificados.
  const postSalesDetails=details.filter(item=>item?.is_post_sales_card===true);
  if(postSalesDetails.length)return 'Pós-vendas';
  const detected=[...new Set((Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean))];
@@ -888,11 +920,7 @@ function resolveQueueStage(t,sourceListName){
  if(detected.length>1)return null;
  const mapped=[...new Set(details.map(item=>{
   if(item.stage&&validStage(item.stage))return item.stage;
-  const byList=stageFromListName(item.list_name||item.listName||item.source_list_name);
-  if(byList)return byList;
-  const color=String(item.stage_color||item.list_color||'').toLowerCase();
-  if(color==='teal')return 'Montagem';
-  return null;
+  return stageFromListName(item.list_name||item.listName||item.source_list_name);
  }).filter(Boolean))];
  if(mapped.length===1)return mapped[0];
  if(mapped.length>1)return null;
