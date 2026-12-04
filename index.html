@@ -1594,6 +1594,7 @@ function showMainView(view){
  $('showReturns').classList.toggle('active',view==='returns');
  $('showStock').classList.toggle('active',view==='stock');
  $('showPG').classList.toggle('active',view==='pg');
+ if(view==='planning')loadPlanning();
  if(view==='asteca' && !astecaRows.length)loadAsteca();
  if(view==='finance')loadFinance();
  if(view==='deliveries')loadDeliveries();
