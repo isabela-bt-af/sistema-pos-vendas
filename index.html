@@ -200,9 +200,11 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
   margin:12px 0 8px;
 }
 #overviewPanel .portfolio-metric{
-  aspect-ratio:1/1;
+  aspect-ratio:auto;
+  height:125px;
+  min-height:125px;
   min-width:0;
-  padding:14px 10px;
+  padding:12px 10px;
   display:flex;
   flex-direction:column;
   justify-content:center;
@@ -215,27 +217,58 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 #overviewPanel .portfolio-metric small{
   font-size:12px;
   line-height:1.35;
-  min-height:32px;
+  min-height:26px;
   display:flex;
   align-items:center;
   justify-content:center;
   margin-bottom:10px;
 }
-#overviewPanel .portfolio-metric strong{font-size:32px;line-height:1}
+#overviewPanel .portfolio-metric strong{font-size:30px;line-height:1}
 #overviewPanel .metric-active{background:#f2f2f1;border-color:#d8d8d5;border-top-color:#555;color:#303030}
 #overviewPanel .metric-comercial{background:#fbf0f3;border-color:#eed4dc;border-top-color:#b86b83;color:#93465f}
 #overviewPanel .metric-engenharia{background:#f4eff8;border-color:#e0d4eb;border-top-color:#80649a;color:#654b7d}
 #overviewPanel .metric-posvendas{background:#fff8df;border-color:#f0e2a8;border-top-color:#c5a33d;color:#806817}
 #overviewPanel .metric-montagem{background:#eef5fc;border-color:#d2e2f2;border-top-color:#397db8;color:#285d91}
 #overviewPanel .metric-finalizacao{background:#f1f1f1;border-color:#dedede;border-top-color:#777;color:#555}
+.owner-tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin-left:5px;padding:0 6px;border-radius:12px;background:#eef1f5;color:#394150;font-size:11px;font-weight:700}
+button[data-owner="Gabriele"] .owner-tab-count{background:#f1e9fb;color:#6d28a8}
+button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
 @media(max-width:1000px){
   #overviewPanel .dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:560px){
   #overviewPanel .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #overviewPanel .portfolio-metric{aspect-ratio:1/1}
+  #overviewPanel .portfolio-metric{height:112px;min-height:112px}
 }
 
+
+
+/* Indicadores por gestora: faixa compacta, sem alterar os seis indicadores principais */
+#overviewPanel .owner-metrics-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin:10px 0 0;
+}
+#overviewPanel .owner-metric{
+  min-width:0;
+  min-height:92px;
+  padding:14px 18px;
+  display:flex;
+  flex-direction:row;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border:1px solid #e2e5e9;
+  border-top:4px solid;
+  border-radius:10px;
+  aspect-ratio:auto;
+}
+#overviewPanel .owner-metric small{font-size:12px;line-height:1.35;margin:0;min-height:0;justify-content:flex-start;text-align:left}
+#overviewPanel .owner-metric strong{font-size:28px;line-height:1}
+#overviewPanel .owner-gabriele{background:#faf7ff;border-top-color:#7c3aed;color:#5b21b6}
+#overviewPanel .owner-vitoria{background:#f5f8ff;border-top-color:#2563eb;color:#1d4ed8}
+#overviewPanel .owner-unassigned{background:#f8fafc;border-top-color:#94a3b8;color:#475569}
+@media(max-width:650px){#overviewPanel .owner-metrics-grid{grid-template-columns:1fr}}
 
 /* Correção de abertura do formulário de nova compra */
 #purchaseNewBtn{position:relative;z-index:5;pointer-events:auto;cursor:pointer}
@@ -365,14 +398,10 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <div class="metric-card portfolio-metric metric-montagem"><small>Clientes em Montagem</small><strong id="dashMontagem">—</strong></div>
 <div class="metric-card portfolio-metric metric-finalizacao"><small>Clientes em Finalização</small><strong id="dashFinalizacaoEtapa">—</strong></div>
 </div>
-<div class="dashboard-grid" style="margin-top:14px">
-<div class="metric-card portfolio-metric" style="border-top:5px solid #7c3aed;background:#faf7ff"><small>Clientes da Gabriele</small><strong id="dashGabriele">—</strong></div>
-<div class="metric-card portfolio-metric" style="border-top:5px solid #2563eb;background:#f5f8ff"><small>Clientes da Vitória</small><strong id="dashVitoria">—</strong></div>
-<div class="metric-card portfolio-metric" style="border-top:5px solid #94a3b8;background:#f8fafc"><small>Clientes sem gestora</small><strong id="dashSemGestora">—</strong></div>
-</div>
+
 </section>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
-<div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele</button><button class="tab" data-owner="Vitória">Vitória</button></div>
+<div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele <span class="owner-tab-count" id="ownerCountGabriele">—</span></button><button class="tab" data-owner="Vitória">Vitória <span class="owner-tab-count" id="ownerCountVitoria">—</span></button></div>
 <div style="margin:12px 0;max-width:420px"><label for="clientSearch" style="display:block;font-weight:600;margin-bottom:5px">Pesquisar cliente</label><input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off" style="width:100%;box-sizing:border-box"></div>
 <div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
@@ -829,9 +858,8 @@ function renderDashboard(data){
   else if(owner==='vitória'||owner==='vitoria')ownerCounts.Vitória.add(c.client_id);
   else ownerCounts.semGestora.add(c.client_id);
  }
- $('dashGabriele').textContent=ownerCounts.Gabriele.size;
- $('dashVitoria').textContent=ownerCounts.Vitória.size;
- $('dashSemGestora').textContent=ownerCounts.semGestora.size;
+ $('ownerCountGabriele').textContent=ownerCounts.Gabriele.size;
+ $('ownerCountVitoria').textContent=ownerCounts.Vitória.size;
 }
 function normalizedText(v){return String(v??'').trim().toLocaleLowerCase('pt-BR')}
 function validStage(v){return ['Comercial','Engenharia','Pós-vendas','Montagem','Finalização'].includes(v)?v:null}
