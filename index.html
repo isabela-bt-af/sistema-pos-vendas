@@ -830,14 +830,18 @@ function stageFromListName(value){
  return null;
 }
 function resolveQueueStage(t,sourceListName){
- // A lista de origem desta linha da fila é a referência principal: o cartão
- // pode aparecer em outras listas/quadros e gerar múltiplas etapas detectadas.
+ // Primeiro considera a lista vinculada à linha da fila.
  const queueListStage=stageFromListName(sourceListName||t.source_list_name||t.list_name||t.listName);
  if(queueListStage)return queueListStage;
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ // A Edge Function também marca explicitamente os cartões que pertencem
+ // ao fluxo de Pós-vendas. Use essa evidência quando o nome da lista não vier
+ // preenchido na fila, evitando current_stage nulo em cartões já identificados.
+ const postSalesDetails=details.filter(item=>item?.is_post_sales_card===true);
+ if(postSalesDetails.length)return 'Pós-vendas';
  const detected=[...new Set((Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean))];
  if(detected.length===1)return detected[0];
  if(detected.length>1)return null;
- const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
  const mapped=[...new Set(details.map(item=>{
   if(item.stage&&validStage(item.stage))return item.stage;
   const byList=stageFromListName(item.list_name||item.listName||item.source_list_name);
