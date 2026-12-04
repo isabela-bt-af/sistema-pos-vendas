@@ -1932,8 +1932,13 @@ $r('returnFile').addEventListener('change',async e=>{const f=e.target.files[0];i
 let pgCycles=[],pgEmployees=[],pgCriteria=[],pgOccurrences=[];
 const pgEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pgDateFmt=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
-function pgTab(name){document.querySelectorAll('[data-pgtab]').forEach(b=>b.classList.toggle('active',b.dataset.pgtab===name));document.querySelectorAll('.pg-subview').forEach(x=>x.classList.add('hidden'));$('pg'+name[0].toUpperCase()+name.slice(1)).classList.remove('hidden');}
-document.querySelectorAll('[data-pgtab]').forEach(b=>b.addEventListener('click',()=>pgTab(b.dataset.pgtab)));
+function pgTab(name){
+ const target=$('pg'+String(name||'').charAt(0).toUpperCase()+String(name||'').slice(1));
+ if(!target){$('pgMsg').textContent='A seção solicitada não foi encontrada: '+name;return;}
+ document.querySelectorAll('[data-pgtab]').forEach(b=>b.classList.toggle('active',b.dataset.pgtab===name));
+ document.querySelectorAll('.pg-subview').forEach(x=>x.classList.toggle('hidden',x!==target));
+}
+
 async function loadPG(){
  $('pgMsg').textContent='Carregando dados...';
  const names=['pgs_cycles','pgs_employees','pgs_criteria','pgs_occurrences'];
@@ -2041,6 +2046,41 @@ $('pgCriteriaCancel').addEventListener('click',()=>{$('pgCriteriaForm').reset();
 $('pgCriteriaForm').addEventListener('submit',async ev=>{ev.preventDefault();const id=$('pgCriteriaId').value;const payload={program:$('pgCriteriaProgram').value,role:$('pgCriteriaRole').value,kind:$('pgCriteriaKind').value,criterion:$('pgCriteriaName').value.trim(),points:Number($('pgCriteriaPoints').value),rule:$('pgCriteriaRule').value.trim()||null};const q=id?db.from('pgs_criteria').update(payload).eq('id',id):db.from('pgs_criteria').insert(payload);const {error}=await q;if(error){$('pgMsg').textContent='Erro ao salvar critério: '+error.message;return;}$('pgCriteriaForm').reset();$('pgCriteriaId').value='';$('pgCriteriaFormTitle').textContent='Cadastrar critério';$('pgCriteriaSave').textContent='Salvar critério';$('pgCriteriaCancel').classList.add('hidden');await loadPG();});
 $('pgDate').value=new Date().toISOString().slice(0,10);
 
+</script>
+
+
+<script>
+/* V94 - navegação resiliente do Programa de Gestão */
+(function(){
+ const validTabs=['dashboard','occurrences','cycles','employees','criteria'];
+ document.addEventListener('click',function(ev){
+   const btn=ev.target.closest('[data-pgtab]');
+   if(!btn)return;
+   ev.preventDefault();
+   ev.stopPropagation();
+   const tab=btn.dataset.pgtab;
+   if(!validTabs.includes(tab))return;
+   try{
+     pgTab(tab);
+     if(typeof loadPG==='function') loadPG().then(()=>pgTab(tab)).catch(err=>{
+       const msg=document.getElementById('pgMsg');
+       if(msg)msg.textContent='Falha ao carregar o Programa de Gestão: '+(err?.message||err);
+     });
+   }catch(err){
+     const msg=document.getElementById('pgMsg');
+     if(msg)msg.textContent='Falha ao abrir a seção: '+(err?.message||err);
+   }
+ },true);
+ const refresh=document.getElementById('pgRefresh');
+ if(refresh){
+   refresh.addEventListener('click',function(){
+     if(typeof loadPG==='function')loadPG().catch(err=>{
+       const msg=document.getElementById('pgMsg');
+       if(msg)msg.textContent='Falha ao atualizar: '+(err?.message||err);
+     });
+   },true);
+ }
+})();
 </script>
 
 </body></html>
