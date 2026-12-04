@@ -757,7 +757,7 @@ for(const q of (queueRows||[])){
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
  const first=matches[0];
- orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.map(c=>c.contract_number).filter(Boolean),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
+ orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.flatMap(c=>contractNumberTokens(c.contract_number)),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
 }
 // Consolida os pedidos por identidade do cartão e por sobreposição de números de contrato.
 // Isso resolve casos em que o banco contém: 80301, 348601|80301 e 348601.
@@ -795,6 +795,15 @@ for(let i=0;i<orders.length;i++){
  target.pcp=target.contracts.every(c=>c.pcp_completed);
 }
 orders.splice(0,orders.length,...merged.values());
+// Sempre reconstruir a lista de números a partir dos valores individuais,
+// separando campos compostos e removendo repetições (ex.: 80301, 348601|80301, 348601).
+for (const order of orders) {
+ const uniqueNumbers = new Set();
+ for (const contract of (order.contracts || [])) {
+  for (const number of contractNumberTokens(contract.contract_number)) uniqueNumbers.add(number);
+ }
+ order.contractNumbers = [...uniqueNumbers].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true,sensitivity:'base'}));
+}
 orderByContractId = new Map();
 for (const order of orders) for (const contract of (order.contracts||[])) orderByContractId.set(String(contract.id), order);
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
