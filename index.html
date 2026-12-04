@@ -1938,6 +1938,7 @@ function pgTab(name){
  document.querySelectorAll('[data-pgtab]').forEach(b=>b.classList.toggle('active',b.dataset.pgtab===name));
  document.querySelectorAll('.pg-subview').forEach(x=>x.classList.toggle('hidden',x!==target));
 }
+window.pgTab=pgTab;
 
 async function loadPG(){
  $('pgMsg').textContent='Carregando dados...';
@@ -1953,6 +1954,7 @@ async function loadPG(){
  $('pgEmployee').innerHTML=pgEmployees.filter(e=>e.active&&e.program).map(e=>`<option value="${pgEsc(e.name)}">${pgEsc(e.name)}</option>`).join('');pgSyncEmployeeProgram();
  pgRenderAll();
 }
+window.loadPG=loadPG;
 function pgRenderAll(){pgRenderDashboard();pgRenderOccurrences();pgRenderCycles();pgRenderEmployees();pgRenderCriteria();pgUpdateCriteriaOptions();}
 function pgCurrentCycle(){return $('pgCycleSelect').value}
 function pgRenderDashboard(){
@@ -2050,7 +2052,7 @@ $('pgDate').value=new Date().toISOString().slice(0,10);
 
 
 <script>
-/* V94 - navegação resiliente do Programa de Gestão */
+/* V95 - corrige escopo das funções do Programa de Gestão */
 (function(){
  const validTabs=['dashboard','occurrences','cycles','employees','criteria'];
  document.addEventListener('click',function(ev){
@@ -2061,8 +2063,9 @@ $('pgDate').value=new Date().toISOString().slice(0,10);
    const tab=btn.dataset.pgtab;
    if(!validTabs.includes(tab))return;
    try{
-     pgTab(tab);
-     if(typeof loadPG==='function') loadPG().then(()=>pgTab(tab)).catch(err=>{
+     if(typeof window.pgTab!=='function') throw new Error('Função de navegação do Programa de Gestão indisponível.');
+     window.pgTab(tab);
+     if(typeof window.loadPG==='function') window.loadPG().then(()=>window.pgTab(tab)).catch(err=>{
        const msg=document.getElementById('pgMsg');
        if(msg)msg.textContent='Falha ao carregar o Programa de Gestão: '+(err?.message||err);
      });
@@ -2074,7 +2077,7 @@ $('pgDate').value=new Date().toISOString().slice(0,10);
  const refresh=document.getElementById('pgRefresh');
  if(refresh){
    refresh.addEventListener('click',function(){
-     if(typeof loadPG==='function')loadPG().catch(err=>{
+     if(typeof window.loadPG==='function')window.loadPG().catch(err=>{
        const msg=document.getElementById('pgMsg');
        if(msg)msg.textContent='Falha ao atualizar: '+(err?.message||err);
      });
