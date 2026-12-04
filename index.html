@@ -166,19 +166,32 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 
 .delivery-type{display:inline-block;padding:4px 9px;border-radius:7px;font-size:12px;font-weight:600}.delivery-type.delivery{background:#e8f1fb;color:#2e6597}.delivery-type.pickup{background:#f0eafa;color:#674b82}
 
-.purchase-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-.purchase-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.purchase-subpanel{margin:0;box-shadow:none;background:#faf9fc}
-.purchase-breakdown{display:grid;gap:8px}
-.purchase-breakdown-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ece8f0;font-size:13px}
+.purchase-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.purchase-metrics .metric-card{padding:10px 12px;min-height:64px}
+.purchase-metrics .metric-card strong{font-size:20px;line-height:1.15}
+.purchase-panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+.purchase-subpanel{margin:0;box-shadow:none;background:#faf9fc;padding:12px;min-width:0}
+.purchase-subpanel h3{font-size:13px;margin:0 0 9px}
+.purchase-breakdown{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.purchase-breakdown-row{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 8px;border:1px solid #e8e4eb;border-radius:8px;background:#fff;font-size:11px;line-height:1.25;min-width:calc(50% - 4px);flex:1 1 calc(50% - 4px)}
+.purchase-breakdown-row strong{font-size:11px;white-space:nowrap}
+.purchase-breakdown-row small{font-size:10px;opacity:.8}
+.purchase-reason-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:10px;font-weight:700;border-radius:20px;padding:4px 7px;line-height:1.2}
+.purchase-reason-chip.lilac{background:#e7d8f2;color:#65427e}
+.purchase-reason-chip.red{background:#b51219;color:#fff}
+.purchase-reason-chip.yellow{background:#ffe7a3;color:#70530c}
+.purchase-reason-chip.blue{background:#cce8f8;color:#245c7b}
+.purchase-reason-chip.unknown{background:#eee;color:#555}
+.purchase-reason-meta{display:flex;justify-content:space-between;gap:6px;align-items:center}
 .purchase-chip{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:650;white-space:nowrap}
 .purchase-chip.cost{background:#f5eafa;color:#674b82}
 .purchase-chip.nocost{background:#fff3cb;color:#745b13}
 .purchase-chip.unknown{background:#eee;color:#555}
 .purchase-chip.red{background:#b51219;color:#fff}
 .purchase-chip.blue{background:#cce8f8;color:#245c7b}
-@media(max-width:800px){.purchase-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-panels{grid-template-columns:1fr}}
-
+@media(max-width:1100px){.purchase-panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.purchase-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.purchase-panels{grid-template-columns:1fr}.purchase-breakdown-row{min-width:100%}}
 
 /* Carteira: indicadores quadrados e identidade visual por setor */
 #overviewPanel .dashboard-grid{
@@ -222,6 +235,19 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
   #overviewPanel .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #overviewPanel .portfolio-metric{aspect-ratio:1/1}
 }
+
+
+/* Correção de abertura do formulário de nova compra */
+#purchaseNewBtn{position:relative;z-index:5;pointer-events:auto;cursor:pointer}
+#purchaseFormPanel{position:relative;z-index:2;scroll-margin-top:18px}
+
+
+/* Identidade visual das responsáveis pelas compras */
+.purchase-buyer-chip{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:18px;font-size:11px;font-weight:700;white-space:nowrap}
+.purchase-buyer-chip.gabriele{background:#f3e4b5;color:#725719;border:1px solid #e5d18e}
+.purchase-buyer-chip.vitoria{background:#f1d5df;color:#8e405d;border:1px solid #e4b9c9}
+#purchaseBuyer.buyer-gabriele{background:#fbf4df;border-color:#e5d18e;color:#725719;font-weight:700}
+#purchaseBuyer.buyer-vitoria{background:#faedf2;border-color:#e4b9c9;color:#8e405d;font-weight:700}
 
 </style>
 </head>
@@ -1520,10 +1546,18 @@ function currentRows(){
  if(mode==='custom'){start=$p('purchaseStart').value;end=$p('purchaseEnd').value;}
  return purchaseData.filter(r=>!r.purchase_date||(mode==='all'||((!start||r.purchase_date>=start)&&(!end||r.purchase_date<=end))));
 }
-function breakdown(el,arr,field='motivo_focco'){
+function reasonColor(reason){
+ const r=norm(reason);
+ if(['VENDAS','MEDIÇÃO','CONFERÊNCIA','MONTAGEM','ASTECA PÓS VENDAS','CORTESIA','ESTOQUE'].map(norm).includes(r))return 'lilac';
+ if(['URGÊNCIAS','PERDIDO EM OBRA','AVÁRIA PÓS OBRA','AVÁRIA PÓS MUDANÇA','INSATISFAÇÃO DO CLIENTE','DIVERGÊNCIA TÉCNICA'].map(norm).includes(r))return 'red';
+ if(['KING','NEGOCIAÇÃO FÁBRICA','CINEX','ERRO FÁBRICA','NESTOR','DEVOLUÇÃO'].map(norm).includes(r))return 'yellow';
+ if(['PAGO PELO CLIENTE','COMPLEMENTO'].map(norm).includes(r))return 'blue';
+ return 'unknown';
+}
+function breakdown(el,arr,field='motivo_real'){
  const grouped={};arr.forEach(r=>{let k=r[field]||'Não informado';grouped[k]??={cost:0,qty:0};grouped[k].cost+=Number(r.cost||0);grouped[k].qty++});
  const items=Object.entries(grouped).sort((a,b)=>b[1].cost-a[1].cost);
- $p(el).innerHTML=items.length?items.map(([k,v])=>`<div class="purchase-breakdown-row"><span>${esc(k)} <small>(${v.qty})</small></span><strong>${brl(v.cost)}</strong></div>`).join(''):'<div class="muted">Sem registros no período.</div>';
+ $p(el).innerHTML=items.length?items.map(([k,v])=>`<div class="purchase-breakdown-row"><div><span class="purchase-reason-chip ${reasonColor(k)}">${esc(k)}</span></div><div class="purchase-reason-meta"><small>${v.qty} compra(s)</small><strong>${brl(v.cost)}</strong></div></div>`).join(''):'<div class="muted">Sem registros no período.</div>';
 }
 function renderPurchases(){
  const rows=currentRows(),impact=rows.filter(r=>costReasons.has(norm(r.motivo_real))),noimpact=rows.filter(r=>noCostReasons.has(norm(r.motivo_real))),returns=rows.filter(r=>norm(r.motivo_real)==='DEVOLUCAO');
@@ -1532,14 +1566,14 @@ function renderPurchases(){
  $p('pNoImpact').textContent=brl(noimpact.reduce((s,r)=>s+Number(r.cost||0),0));
  $p('pReturns').textContent=brl(returns.reduce((s,r)=>s+Number(r.cost||0),0));
  $p('pReturnsQty').textContent=returns.length+' registro(s)';
- breakdown('pReasonsCost',impact,'motivo_focco');breakdown('pReasonsNoCost',noimpact,'motivo_focco');
+ breakdown('pReasonsCost',impact,'motivo_real');breakdown('pReasonsNoCost',noimpact,'motivo_real');
  const clients={};impact.forEach(r=>{let k=r.client_name||'Sem cliente';clients[k]=(clients[k]||0)+Number(r.cost||0)});
  const top=Object.entries(clients).sort((a,b)=>b[1]-a[1]).slice(0,5);
  $p('pTopClients').innerHTML=top.length?top.map(([n,v],i)=>`<div class="purchase-breakdown-row"><span>${i+1}. ${esc(n)}</span><strong>${brl(v)}</strong></div>`).join(''):'<div class="muted">Sem registros no período.</div>';
  $p('pReturnSummary').innerHTML=`<div class="purchase-breakdown-row"><span>Quantidade</span><strong>${returns.length}</strong></div><div class="purchase-breakdown-row"><span>Valor registrado</span><strong>${brl(returns.reduce((s,r)=>s+Number(r.cost||0),0))}</strong></div>`;
  const term=norm($p('purchaseSearch').value);
  const visible=rows.filter(r=>!term||norm([r.client_name,r.bordero,r.motivo_focco,r.motivo_real,r.item].join(' ')).includes(term)).sort((a,b)=>(b.purchase_date||'').localeCompare(a.purchase_date||''));
- $p('purchaseRows').innerHTML=visible.length?visible.map(r=>{let c=classification(r.motivo_real),chip=c==='Custo Bontempo'?'cost':c==='Sem impacto'?'nocost':'unknown';return `<tr><td>${dateFmt(r.purchase_date)}</td><td>${esc(r.client_name)}</td><td>${esc(r.buyer)}</td><td>${esc(r.bordero)}</td><td>${brl(r.cost)}</td><td style="white-space:pre-line">${esc(r.item)}</td><td>${esc(r.motivo_focco)}</td><td>${esc(r.financial_responsible)}</td><td>${esc(r.motivo_real)}</td><td><span class="purchase-chip ${chip}">${c}</span></td><td><button type="button" data-pedit="${r.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="11">Nenhum registro encontrado.</td></tr>';
+ $p('purchaseRows').innerHTML=visible.length?visible.map(r=>{let c=classification(r.motivo_real),chip=c==='Custo Bontempo'?'cost':c==='Sem impacto'?'nocost':'unknown',buyerClass=norm(r.buyer)==='GABRIELE'?'gabriele':norm(r.buyer)==='VITORIA'?'vitoria':'';return `<tr><td>${dateFmt(r.purchase_date)}</td><td>${esc(r.client_name)}</td><td>${buyerClass?`<span class="purchase-buyer-chip ${buyerClass}">${esc(r.buyer)}</span>`:esc(r.buyer)}</td><td>${esc(r.bordero)}</td><td>${brl(r.cost)}</td><td style="white-space:pre-line">${esc(r.item)}</td><td>${esc(r.motivo_focco)}</td><td>${esc(r.financial_responsible)}</td><td>${esc(r.motivo_real)}</td><td><span class="purchase-chip ${chip}">${c}</span></td><td><button type="button" data-pedit="${r.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="11">Nenhum registro encontrado.</td></tr>';
 }
 async function loadPurchases(){
  $p('purchaseMsg').textContent='Carregando registros...';
@@ -1550,6 +1584,8 @@ async function loadPurchases(){
 function resetPurchase(){ $p('purchaseForm').reset();$p('purchaseId').value='';$p('purchaseDate').value=new Date().toISOString().slice(0,10);$p('purchaseFormTitle').textContent='Nova compra';$p('purchaseFormPanel').classList.remove('hidden');}
 function fillPurchase(r){$p('purchaseId').value=r.id;$p('purchaseDate').value=r.purchase_date||'';$p('purchaseClient').value=r.client_name||'';$p('purchaseBuyer').value=r.buyer||'';$p('purchaseBordero').value=r.bordero||'';$p('purchaseCost').value=r.cost??'';$p('purchaseItem').value=r.item||'';$p('purchaseFocco').value=r.motivo_focco||'';$p('purchaseFinancial').value=r.financial_responsible||'';$p('purchaseReal').value=r.motivo_real||'';$p('purchaseReport').value=r.reason_report||'';$p('purchaseFormTitle').textContent='Editar compra';$p('purchaseFormPanel').classList.remove('hidden');}
 $p('purchaseNewBtn').addEventListener('click',resetPurchase);
+// Delegação defensiva: mantém o botão funcional mesmo se a ligação direta for interrompida.
+document.addEventListener('click',e=>{const btn=e.target.closest('#purchaseNewBtn');if(!btn)return;e.preventDefault();const panel=$p('purchaseFormPanel');if(!panel)return;$p('purchaseForm').reset();$p('purchaseId').value='';$p('purchaseDate').value=new Date().toISOString().slice(0,10);$p('purchaseFormTitle').textContent='Nova compra';$p('purchaseFormMsg').textContent='';panel.classList.remove('hidden');requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));},true);
 $p('purchaseCancel').addEventListener('click',()=>$p('purchaseFormPanel').classList.add('hidden'));
 $p('purchaseRows').addEventListener('click',e=>{let b=e.target.closest('[data-pedit]');if(b){let r=purchaseData.find(x=>String(x.id)===b.dataset.pedit);if(r)fillPurchase(r)}});
 $p('purchaseForm').addEventListener('submit',async e=>{e.preventDefault();let payload={purchase_date:$p('purchaseDate').value,client_name:$p('purchaseClient').value.trim(),buyer:$p('purchaseBuyer').value||null,bordero:$p('purchaseBordero').value.trim()||null,cost:moneyVal($p('purchaseCost').value),item:$p('purchaseItem').value.trim()||null,motivo_focco:$p('purchaseFocco').value||null,financial_responsible:$p('purchaseFinancial').value.trim()||null,motivo_real:$p('purchaseReal').value||null,reason_report:$p('purchaseReport').value.trim()||null};payload.import_key=importKey(payload);let id=$p('purchaseId').value;let res=id?await db.from(table).update(payload).eq('id',id):await db.from(table).upsert(payload,{onConflict:'import_key'});if(res.error){$p('purchaseFormMsg').textContent=res.error.message;return}$p('purchaseFormPanel').classList.add('hidden');await loadPurchases();});
