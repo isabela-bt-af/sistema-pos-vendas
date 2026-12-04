@@ -367,7 +367,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
       <input type="hidden" id="editContractId"><input type="hidden" id="editClientId">
       <div class="grid">
         <label>Nome do cliente<input id="editClientName" required></label>
-        <label>Número do contrato<input id="editContractNumber" required></label>
+        <label>Números do pedido<input id="editOrderContractNumbers" readonly></label><label>Número deste registro<input id="editContractNumber" required></label>
         <label>Endereço da obra<input id="editAddress"></label>
         <label>Link do Trello<input id="editTrello" type="url" placeholder="https://..."></label>
         <label>Etapa atual<select id="editStage"><option>Comercial</option><option>Engenharia</option><option>Pós-vendas</option><option>Montagem</option><option>Finalização</option></select></label>
@@ -735,6 +735,7 @@ function filterPortfolioRows(){
   row.style.display=!term||searchable.includes(term)?'':'none';
  });
 }
+let orderByContractId = new Map();
 async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
 const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').order('created_at',{ascending:false});
@@ -794,6 +795,8 @@ for(let i=0;i<orders.length;i++){
  target.pcp=target.contracts.every(c=>c.pcp_completed);
 }
 orders.splice(0,orders.length,...merged.values());
+orderByContractId = new Map();
+for (const order of orders) for (const contract of (order.contracts||[])) orderByContractId.set(String(contract.id), order);
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
 let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage))})).filter(g=>g.orders.length&&(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner)));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
@@ -817,7 +820,11 @@ async function editContract(id){
   const {data:c,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').eq('id',id).single();
   if(error){alert('Não foi possível abrir o contrato para edição: '+error.message);return;}
   $('editContractId').value=c.id;$('editClientId').value=c.client_id;
-  $('editClientName').value=c.clients?.name||'';$('editContractNumber').value=c.contract_number||'';
+  $('editClientName').value=c.clients?.name||'';
+  const linkedOrder=orderByContractId.get(String(c.id));
+  const orderNumbers=linkedOrder?.contractNumbers?.length?linkedOrder.contractNumbers:contractNumberTokens(c.contract_number);
+  $('editOrderContractNumbers').value=orderNumbers.join(' | ');
+  $('editContractNumber').value=c.contract_number||'';
   $('editAddress').value=c.work_address||'';$('editTrello').value=c.trello_url||'';
   $('editStage').value=c.current_stage||'Comercial';$('editManager').value=c.clients?.portfolio_owner||'';
   $('editAssemblyDate').value=c.assembly_completed_at||'';
