@@ -291,13 +291,34 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .pg-kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px}.pg-kpi strong{display:block;font-size:26px;margin-top:6px;color:var(--accent)}.pg-ok{color:#28734b;font-weight:700}.pg-no{color:#a12d2d;font-weight:700}.pg-subview .panel{margin-bottom:14px}
 @media(max-width:760px){#pgKpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pg-subview .grid{grid-template-columns:1fr}}
 .pg-register-details summary{list-style:none}.pg-register-details summary::-webkit-details-marker{display:none}.pg-register-details[open] summary{margin-bottom:8px}
-/* V99 - agrupamento visual do painel por equipe e programa */
-.pg-group-heading td{background:#f0f0ed!important;color:#343434;font-weight:700;padding:9px 10px;border-top:1px solid #d7d7d2}
-.pg-group-heading span{font-weight:600;color:#666}
-#pgDashboardRows tr.pg-row-pgm td{background:#e8f1fb}
-#pgDashboardRows tr.pg-row-pgpo td{background:#e8f4ec}
-#pgDashboardRows tr.pg-row-pgpa td{background:#f1eafb}
-#pgDashboardRows tr.pg-row-other td{background:#f7f7f7}
+/* V100 - acabamento visual do painel de resultados do PG */
+#pgDashboard .panel{padding:20px 22px;border:1px solid #e8e5df;border-radius:14px;box-shadow:0 3px 14px rgba(34,31,27,.045);background:linear-gradient(180deg,#fff 0%,#fdfcfb 100%)}
+#pgDashboard .panel>div:first-child{margin-bottom:15px}
+#pgDashboard .panel h2{font-size:17px;letter-spacing:-.2px;color:#292824}
+#pgDashboard .panel .muted{font-size:11px;background:#f6f4f0;border:1px solid #ebe7e0;border-radius:20px;padding:6px 10px;color:#777168}
+#pgDashboard .panel>div:last-child{border:1px solid #eeece7;border-radius:10px;overflow:auto;background:#fff}
+#pgDashboard table{border-collapse:separate;border-spacing:0;min-width:760px;font-size:12px}
+#pgDashboard thead th{position:sticky;top:0;z-index:2;background:#f7f6f3;color:#77736b;font-size:10px;text-transform:uppercase;letter-spacing:.055em;font-weight:700;padding:12px 13px;border-bottom:1px solid #e8e5df;white-space:nowrap}
+#pgDashboard tbody td{padding:11px 13px;border-bottom:1px solid rgba(70,65,55,.07);color:#393832;transition:background .15s ease}
+#pgDashboard tbody tr:last-child td{border-bottom:0}
+.pg-group-heading td{background:#f4f2ee!important;color:#35332e;font-weight:700;padding:10px 13px!important;border-top:9px solid #fff;border-bottom:1px solid #e8e5df!important;font-size:11px;letter-spacing:.015em}
+.pg-group-heading:first-child td{border-top:0}
+.pg-group-heading span{display:inline-flex;align-items:center;margin-left:7px;padding:3px 8px;border-radius:20px;background:#fff;border:1px solid #e6e2da;color:#777168;font-size:10px;font-weight:700}
+#pgDashboardRows tr.pg-row-pgm td{background:#f0f6fd;color:#29445e}
+#pgDashboardRows tr.pg-row-pgpo td{background:#f0f7f1;color:#31533b}
+#pgDashboardRows tr.pg-row-pgpa td{background:#f6f1fb;color:#59436f}
+#pgDashboardRows tr.pg-row-other td{background:#f8f8f6}
+#pgDashboardRows tr.pg-row-pgm td:first-child{box-shadow:inset 3px 0 #78a8d7}
+#pgDashboardRows tr.pg-row-pgpo td:first-child{box-shadow:inset 3px 0 #82b68c}
+#pgDashboardRows tr.pg-row-pgpa td:first-child{box-shadow:inset 3px 0 #b49ad3}
+#pgDashboardRows tr:not(.pg-group-heading):hover td{filter:brightness(.975)}
+#pgDashboardRows td:nth-child(2){font-weight:700;font-size:10px;letter-spacing:.04em}
+#pgDashboardRows td:nth-child(4),#pgDashboardRows td:nth-child(6){font-variant-numeric:tabular-nums;white-space:nowrap}
+#pgDashboardRows td:nth-child(5){white-space:nowrap}
+.pg-ok,.pg-no{display:inline-flex;align-items:center;justify-content:center;min-width:68px;padding:4px 9px;border-radius:20px;font-size:10px;letter-spacing:.035em}
+.pg-ok{background:#e5f3e8;color:#28633d}
+.pg-no{background:#fbe9e7;color:#a13d35}
+@media(max-width:760px){#pgDashboard .panel{padding:14px}#pgDashboard .panel h2{font-size:15px}#pgDashboard table{min-width:700px}}
 </style>
 </head>
 <body>
@@ -1982,7 +2003,7 @@ function pgRenderDashboard(){
  const orderedGroups=[...groups.values()].sort((a,b)=>a.team.localeCompare(b.team,'pt-BR')||(programOrder[a.program]??9)-(programOrder[b.program]??9)||a.program.localeCompare(b.program,'pt-BR'));
  const rowHtml=orderedGroups.map(g=>{
    const cls=g.program==='PGM'?'pg-row-pgm':g.program==='PGPO'?'pg-row-pgpo':g.program==='PGPA'?'pg-row-pgpa':'pg-row-other';
-   const heading=`<tr class="pg-group-heading"><td colspan="6">${pgEsc(g.team)} <span>· ${pgEsc(g.program)}</span></td></tr>`;
+   const heading=`<tr class="pg-group-heading"><td colspan="6">${pgEsc(g.team)} <span>${pgEsc(g.program)}</span> <span>${g.items.length} colaborador(es)</span></td></tr>`;
    const rows=g.items.sort((a,b)=>a.e.name.localeCompare(b.e.name,'pt-BR')).map(x=>`<tr class="${cls}"><td>${pgEsc(x.e.name)}</td><td>${pgEsc(x.e.program)}</td><td>${pgEsc(x.e.role||'—')}</td><td>${x.score.toFixed(2).replace('.',',')}</td><td><span class="${x.eligible?'pg-ok':'pg-no'}">${x.eligible?'APTO':'NÃO APTO'}</span></td><td>R$ ${Number(x.e.bonus_reference||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr>`).join('');
    return heading+rows;
  }).join('');
