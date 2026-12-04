@@ -658,31 +658,52 @@ const SELLER_BY_TRELLO_BOARD={
  'jXoTSOYC':'Lilian'
 };
 function sellerFromBoardId(boardId){return SELLER_BY_TRELLO_BOARD[String(boardId||'').trim()]||null;}
+function findTrelloSourceMeta(value, depth=0){
+ if(!value||depth>5)return {};
+ if(typeof value==='string'){
+  try{return findTrelloSourceMeta(JSON.parse(value),depth+1)}catch(_){return {}}
+ }
+ if(Array.isArray(value)){
+  for(const item of value){const found=findTrelloSourceMeta(item,depth+1);if(found.source_board_id||found.source_seller||found.source_board_name)return found;}
+  return {};
+ }
+ if(typeof value!=='object')return {};
+ const own={
+  source_board_id:value.source_board_id||value.trello_board_id||value.board_id||value.boardId||null,
+  source_seller:value.source_seller||value.seller||value.vendedor||null,
+  source_board_name:value.source_board_name||value.board_name||value.boardName||value.name||null
+ };
+ if(own.source_board_id||own.source_seller||own.source_board_name)return own;
+ for(const child of Object.values(value)){const found=findTrelloSourceMeta(child,depth+1);if(found.source_board_id||found.source_seller||found.source_board_name)return found;}
+ return {};
+}
+function sellerFromSourceMeta(meta){
+ const byId=sellerFromBoardId(meta?.source_board_id);if(byId)return byId;
+ const name=normalizedText(meta?.source_board_name||'');
+ const byName={
+  'clientes thayza':'Thayza','clientes candida':'Candida','clientes c2ndida':'Candida',
+  'clientes isabella':'Isabella','clientes marissol':'Marissol','clientes luciana':'Luciana',
+  'clientes thais':'Thads','clientes murilo':'Murilo','clientes lilian':'Lilian'
+ };
+ return byName[name]||meta?.source_seller||null;
+}
 function sourceSellerFromQueueRows(queueRows, contract){
- // Prioriza o ID do quadro gravado no próprio contrato: cada quadro pertence a um vendedor.
- const direct=sellerFromBoardId(contract.trello_board_id);
- if(direct)return direct;
+ // Primeiro usa o quadro já persistido no contrato.
+ const direct=sellerFromBoardId(contract.trello_board_id);if(direct)return direct;
  const clientName=normalizedText(contract.clients?.name);
- const contractParts=String(contract.contract_number??'').trim().split(/[|;,/]+/).map(x=>normalizedText(x)).filter(Boolean);
+ const contractParts=new Set(contractNumberTokens(contract.contract_number));
  for(const row of (queueRows||[])){
-  // A ligação pelo ID importado é a mais confiável, inclusive quando o nome ou a referência do contrato mudou.
-  if(row.imported_contract_id&&String(row.imported_contract_id)===String(contract.id)){
-   const extractedById=parseJsonObject(row.extracted_data);
-   const trelloById=parseJsonObject(extractedById.trello);
-   const directById=sellerFromBoardId(trelloById.source_board_id||row.source_board_id);
-   if(directById)return directById;
-   if(trelloById.source_seller)return trelloById.source_seller;
-  }
   const extracted=parseJsonObject(row.extracted_data);
-  const trello=parseJsonObject(extracted.trello);
-  const manual=parseJsonObject(extracted.manual);
-  const rowClient=normalizedText(manual.client_name??trello.client_name??row.client_name??'');
-  if(!clientName||rowClient!==clientName)continue;
-  const refs=referenceTokens(manual.contract_references??trello.contract_references??row.contract_references??[]);
-  const full=normalizedText(contract.contract_number);
-  if((full&&refs.has(full))||(contractParts.length&&contractParts.every(part=>refs.has(part)))){
-   return sellerFromBoardId(trello.source_board_id)||trello.source_seller||null;
+  const meta=findTrelloSourceMeta(extracted);
+  // O vínculo pelo ID do contrato é prioritário.
+  if(row.imported_contract_id&&String(row.imported_contract_id)===String(contract.id)){
+   const seller=sellerFromSourceMeta(meta);if(seller)return seller;
   }
+  const rowClient=normalizedText(row.client_name||extracted.client_name||extracted.manual?.client_name||extracted.trello?.client_name||'');
+  if(!clientName||rowClient!==clientName)continue;
+  const refs=referenceTokens(row.contract_references||extracted.contract_references||extracted.manual?.contract_references||extracted.trello?.contract_references||[]);
+  const overlaps=[...contractParts].some(part=>refs.has(part));
+  if(overlaps){const seller=sellerFromSourceMeta(meta);if(seller)return seller;}
  }
  return null;
 }
