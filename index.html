@@ -830,6 +830,10 @@ function stageFromListName(value){
  return null;
 }
 function resolveQueueStage(t,sourceListName){
+ // A lista de origem desta linha da fila é a referência principal: o cartão
+ // pode aparecer em outras listas/quadros e gerar múltiplas etapas detectadas.
+ const queueListStage=stageFromListName(sourceListName||t.source_list_name||t.list_name||t.listName);
+ if(queueListStage)return queueListStage;
  const detected=[...new Set((Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean))];
  if(detected.length===1)return detected[0];
  if(detected.length>1)return null;
@@ -844,7 +848,7 @@ function resolveQueueStage(t,sourceListName){
  }).filter(Boolean))];
  if(mapped.length===1)return mapped[0];
  if(mapped.length>1)return null;
- return stageFromListName(sourceListName);
+ return null;
 }
 
 function validOwner(v){
@@ -949,6 +953,7 @@ async function syncQueueToContracts(){
     const cardDetails=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
     const trelloUrl=cardDetails.find(x=>x.card_url||x.url)?.card_url||cardDetails.find(x=>x.card_url||x.url)?.url||null;
     const stage=resolveQueueStage(t,item.source_list_name);
+    if(!stage)throw new Error(`Não foi possível identificar a etapa do pedido ${referenceLabel||String(refsRaw)}. Lista de origem recebida: ${item.source_list_name||'(vazia)'}. O pedido não foi cadastrado.`);
     const address=manual.work_address??t.work_address??null;
     const office=Object.prototype.hasOwnProperty.call(manual,'office_name')&&manual.office_name?String(manual.office_name).trim():cleanOfficeName(t.office_name);
     const value=numericValue(manual.contract_value??t.contract_value);
