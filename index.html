@@ -290,7 +290,15 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 
 .pg-kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px}.pg-kpi strong{display:block;font-size:26px;margin-top:6px;color:var(--accent)}.pg-ok{color:#28734b;font-weight:700}.pg-no{color:#a12d2d;font-weight:700}.pg-subview .panel{margin-bottom:14px}
 @media(max-width:760px){#pgKpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pg-subview .grid{grid-template-columns:1fr}}
-.pg-register-details summary{list-style:none}.pg-register-details summary::-webkit-details-marker{display:none}.pg-register-details[open] summary{margin-bottom:8px}</style>
+.pg-register-details summary{list-style:none}.pg-register-details summary::-webkit-details-marker{display:none}.pg-register-details[open] summary{margin-bottom:8px}
+/* V99 - agrupamento visual do painel por equipe e programa */
+.pg-group-heading td{background:#f0f0ed!important;color:#343434;font-weight:700;padding:9px 10px;border-top:1px solid #d7d7d2}
+.pg-group-heading span{font-weight:600;color:#666}
+#pgDashboardRows tr.pg-row-pgm td{background:#e8f1fb}
+#pgDashboardRows tr.pg-row-pgpo td{background:#e8f4ec}
+#pgDashboardRows tr.pg-row-pgpa td{background:#f1eafb}
+#pgDashboardRows tr.pg-row-other td{background:#f7f7f7}
+</style>
 </head>
 <body>
 <header><div class="brand">BONTEMPO<small>GESTÃO INTEGRADA DE PÓS-VENDAS</small></div><button id="logout" class="hidden">Sair</button></header>
@@ -1968,7 +1976,17 @@ function pgRenderDashboard(){
  const results=people.map(e=>{const events=pgOccurrences.filter(o=>o.cycle_code===cycle&&o.employee_name===e.name&&o.program===e.program);const absence=events.some(o=>(o.criterion||'').trim().toLowerCase()==='falta injustificada');const score=absence?0:100+events.reduce((sum,o)=>sum+Number(o.points_considered||0),0);return {e,score,eligible:!absence&&score>=85};});
  const eligible=results.filter(x=>x.eligible).length;
  $('pgKpis').innerHTML=[['Colaboradores ativos',people.length],['Avaliações no ciclo',people.length],['Elegíveis ao bônus',eligible],['Ocorrências registradas',pgOccurrences.filter(o=>o.cycle_code===cycle).length]].map(([a,b])=>`<div class="pg-kpi"><span class="muted">${a}</span><strong>${b}</strong></div>`).join('');
- $('pgDashboardRows').innerHTML=results.map(x=>`<tr><td>${pgEsc(x.e.name)}</td><td>${pgEsc(x.e.program)}</td><td>${pgEsc(x.e.team||'—')} / ${pgEsc(x.e.role||'—')}</td><td>${x.score.toFixed(2).replace('.',',')}</td><td><span class="${x.eligible?'pg-ok':'pg-no'}">${x.eligible?'APTO':'NÃO APTO'}</span></td><td>R$ ${Number(x.e.bonus_reference||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr>`).join('');
+ const programOrder={PGM:0,PGPO:1,PGPA:2};
+ const groups=new Map();
+ results.forEach(x=>{const team=(x.e.team||'Sem equipe').trim();const program=x.e.program||'Sem programa';const key=team+'\u0000'+program;if(!groups.has(key))groups.set(key,{team,program,items:[]});groups.get(key).items.push(x);});
+ const orderedGroups=[...groups.values()].sort((a,b)=>a.team.localeCompare(b.team,'pt-BR')||(programOrder[a.program]??9)-(programOrder[b.program]??9)||a.program.localeCompare(b.program,'pt-BR'));
+ const rowHtml=orderedGroups.map(g=>{
+   const cls=g.program==='PGM'?'pg-row-pgm':g.program==='PGPO'?'pg-row-pgpo':g.program==='PGPA'?'pg-row-pgpa':'pg-row-other';
+   const heading=`<tr class="pg-group-heading"><td colspan="6">${pgEsc(g.team)} <span>· ${pgEsc(g.program)}</span></td></tr>`;
+   const rows=g.items.sort((a,b)=>a.e.name.localeCompare(b.e.name,'pt-BR')).map(x=>`<tr class="${cls}"><td>${pgEsc(x.e.name)}</td><td>${pgEsc(x.e.program)}</td><td>${pgEsc(x.e.role||'—')}</td><td>${x.score.toFixed(2).replace('.',',')}</td><td><span class="${x.eligible?'pg-ok':'pg-no'}">${x.eligible?'APTO':'NÃO APTO'}</span></td><td>R$ ${Number(x.e.bonus_reference||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr>`).join('');
+   return heading+rows;
+ }).join('');
+ $('pgDashboardRows').innerHTML=rowHtml||'<tr><td colspan="6">Nenhum colaborador ativo vinculado a um programa neste ciclo.</td></tr>';
 }
 function pgRenderOccurrences(){
  const arr=pgOccurrences.filter(o=>o.cycle_code===pgCurrentCycle()).sort((a,b)=>b.occurrence_date.localeCompare(a.occurrence_date));
