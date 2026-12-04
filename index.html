@@ -165,6 +165,128 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .asteca-client-meta .days-caption{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
 
 .delivery-type{display:inline-block;padding:4px 9px;border-radius:7px;font-size:12px;font-weight:600}.delivery-type.delivery{background:#e8f1fb;color:#2e6597}.delivery-type.pickup{background:#f0eafa;color:#674b82}
+
+.purchase-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.purchase-metrics .metric-card{padding:10px 12px;min-height:64px}
+.purchase-metrics .metric-card strong{font-size:20px;line-height:1.15}
+.purchase-panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+.purchase-subpanel{margin:0;box-shadow:none;background:#faf9fc;padding:12px;min-width:0}
+.purchase-subpanel h3{font-size:13px;margin:0 0 9px}
+.purchase-breakdown{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.purchase-breakdown-row{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 8px;border:1px solid #e8e4eb;border-radius:8px;background:#fff;font-size:11px;line-height:1.25;min-width:calc(50% - 4px);flex:1 1 calc(50% - 4px)}
+.purchase-breakdown-row strong{font-size:11px;white-space:nowrap}
+.purchase-breakdown-row small{font-size:10px;opacity:.8}
+.purchase-reason-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:10px;font-weight:700;border-radius:20px;padding:4px 7px;line-height:1.2}
+.purchase-reason-chip.lilac{background:#e7d8f2;color:#65427e}
+.purchase-reason-chip.red{background:#b51219;color:#fff}
+.purchase-reason-chip.yellow{background:#ffe7a3;color:#70530c}
+.purchase-reason-chip.blue{background:#cce8f8;color:#245c7b}
+.purchase-reason-chip.unknown{background:#eee;color:#555}
+.purchase-reason-meta{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.purchase-chip{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:650;white-space:nowrap}
+.purchase-chip.cost{background:#f5eafa;color:#674b82}
+.purchase-chip.nocost{background:#fff3cb;color:#745b13}
+.purchase-chip.unknown{background:#eee;color:#555}
+.purchase-chip.red{background:#b51219;color:#fff}
+.purchase-chip.blue{background:#cce8f8;color:#245c7b}
+@media(max-width:1100px){.purchase-panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.purchase-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.purchase-panels{grid-template-columns:1fr}.purchase-breakdown-row{min-width:100%}}
+
+/* Carteira: indicadores quadrados e identidade visual por setor */
+#overviewPanel .dashboard-grid{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0 8px;
+}
+#overviewPanel .portfolio-metric{
+  aspect-ratio:1/1;
+  min-width:0;
+  padding:14px 10px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  border-radius:10px;
+  border-width:1px;
+  border-top-width:5px;
+}
+#overviewPanel .portfolio-metric small{
+  font-size:12px;
+  line-height:1.35;
+  min-height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:10px;
+}
+#overviewPanel .portfolio-metric strong{font-size:32px;line-height:1}
+#overviewPanel .metric-active{background:#f2f2f1;border-color:#d8d8d5;border-top-color:#555;color:#303030}
+#overviewPanel .metric-comercial{background:#fbf0f3;border-color:#eed4dc;border-top-color:#b86b83;color:#93465f}
+#overviewPanel .metric-engenharia{background:#f4eff8;border-color:#e0d4eb;border-top-color:#80649a;color:#654b7d}
+#overviewPanel .metric-posvendas{background:#fff8df;border-color:#f0e2a8;border-top-color:#c5a33d;color:#806817}
+#overviewPanel .metric-montagem{background:#eef5fc;border-color:#d2e2f2;border-top-color:#397db8;color:#285d91}
+#overviewPanel .metric-finalizacao{background:#f1f1f1;border-color:#dedede;border-top-color:#777;color:#555}
+@media(max-width:1000px){
+  #overviewPanel .dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  #overviewPanel .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #overviewPanel .portfolio-metric{aspect-ratio:1/1}
+}
+
+
+/* Correção de abertura do formulário de nova compra */
+#purchaseNewBtn{position:relative;z-index:5;pointer-events:auto;cursor:pointer}
+#purchaseFormPanel{position:relative;z-index:2;scroll-margin-top:18px}
+
+
+/* Identidade visual das responsáveis pelas compras */
+.purchase-buyer-chip{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:18px;font-size:11px;font-weight:700;white-space:nowrap}
+.purchase-buyer-chip.gabriele{background:#f3e4b5;color:#725719;border:1px solid #e5d18e}
+.purchase-buyer-chip.vitoria{background:#f1d5df;color:#8e405d;border:1px solid #e4b9c9}
+#purchaseBuyer.buyer-gabriele{background:#fbf4df;border-color:#e5d18e;color:#725719;font-weight:700}
+#purchaseBuyer.buyer-vitoria{background:#faedf2;border-color:#e4b9c9;color:#8e405d;font-weight:700}
+
+
+/* V86 — identidade visual e indicadores compactos de Devoluções */
+#returnsView .panel{border-radius:10px;padding:14px 16px}
+#returnsView h2{color:#56336b}
+#returnsView .returns-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#returnsView .returns-filters{display:grid;grid-template-columns:2fr repeat(3,minmax(145px,1fr));gap:9px;margin-top:12px}
+#returnsView .returns-filters label{gap:4px;font-size:11px;color:#66566d}
+#returnsView .returns-filters input,#returnsView .returns-filters select{padding:8px 9px;border:1px solid #e3d4e9;border-radius:6px;font-size:12px;min-height:34px}
+#returnsView .returns-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
+#returnsView .returns-kpi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid var(--rk-border);border-left:4px solid var(--rk-color);border-radius:7px;background:var(--rk-bg);min-height:56px}
+#returnsView .returns-kpi small{font-size:10px;color:#655b69;line-height:1.2}
+#returnsView .returns-kpi strong{font-size:22px;line-height:1;color:var(--rk-text);font-weight:750}
+#returnsView .returns-kpi.total{--rk-color:#a75ac1;--rk-border:#e5c9ee;--rk-bg:#fcf7fe;--rk-text:#713987}
+#returnsView .returns-kpi.pending{--rk-color:#d79a35;--rk-border:#f0dfbd;--rk-bg:#fffaf0;--rk-text:#9b681c}
+#returnsView .returns-kpi.done{--rk-color:#6a9c75;--rk-border:#d1e5d4;--rk-bg:#f5fbf5;--rk-text:#397449}
+#returnsView .returns-kpi.paid{--rk-color:#4d91bd;--rk-border:#cce0ee;--rk-bg:#f3f9fd;--rk-text:#28678f}
+#returnsView .returns-table th{background:#b968c9;color:#fff;font-size:11px;font-weight:650;white-space:nowrap;border-right:1px solid #d9a6e2}
+#returnsView .returns-table td{font-size:11px;padding:8px 7px;border-bottom:1px dotted #c98ad5}
+#returnsView .returns-table tbody tr:nth-child(even){background:#fdf9fe}
+.return-chip{display:inline-flex;align-items:center;max-width:190px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:650;line-height:1.25;white-space:normal}
+.return-reason-warranty{background:#e6f2fb;color:#28648b}
+.return-reason-factory{background:#eee4f7;color:#684184}
+.return-reason-damage{background:#fff0c9;color:#89620c}
+.return-owner-gabriele{background:#eee6f5;color:#654b7d;border:1px solid #dfd1ec}
+.return-owner-vitoria{background:#e5f0fb;color:#285d91;border:1px solid #cbdff3}
+.return-owner-isabela{background:#f8e5eb;color:#984f68;border:1px solid #edcbd7}
+.return-status-done{background:#e4f2e5;color:#356d40}
+.return-status-pending{background:#fff0d7;color:#946116}
+.return-status-other{background:#eeeaf2;color:#66566d}
+.return-paid-yes{background:#e3f2e4;color:#356d40}
+.return-paid-no{background:#fff0d7;color:#946116}
+#returnsView .return-msg{font-size:11px;margin-top:7px}
+@media(max-width:760px){
+ #returnsView .returns-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #returnsView .returns-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){#returnsView .returns-filters{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -178,7 +300,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
 <div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted">Cadastro central · acesso compartilhado</div></div>
-<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button></div>
+<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button></div>
 <div id="portfolioView">
 <section class="panel" id="newContractPanel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -204,12 +326,12 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <section class="panel" id="overviewPanel">
 <h2>Visão geral da operação</h2>
 <div class="dashboard-grid">
-<div class="metric-card"><small>Clientes ativos</small><strong id="dashClients">—</strong></div>
-<div class="metric-card"><small>Clientes em Comercial</small><strong id="dashComercial">—</strong></div>
-<div class="metric-card"><small>Clientes em Engenharia</small><strong id="dashEngenharia">—</strong></div>
-<div class="metric-card"><small>Clientes em Pós-vendas</small><strong id="dashPosVendas">—</strong></div>
-<div class="metric-card"><small>Clientes em Montagem</small><strong id="dashMontagem">—</strong></div>
-<div class="metric-card"><small>Clientes em Finalização</small><strong id="dashFinalizacaoEtapa">—</strong></div>
+<div class="metric-card portfolio-metric metric-active"><small>Clientes ativos</small><strong id="dashClients">—</strong></div>
+<div class="metric-card portfolio-metric metric-comercial"><small>Clientes em Comercial</small><strong id="dashComercial">—</strong></div>
+<div class="metric-card portfolio-metric metric-engenharia"><small>Clientes em Engenharia</small><strong id="dashEngenharia">—</strong></div>
+<div class="metric-card portfolio-metric metric-posvendas"><small>Clientes em Pós-vendas</small><strong id="dashPosVendas">—</strong></div>
+<div class="metric-card portfolio-metric metric-montagem"><small>Clientes em Montagem</small><strong id="dashMontagem">—</strong></div>
+<div class="metric-card portfolio-metric metric-finalizacao"><small>Clientes em Finalização</small><strong id="dashFinalizacaoEtapa">—</strong></div>
 </div>
 </section>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
@@ -308,33 +430,69 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 
 
 <section id="stockView" class="hidden">
- <div class="panel">
+ <section class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-   <div><h2 style="margin:0">Controle de Estoque</h2><div class="muted">Cadastro e atualização manual dos materiais disponíveis</div></div>
+   <div><h2 style="margin:0">Controle de Estoque</h2><div class="muted">Cadastro, movimentações e balanço dos materiais</div></div>
+  </div>
+  <div class="tabs" style="margin-top:14px">
+   <button type="button" class="tab active" id="stockTabItems">Estoque</button>
+   <button type="button" class="tab" id="stockTabMovements">Movimentações</button>
+   <button type="button" class="tab" id="stockTabBalance">Balanço</button>
+  </div>
+ </section>
+ <section class="panel" id="stockItemsPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin:0">Estoque</h2><div class="muted">Cadastro e saldo atual dos produtos</div></div>
    <button type="button" id="toggleStockForm" class="primary">+ Cadastrar produto</button>
   </div>
-  <div class="grid" style="margin-top:16px">
-   <label>Pesquisar produto<input id="stockSearch" type="search" placeholder="Digite o nome do produto"></label>
-   <label>Categoria<select id="stockCategoryFilter"><option value="">Todas as categorias</option><option>Ferragens</option><option>Acessórios</option><option>Materiais</option><option>Outros</option></select></label>
-  </div>
+  <label style="margin-top:14px">Pesquisar produto<input id="stockSearch" type="search" placeholder="Digite o nome do produto"></label>
   <div class="dashboard-grid" style="margin-top:14px">
    <div class="metric-card"><small>Produtos cadastrados</small><strong id="stockTotal">—</strong></div>
    <div class="metric-card"><small>Abaixo do mínimo</small><strong id="stockLow">—</strong></div>
   </div>
-  <div class="table-wrap" style="margin-top:14px"><table style="min-width:900px"><thead><tr><th>Produto</th><th>Categoria</th><th>Unidade</th><th>Quantidade</th><th>Estoque mínimo</th><th>Localização</th><th>Status</th><th>Ações</th></tr></thead><tbody id="stockRows"><tr><td colspan="8">Carregando...</td></tr></tbody></table></div>
+  <div class="table-wrap" style="margin-top:14px"><table style="min-width:780px"><thead><tr><th>Produto</th><th>Unidade</th><th>Quantidade</th><th>Estoque mínimo</th><th>Status</th><th>Ações</th></tr></thead><tbody id="stockRows"><tr><td colspan="6">Carregando...</td></tr></tbody></table></div>
   <div id="stockMsg" class="muted" style="margin-top:10px"></div>
- </div>
+ </section>
  <section class="panel hidden" id="stockFormPanel">
   <h2 id="stockFormTitle">Cadastrar produto</h2>
   <form id="stockForm"><input type="hidden" id="stockId"><div class="grid">
-   <label>Nome do produto<input id="stockName" required maxlength="150" placeholder="Ex.: Dobradiça 110°"></label>
-   <label>Categoria<select id="stockCategory"><option>Ferragens</option><option>Acessórios</option><option>Materiais</option><option>Outros</option></select></label>
-   <label>Unidade de medida<select id="stockUnit"><option value="un">Unidade (un)</option><option value="par">Par</option><option value="pct">Pacote (pct)</option><option value="cx">Caixa (cx)</option><option value="m">Metro (m)</option><option value="kg">Quilo (kg)</option><option value="l">Litro (L)</option></select></label>
-   <label>Quantidade atual<input id="stockQuantity" type="number" min="0" step="0.01" value="0" required></label>
-   <label>Estoque mínimo<input id="stockMinimum" type="number" min="0" step="0.01" value="0" required></label>
-   <label>Localização<input id="stockLocation" placeholder="Ex.: Galpão / Prateleira"></label>
-   <label style="grid-column:1/-1">Observações<textarea id="stockNotes" placeholder="Informações adicionais (opcional)"></textarea></label>
+   <label>Nome do produto<input id="stockName" required maxlength="150"></label>
+   <label>Unidade de medida<select id="stockUnit"><option value="unidade">Unidade</option><option value="caixa">Caixa</option><option value="saco">Saco</option><option value="par">Par</option><option value="pacote">Pacote</option><option value="metro">Metro</option><option value="quilo">Quilo</option><option value="litro">Litro</option></select></label>
+   <label>Quantidade atual<input id="stockQuantity" type="number" min="0" step="1" value="0" required></label>
+   <label>Estoque mínimo<input id="stockMinimum" type="number" min="0" step="1" value="10" required></label>
+   <label style="grid-column:1/-1">Observações<textarea id="stockNotes"></textarea></label>
   </div><div class="actions"><button type="submit" class="primary">Salvar produto</button><button type="button" id="cancelStockEdit">Cancelar</button><span id="stockFormMsg" class="muted"></span></div></form>
+ </section>
+ <section class="panel hidden" id="stockMovementsPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Movimentações</h2><div class="muted">Entradas e saídas atualizam o saldo automaticamente</div></div><button type="button" id="toggleMovementForm" class="primary">+ Nova movimentação</button></div>
+  <section class="panel hidden" id="movementFormPanel" style="margin:14px 0 0">
+   <h3>Registrar movimentação</h3>
+   <form id="movementForm"><div class="grid">
+    <label>Data<input type="date" id="movementDate" required></label>
+    <label>Controle<select id="movementType" required><option value="SAÍDA">SAÍDA</option><option value="ENTRADA">ENTRADA</option></select></label>
+    <label>Itens / Materiais<select id="movementProduct" required><option value="">Selecione o produto</option></select></label>
+    <label>Qnt.<input type="number" id="movementQuantity" min="1" step="1" required></label>
+    <label>Cliente<input id="movementClient"></label>
+    <label>Equipe<input id="movementTeam"></label>
+   </div><div class="actions"><button class="primary" type="submit">Salvar movimentação</button><button type="button" id="cancelMovement">Cancelar</button><span id="movementFormMsg" class="muted"></span></div></form>
+  </section>
+  <div class="table-wrap" style="margin-top:14px"><table style="min-width:850px"><thead><tr><th>Data</th><th>Controle</th><th>Itens / Materiais</th><th>Qnt.</th><th>Cliente</th><th>Equipe</th></tr></thead><tbody id="movementRows"><tr><td colspan="6">Carregando...</td></tr></tbody></table></div>
+  <div id="movementMsg" class="muted" style="margin-top:10px"></div>
+ </section>
+ <section class="panel hidden" id="stockBalancePanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Balanço de Estoque</h2><div class="muted">Conferência física e ajuste do saldo registrado</div></div><button type="button" id="toggleBalanceForm" class="primary">+ Registrar balanço</button></div>
+  <section class="panel hidden" id="balanceFormPanel" style="margin:14px 0 0">
+   <h3>Conferência física</h3>
+   <form id="balanceForm"><div class="grid">
+    <label>Data<input type="date" id="balanceDate" required></label>
+    <label>Produto<select id="balanceProduct" required><option value="">Selecione o produto</option></select></label>
+    <label>Saldo no sistema<input id="balanceSystemQty" type="number" readonly></label>
+    <label>Quantidade física<input id="balanceCountedQty" type="number" min="0" step="1" required></label>
+    <label>Responsável<input id="balanceResponsible"></label>
+    <label>Observação<input id="balanceNotes"></label>
+   </div><div id="balanceDifference" class="muted" style="margin-top:8px"></div><div class="actions"><button class="primary" type="submit">Salvar balanço e ajustar saldo</button><button type="button" id="cancelBalance">Cancelar</button><span id="balanceFormMsg" class="muted"></span></div></form>
+  </section>
+  <div class="table-wrap" style="margin-top:14px"><table style="min-width:850px"><thead><tr><th>Data</th><th>Produto</th><th>Saldo sistema</th><th>Físico</th><th>Diferença</th><th>Responsável</th><th>Observação</th></tr></thead><tbody id="balanceRows"><tr><td colspan="7">Carregando...</td></tr></tbody></table></div>
  </section>
 </section>
 
@@ -392,6 +550,96 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
   <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Data</th><th>Cliente</th><th>Item</th><th>Gestora</th><th>Promob</th><th>Cobrado</th><th>Desconto</th><th>Recebido</th><th></th></tr></thead><tbody id="financeRows"><tr><td colspan="9" class="muted">Carregando...</td></tr></tbody></table></div>
  </section>
 </section>
+
+<section id="purchasesView" class="hidden">
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin:0">Compras Asteca Focco</h2><div class="muted">Histórico de compras, classificação de custo e devoluções</div></div>
+   <div class="actions"><button type="button" id="purchaseImportBtn">Importar planilha</button><button type="button" id="purchaseNewBtn" class="primary">+ Nova compra</button><input id="purchaseFile" type="file" accept=".xlsx,.xls,.csv" class="hidden"></div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+   <label>Período<select id="purchasePeriod"><option value="month">Mensal</option><option value="quarter">Trimestral</option><option value="custom">Personalizado</option><option value="all">Todo o histórico</option></select></label>
+   <label id="purchaseMonthWrap">Mês<input type="month" id="purchaseMonth" value="2026-12"></label>
+   <label id="purchaseQuarterWrap" class="hidden">Trimestre<select id="purchaseQuarter"><option value="2026-4">T4/2026</option><option value="2026-3">T3/2026</option><option value="2026-2">T2/2026</option><option value="2026-1">T1/2026</option></select></label>
+   <label id="purchaseStartWrap" class="hidden">Início<input type="date" id="purchaseStart"></label>
+   <label id="purchaseEndWrap" class="hidden">Fim<input type="date" id="purchaseEnd"></label>
+  </div>
+  <div class="purchase-metrics">
+   <div class="metric-card"><small>Total de compras</small><strong id="pTotal">0</strong></div>
+   <div class="metric-card"><small>Custo real Bontempo</small><strong id="pImpact">R$ 0,00</strong></div>
+   <div class="metric-card"><small>Sem impacto no custo</small><strong id="pNoImpact">R$ 0,00</strong></div>
+   <div class="metric-card"><small>Devoluções</small><strong id="pReturns">R$ 0,00</strong><small id="pReturnsQty">0 registro(s)</small></div>
+  </div>
+  <div class="purchase-panels">
+   <div class="panel purchase-subpanel"><h3>Motivos que geram custo</h3><div id="pReasonsCost" class="purchase-breakdown"></div></div>
+   <div class="panel purchase-subpanel"><h3>Motivos sem impacto no custo</h3><div id="pReasonsNoCost" class="purchase-breakdown"></div></div>
+   <div class="panel purchase-subpanel"><h3>Top 5 clientes por custo</h3><div id="pTopClients" class="purchase-breakdown"></div></div>
+   <div class="panel purchase-subpanel"><h3>Devoluções no período</h3><div id="pReturnSummary" class="purchase-breakdown"></div></div>
+  </div>
+  <div class="muted" id="purchaseMsg">Carregando registros...</div>
+ </section>
+ <section class="panel hidden" id="purchaseFormPanel">
+  <h2 id="purchaseFormTitle">Nova compra</h2>
+  <form id="purchaseForm">
+   <input type="hidden" id="purchaseId">
+   <div class="grid">
+    <label>Data da compra<input id="purchaseDate" type="date" required></label>
+    <label>Cliente<input id="purchaseClient" required></label>
+    <label>Responsável pela compra<select id="purchaseBuyer"><option value="">Selecione</option><option>Gabriele</option><option>Vitória</option></select></label>
+    <label>Borderô<input id="purchaseBordero"></label>
+    <label>Custo (R$)<input id="purchaseCost" type="number" min="0" step="0.01"></label>
+    <label>Motivo Focco<select id="purchaseFocco"></select></label>
+    <label>Responsável financeiro<input id="purchaseFinancial"></label>
+    <label>Motivo real<select id="purchaseReal"></select></label>
+    <label style="grid-column:1/-1">Item<textarea id="purchaseItem" rows="2"></textarea></label>
+    <label style="grid-column:1/-1">Relato do motivo<textarea id="purchaseReport" rows="3"></textarea></label>
+   </div>
+   <div id="purchaseFormMsg" class="error"></div>
+   <div class="actions"><button class="primary" type="submit">Salvar compra</button><button type="button" id="purchaseCancel">Cancelar</button></div>
+  </form>
+ </section>
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Registros de compras</h2><input id="purchaseSearch" placeholder="Buscar cliente, borderô ou motivo" style="max-width:320px"></div>
+  <div class="table-wrap"><table style="min-width:1550px"><thead><tr><th>Data</th><th>Cliente</th><th>Responsável</th><th>Borderô</th><th>Custo</th><th>Item</th><th>Motivo Focco</th><th>Responsável financeiro</th><th>Motivo real</th><th>Relato do motivo</th><th>Classificação</th><th></th></tr></thead><tbody id="purchaseRows"><tr><td colspan="12">Carregando...</td></tr></tbody></table></div>
+ </section>
+</section>
+
+
+<section id="returnsView" class="hidden">
+ <section class="panel">
+  <div class="returns-toolbar">
+   <div><h2 style="margin:0">Controle de Devoluções</h2><div class="muted">Acompanhamento de itens, coleta, notas fiscais e pagamento pela fábrica</div></div>
+   <div class="actions" style="margin:0"><button type="button" id="returnImportBtn">Importar histórico</button><button type="button" class="primary" id="returnNewBtn">+ Nova devolução</button><input type="file" id="returnFile" accept=".csv,.xlsx,.xls" hidden></div>
+  </div>
+  <div class="returns-filters">
+   <label>Buscar<input id="returnSearch" placeholder="Cliente, item, borderô, NF ou observação"></label>
+   <label>Status<select id="returnStatusFilter"><option value="">Todos</option><option>Peça coletada + Infor.</option><option value="pedente">Pedente</option><option value="Cancelada">Cancelada</option></select></label>
+   <label>Pagamento fábrica<select id="returnPaidFilter"><option value="">Todos</option><option>Pago</option><option>Pendente</option></select></label>
+   <label>Responsável<select id="returnOwnerFilter"><option value="">Todos</option><option>GABRIELE</option><option>VITÓRIA</option><option>ISABELA</option></select></label>
+  </div>
+  <div class="returns-kpis">
+   <div class="returns-kpi total"><small>Total de<br>devoluções</small><strong id="rTotal">0</strong></div>
+   <div class="returns-kpi pending"><small>Pendentes</small><strong id="rPending">0</strong></div>
+   <div class="returns-kpi done"><small>Concluídas /<br>coletadas</small><strong id="rDone">0</strong></div>
+   <div class="returns-kpi paid"><small>Pagas pela<br>fábrica</small><strong id="rPaid">0</strong></div>
+  </div>
+  <div class="muted return-msg" id="returnMsg" style="margin:8px 0 0">Carregando devoluções...</div>
+ </section>
+ <section class="panel hidden" id="returnFormPanel">
+  <h2 id="returnFormTitle">Nova devolução</h2>
+  <form id="returnForm"><input type="hidden" id="returnId"><div class="grid">
+   <label>Motivo<select id="returnReason"><option>Produto em garantia</option><option>Erro Fábrica</option><option>Avaria VR Camilo - Cinex</option></select></label>
+   <label>Cliente<input id="returnClient" required></label><label>Item<textarea id="returnItem" rows="2"></textarea></label>
+   <label>Data compra Focco<input id="returnPurchaseDate" type="date"></label><label>Borderô<input id="returnBordero"></label><label>Previsão chegada item<input id="returnExpectedDate" type="date"></label>
+   <label>Responsável pela devolução<select id="returnOwner"><option value="">Selecione</option><option>GABRIELE</option><option>VITÓRIA</option><option>ISABELA</option></select></label>
+   <label>Status devolução<input id="returnStatus"></label><label>NF<input id="returnNF"></label><label>Data devolução<input id="returnDate" type="date"></label>
+   <label>Confirmação por e-mail<input id="returnEmail"></label><label>Pago pela fábrica<select id="returnPaid"><option value="">Não definido</option><option>Pago</option><option>Pendente</option></select></label>
+   <label style="grid-column:1/-1">Obs. / Relato do motivo<textarea id="returnNotes" rows="3"></textarea></label>
+  </div><div class="actions"><button class="primary" type="submit">Salvar devolução</button><button type="button" id="returnCancel">Cancelar</button><span id="returnFormMsg" class="muted"></span></div></form>
+ </section>
+ <section class="panel"><h2>Registros de devoluções</h2><div class="table-wrap"><table class="returns-table" style="min-width:1700px"><thead><tr><th>Motivo</th><th>Cliente</th><th>Item</th><th>Data compra</th><th>Borderô</th><th>Prev. chegada</th><th>Responsável</th><th>Status</th><th>NF</th><th>Data devolução</th><th>E-mail</th><th>Obs. / Relato</th><th>Pago fábrica?</th><th></th></tr></thead><tbody id="returnRows"><tr><td colspan="14">Carregando...</td></tr></tbody></table></div></section>
+</section>
+
 <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="modal">
     <div class="modal-head"><h2 id="editTitle">Editar cliente e contrato</h2><button type="button" id="closeEdit">Fechar</button></div>
@@ -796,16 +1044,36 @@ if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar 
 const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name,imported_contract_id').order('updated_at',{ascending:false});
 if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
 const allData=(data||[]).map(c=>({...c,source_seller:sourceSellerFromQueueRows(queueRows||[],c)}));
-renderDashboard(allData);
+// Identifica pedidos cuja lista ou todos os cartões de origem foram arquivados.
+// O contrato permanece na tabela contracts; apenas deixa de compor a carteira ativa.
+const archivedContractIds=new Set();
+for(const q of (queueRows||[])){
+ const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
+ if(!archived)continue;
+ const name=normalizedText(m.client_name??t.client_name??q.client_name??'');
+ const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
+ for(const c of allData){
+  if(normalizedText(c.clients?.name)!==name)continue;
+  const full=normalizedText(c.contract_number);
+  const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
+  if(!refs.size||refs.has(full)||parts.some(part=>refs.has(part)))archivedContractIds.add(c.id);
+ }
+}
+const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id));
+renderDashboard(portfolioData);
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
 // Cada registro da fila representa uma lista/pedido do Trello. Números múltiplos
 // dentro da mesma lista são reunidos no mesmo pedido, sem somar valores repetidos.
-const orders=[];const assigned=new Set();
+const orders=[];const assigned=new Set(archivedContractIds);
 for(const q of (queueRows||[])){
  const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
  const clientName=m.client_name??t.client_name??q.client_name??'';
  const clientKey=normalizedText(clientName);const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
- if(!clientKey||!refs.size)continue;
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
+ if(archived||!clientKey||!refs.size)continue;
  const matches=allData.filter(c=>!assigned.has(c.id)&&normalizedText(c.clients?.name)===clientKey&&(()=>{const full=normalizedText(c.contract_number);const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);return refs.has(full)||(parts.length>1&&parts.every(x=>refs.has(x)))})());
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
@@ -818,7 +1086,7 @@ function trelloCardKey(url){
  try{const u=new URL(String(url||''));const m=u.pathname.match(/\/c\/([A-Za-z0-9]+)/);return m?m[1]:null;}catch(_){return null;}
 }
 // Mantém visíveis contratos que não foram associados a uma lista da fila.
-for(const c of allData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:contractNumberTokens(c.contract_number),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,listCreated:null,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:null});}}
+for(const c of portfolioData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:contractNumberTokens(c.contract_number),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,listCreated:null,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:null});}}
 const parent=orders.map((_,i)=>i);
 const find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
 const unite=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;};
@@ -1225,17 +1493,22 @@ function showMainView(view){
  $('astecaView').classList.toggle('hidden',view!=='asteca');
  $('financeView').classList.toggle('hidden',view!=='finance');
  $('deliveriesView').classList.toggle('hidden',view!=='deliveries');
+ $('purchasesView').classList.toggle('hidden',view!=='purchases');
+ $('returnsView').classList.toggle('hidden',view!=='returns');
  $('stockView').classList.toggle('hidden',view!=='stock');
  $('showPortfolio').classList.toggle('active',view==='portfolio');
  $('showPlanning').classList.toggle('active',view==='planning');
  $('showAsteca').classList.toggle('active',view==='asteca');
  $('showFinance').classList.toggle('active',view==='finance');
  $('showDeliveries').classList.toggle('active',view==='deliveries');
+ $('showPurchases').classList.toggle('active',view==='purchases');
+ $('showReturns').classList.toggle('active',view==='returns');
  $('showStock').classList.toggle('active',view==='stock');
  if(view==='asteca' && !astecaRows.length)loadAsteca();
  if(view==='finance')loadFinance();
  if(view==='deliveries')loadDeliveries();
- if(view==='stock')loadStock();
+ if(view==='returns')loadReturns();
+ if(view==='stock'){loadStock();loadMovements();loadBalances();}
 }
 $('showPortfolio').addEventListener('click',()=>showMainView('portfolio'));
 $('showPlanning').addEventListener('click',()=>showMainView('planning'));
@@ -1332,6 +1605,79 @@ async function syncAsteca(){
 $('syncAsteca').addEventListener('click',syncAsteca);
 $('astecaSearch').addEventListener('input',renderAsteca);
 $('refresh').addEventListener('click',syncQueueToContracts);$('syncTrello').addEventListener('click',syncTrelloBoards);db.auth.getSession().then(({data})=>showApp(data.session));db.auth.onAuthStateChange((_event,session)=>showApp(session));
+
+// Módulo Estoque: cadastro, movimentações e balanço
+const stockTable='post_sales_stock_items', movementTable='post_sales_stock_movements', balanceTable='post_sales_stock_balances';
+let stockData=[], movementData=[], balanceData=[];
+function stockEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function stockFmtDate(v){return v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';}
+function stockToday(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function stockSetTab(tab){
+ const items=tab==='items', moves=tab==='moves', bal=tab==='balance';
+ $('stockItemsPanel').classList.toggle('hidden',!items);$('stockFormPanel').classList.add('hidden');
+ $('stockMovementsPanel').classList.toggle('hidden',!moves);$('stockBalancePanel').classList.toggle('hidden',!bal);
+ $('stockTabItems').classList.toggle('active',items);$('stockTabMovements').classList.toggle('active',moves);$('stockTabBalance').classList.toggle('active',bal);
+}
+$('stockTabItems').addEventListener('click',()=>stockSetTab('items'));
+$('stockTabMovements').addEventListener('click',()=>stockSetTab('moves'));
+$('stockTabBalance').addEventListener('click',()=>stockSetTab('balance'));
+async function loadStock(){
+ $('stockRows').innerHTML='<tr><td colspan="6">Carregando...</td></tr>';
+ const {data,error}=await db.from(stockTable).select('*').order('name',{ascending:true});
+ if(error){$('stockRows').innerHTML='<tr><td colspan="6">Erro ao carregar produtos.</td></tr>';$('stockMsg').textContent=error.message;return;}
+ stockData=data||[];renderStock();refreshProductSelects();
+}
+function renderStock(){
+ const q=$('stockSearch').value.trim().toLocaleLowerCase('pt-BR'),rows=stockData.filter(x=>!q||x.name.toLocaleLowerCase('pt-BR').includes(q));
+ $('stockTotal').textContent=stockData.length;$('stockLow').textContent=stockData.filter(x=>Number(x.quantity)<=Number(x.minimum_quantity)).length;
+ $('stockRows').innerHTML=rows.length?rows.map(x=>{const low=Number(x.quantity)<=Number(x.minimum_quantity);return `<tr><td><strong>${stockEsc(x.name)}</strong></td><td>${stockEsc(x.unit||'unidade')}</td><td>${Number(x.quantity).toLocaleString('pt-BR')}</td><td>${Number(x.minimum_quantity).toLocaleString('pt-BR')}</td><td><span class="finance-tag ${low?'finance-type-complemento':'finance-type-orcamento'}">${low?'Abaixo do mínimo':'Regular'}</span></td><td class="row-actions"><button type="button" data-stock-edit="${x.id}">Editar</button><button type="button" class="danger" data-stock-delete="${x.id}">Excluir</button></td></tr>`}).join(''):'<tr><td colspan="6">Nenhum produto cadastrado.</td></tr>';
+ document.querySelectorAll('[data-stock-edit]').forEach(b=>b.addEventListener('click',()=>editStock(b.dataset.stockEdit)));
+ document.querySelectorAll('[data-stock-delete]').forEach(b=>b.addEventListener('click',()=>deleteStock(b.dataset.stockDelete)));
+ $('stockMsg').textContent=`${rows.length} produto(s) exibido(s).`;
+}
+function refreshProductSelects(){for(const id of ['movementProduct','balanceProduct']){const el=$(id),old=el.value;el.innerHTML='<option value="">Selecione o produto</option>'+stockData.map(x=>`<option value="${x.id}">${stockEsc(x.name)} — ${stockEsc(x.unit||'unidade')}</option>`).join('');if(old)el.value=old;}}
+function resetStockForm(){$('stockForm').reset();$('stockId').value='';$('stockQuantity').value='0';$('stockMinimum').value='10';$('stockFormTitle').textContent='Cadastrar produto';$('stockFormMsg').textContent='';}
+function editStock(id){const x=stockData.find(r=>String(r.id)===String(id));if(!x)return;$('stockId').value=x.id;$('stockName').value=x.name;$('stockUnit').value=x.unit||'unidade';$('stockQuantity').value=x.quantity;$('stockMinimum').value=x.minimum_quantity;$('stockNotes').value=x.notes||'';$('stockFormTitle').textContent='Editar produto';$('stockFormPanel').classList.remove('hidden');$('stockFormPanel').scrollIntoView({behavior:'smooth',block:'center'});}
+async function deleteStock(id){if(!confirm('Excluir este produto do estoque?'))return;const {error}=await db.from(stockTable).delete().eq('id',id);if(error){alert('Erro ao excluir: '+error.message);return;}await loadStock();}
+$('toggleStockForm').addEventListener('click',()=>{resetStockForm();$('stockFormPanel').classList.remove('hidden');$('stockFormPanel').scrollIntoView({behavior:'smooth',block:'center'});});
+$('cancelStockEdit').addEventListener('click',()=>{$('stockFormPanel').classList.add('hidden');resetStockForm();});
+$('stockSearch').addEventListener('input',renderStock);
+$('stockForm').addEventListener('submit',async e=>{e.preventDefault();const payload={name:$('stockName').value.trim(),unit:$('stockUnit').value,quantity:Number($('stockQuantity').value),minimum_quantity:Number($('stockMinimum').value),notes:$('stockNotes').value.trim()||null};const id=$('stockId').value;const result=id?await db.from(stockTable).update(payload).eq('id',id):await db.from(stockTable).insert(payload);if(result.error){$('stockFormMsg').textContent='Erro ao salvar: '+result.error.message;return;}$('stockFormPanel').classList.add('hidden');resetStockForm();await loadStock();});
+async function loadMovements(){
+ const {data,error}=await db.from(movementTable).select('*, post_sales_stock_items(name,unit)').order('movement_date',{ascending:false}).order('created_at',{ascending:false});
+ if(error){$('movementRows').innerHTML='<tr><td colspan="6">Não foi possível carregar. Verifique o SQL do módulo.</td></tr>';$('movementMsg').textContent=error.message;return;}
+ movementData=data||[];$('movementRows').innerHTML=movementData.length?movementData.map(x=>`<tr><td>${stockFmtDate(x.movement_date)}</td><td>${stockEsc(x.control_type)}</td><td>${stockEsc(x.post_sales_stock_items?.name||'Produto')}</td><td>${Number(x.quantity).toLocaleString('pt-BR')}</td><td>${stockEsc(x.client_name||'—')}</td><td>${stockEsc(x.team_name||'—')}</td></tr>`).join(''):'<tr><td colspan="6">Nenhuma movimentação registrada.</td></tr>';
+}
+$('toggleMovementForm').addEventListener('click',()=>{$('movementForm').reset();$('movementDate').value=stockToday();$('movementFormMsg').textContent='';$('movementFormPanel').classList.remove('hidden');});
+$('cancelMovement').addEventListener('click',()=>$('movementFormPanel').classList.add('hidden'));
+$('movementForm').addEventListener('submit',async e=>{
+ e.preventDefault();const product=stockData.find(x=>String(x.id)===$('movementProduct').value),qty=Number($('movementQuantity').value),type=$('movementType').value;
+ if(!product||!Number.isInteger(qty)||qty<=0){$('movementFormMsg').textContent='Selecione um produto e informe uma quantidade inteira válida.';return;}
+ const next=type==='ENTRADA'?Number(product.quantity)+qty:Number(product.quantity)-qty;
+ if(next<0){$('movementFormMsg').textContent=`Saldo insuficiente. Disponível: ${product.quantity} ${product.unit||''}.`;return;}
+ const payload={product_id:product.id,movement_date:$('movementDate').value,control_type:type,quantity:qty,client_name:$('movementClient').value.trim()||null,team_name:$('movementTeam').value.trim()||null};
+ const ins=await db.from(movementTable).insert(payload);if(ins.error){$('movementFormMsg').textContent='Erro ao registrar: '+ins.error.message;return;}
+ const upd=await db.from(stockTable).update({quantity:next}).eq('id',product.id);if(upd.error){$('movementFormMsg').textContent='Movimentação registrada, mas houve erro ao atualizar o saldo: '+upd.error.message;await loadMovements();return;}
+ $('movementFormPanel').classList.add('hidden');await Promise.all([loadStock(),loadMovements()]);
+});
+async function loadBalances(){
+ const {data,error}=await db.from(balanceTable).select('*, post_sales_stock_items(name,unit)').order('balance_date',{ascending:false}).order('created_at',{ascending:false});
+ if(error){$('balanceRows').innerHTML='<tr><td colspan="7">Não foi possível carregar. Verifique o SQL do módulo.</td></tr>';return;}
+ balanceData=data||[];$('balanceRows').innerHTML=balanceData.length?balanceData.map(x=>`<tr><td>${stockFmtDate(x.balance_date)}</td><td>${stockEsc(x.post_sales_stock_items?.name||'Produto')}</td><td>${Number(x.system_quantity).toLocaleString('pt-BR')}</td><td>${Number(x.counted_quantity).toLocaleString('pt-BR')}</td><td>${Number(x.difference_quantity)>0?'+':''}${Number(x.difference_quantity).toLocaleString('pt-BR')}</td><td>${stockEsc(x.responsible||'—')}</td><td>${stockEsc(x.notes||'—')}</td></tr>`).join(''):'<tr><td colspan="7">Nenhum balanço registrado.</td></tr>';
+}
+function updateBalancePreview(){const p=stockData.find(x=>String(x.id)===$('balanceProduct').value);$('balanceSystemQty').value=p?Number(p.quantity):'';$('balanceDifference').textContent=p&&$('balanceCountedQty').value!==''?`Diferença: ${Number($('balanceCountedQty').value)-Number(p.quantity)}`:'';}
+$('toggleBalanceForm').addEventListener('click',()=>{$('balanceForm').reset();$('balanceDate').value=stockToday();$('balanceSystemQty').value='';$('balanceDifference').textContent='';$('balanceFormMsg').textContent='';$('balanceFormPanel').classList.remove('hidden');});
+$('cancelBalance').addEventListener('click',()=>$('balanceFormPanel').classList.add('hidden'));
+$('balanceProduct').addEventListener('change',updateBalancePreview);$('balanceCountedQty').addEventListener('input',updateBalancePreview);
+$('balanceForm').addEventListener('submit',async e=>{
+ e.preventDefault();const product=stockData.find(x=>String(x.id)===$('balanceProduct').value),counted=Number($('balanceCountedQty').value);
+ if(!product||!Number.isInteger(counted)||counted<0){$('balanceFormMsg').textContent='Selecione o produto e informe a quantidade física.';return;}
+ const system=Number(product.quantity),diff=counted-system,payload={product_id:product.id,balance_date:$('balanceDate').value,system_quantity:system,counted_quantity:counted,difference_quantity:diff,responsible:$('balanceResponsible').value.trim()||null,notes:$('balanceNotes').value.trim()||null};
+ const ins=await db.from(balanceTable).insert(payload);if(ins.error){$('balanceFormMsg').textContent='Erro ao registrar balanço: '+ins.error.message;return;}
+ const upd=await db.from(stockTable).update({quantity:counted}).eq('id',product.id);if(upd.error){$('balanceFormMsg').textContent='Balanço registrado, mas houve erro ao atualizar o saldo: '+upd.error.message;return;}
+ $('balanceFormPanel').classList.add('hidden');await Promise.all([loadStock(),loadBalances()]);
+});
+
 </script>
 <script>
 // Financeiro de Pós-vendas
@@ -1393,34 +1739,137 @@ function editFinance(id){const r=financeRows.find(x=>String(x.id)===String(id));
 async function deleteFinance(id){if(!confirm('Excluir este registro financeiro?'))return;const {error}=await db.from('post_sales_finance_entries').delete().eq('id',id);if(error){alert('Erro ao excluir: '+error.message);return}await loadFinance();}
 $('financeForm').addEventListener('submit',async e=>{e.preventDefault();const promob=Number($('financePromob').value),charged=Number($('financeCharged').value),received=Number($('financeReceived').value);if(received<0||charged<0||promob<0){$('financeFormMsg').textContent='Os valores não podem ser negativos.';return;}const payload={sale_date:$('financeDate').value,category:$('financeCategory').value,client_name:$('financeClient').value.trim(),manager:$('financeManager').value,promob_value:promob,charged_value:charged,received_value:received,notes:$('financeNotes').value.trim()||null};const id=$('financeId').value;const result=id?await db.from('post_sales_finance_entries').update(payload).eq('id',id):await db.from('post_sales_finance_entries').insert(payload);if(result.error){$('financeFormMsg').textContent='Erro ao salvar: '+result.error.message;return;}$('financeFormPanel').classList.add('hidden');resetFinanceForm();await loadFinance();});
 $('financeMonth').addEventListener('change',loadFinance);$('financeManagerFilter').addEventListener('change',loadFinance);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(()=>{
+const $p=id=>document.getElementById(id);
+const table='asteca_focco_purchases';
+const norm=s=>String(s??'').trim().toLocaleUpperCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const foccoOptions=['ASTECA PÓS VENDAS','CINEX','CONFERÊNCIA','CORTESIA','DEVOLUÇÃO','ESTOQUE','KING','MEDIÇÃO','MONTAGEM','NEGOCIAÇÃO FÁBRICA','NESTOR','PAGO PELO CLIENTE','VENDAS','ERRO FÁBRICA'];
+const realOptions=['VENDAS','MEDIÇÃO','CONFERÊNCIA','MONTAGEM','ASTECA PÓS VENDAS','CORTESIA','ESTOQUE','KING','NEGOCIAÇÃO FÁBRICA','CINEX','ERRO FÁBRICA','NESTOR','DEVOLUÇÃO','PAGO PELO CLIENTE','COMPLEMENTO','URGÊNCIAS','PERDIDO EM OBRA','AVÁRIA PÓS OBRA','AVÁRIA PÓS MUDANÇA','INSATISFAÇÃO DO CLIENTE','DIVERGÊNCIA TÉCNICA'];
+const costReasons=new Set(['VENDAS','MEDIÇÃO','CONFERÊNCIA','MONTAGEM','ASTECA PÓS VENDAS','CORTESIA','ESTOQUE','URGÊNCIAS','PERDIDO EM OBRA','AVÁRIA PÓS OBRA','AVÁRIA PÓS MUDANÇA','INSATISFAÇÃO DO CLIENTE','DIVERGÊNCIA TÉCNICA'].map(norm));
+const noCostReasons=new Set(['KING','NEGOCIAÇÃO FÁBRICA','CINEX','ERRO FÁBRICA','NESTOR','DEVOLUÇÃO','PAGO PELO CLIENTE','COMPLEMENTO'].map(norm));
+let purchaseData=[];
 
-
-// Estoque: cadastro manual independente das movimentações importadas
-const stockTable='post_sales_stock_items';
-let stockData=[];
-function stockEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function loadStock(){
- $('stockRows').innerHTML='<tr><td colspan="8">Carregando...</td></tr>';
- const {data,error}=await db.from(stockTable).select('*').order('name',{ascending:true});
- if(error){$('stockRows').innerHTML='<tr><td colspan="8">Tabela ainda não configurada.</td></tr>';$('stockMsg').textContent='Execute o SQL de configuração do módulo Estoque no Supabase. '+error.message;return;}
- stockData=data||[];renderStock();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dateFmt=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+const classification=r=>costReasons.has(norm(r))?'Custo Bontempo':noCostReasons.has(norm(r))?'Sem impacto':'Não classificado';
+const moneyVal=v=>{if(typeof v==='number')return v;let s=String(v??'').trim().replace(/R\$/gi,'').replace(/\s/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');let n=Number(s);return Number.isFinite(n)?n:null};
+const importKey=r=>{let s=[r.purchase_date,r.client_name,r.buyer,r.bordero,r.cost,r.item,r.motivo_focco,r.financial_responsible,r.motivo_real,r.reason_report].map(x=>String(x??'').trim().toUpperCase()).join('|');let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 'af-'+(h>>>0).toString(16)};
+const setOptions=(id,arr)=>{$p(id).innerHTML='<option value="">Selecione</option>'+arr.map(x=>`<option>${esc(x)}</option>`).join('')};
+setOptions('purchaseFocco',foccoOptions);setOptions('purchaseReal',realOptions);
+function currentRows(){
+ const mode=$p('purchasePeriod').value, m=$p('purchaseMonth').value, q=$p('purchaseQuarter').value;
+ let start='',end='';
+ if(mode==='month'&&m){start=m+'-01';let [y,mo]=m.split('-').map(Number);end=new Date(y,mo,0).toISOString().slice(0,10);}
+ if(mode==='quarter'&&q){let [y,t]=q.split('-').map(Number),mo=(t-1)*3+1;start=`${y}-${String(mo).padStart(2,'0')}-01`;end=new Date(y,mo+2,0).toISOString().slice(0,10);}
+ if(mode==='custom'){start=$p('purchaseStart').value;end=$p('purchaseEnd').value;}
+ return purchaseData.filter(r=>!r.purchase_date||(mode==='all'||((!start||r.purchase_date>=start)&&(!end||r.purchase_date<=end))));
 }
-function renderStock(){
- const q=$('stockSearch').value.trim().toLocaleLowerCase('pt-BR'),cat=$('stockCategoryFilter').value;
- const rows=stockData.filter(x=>(!q||x.name.toLocaleLowerCase('pt-BR').includes(q))&&(!cat||x.category===cat));
- $('stockTotal').textContent=stockData.length;
- $('stockLow').textContent=stockData.filter(x=>Number(x.quantity)<=Number(x.minimum_quantity)).length;
- $('stockRows').innerHTML=rows.length?rows.map(x=>{const low=Number(x.quantity)<=Number(x.minimum_quantity);return `<tr><td><strong>${stockEsc(x.name)}</strong></td><td>${stockEsc(x.category||'—')}</td><td>${stockEsc(x.unit||'un')}</td><td>${Number(x.quantity).toLocaleString('pt-BR')}</td><td>${Number(x.minimum_quantity).toLocaleString('pt-BR')}</td><td>${stockEsc(x.location||'—')}</td><td><span class="finance-tag ${low?'finance-type-complemento':'finance-type-orcamento'}">${low?'Abaixo do mínimo':'Regular'}</span></td><td class="row-actions"><button type="button" data-stock-edit="${x.id}">Editar</button><button type="button" class="danger" data-stock-delete="${x.id}">Excluir</button></td></tr>`}).join(''):'<tr><td colspan="8" class="muted">Nenhum produto cadastrado.</td></tr>';
- document.querySelectorAll('[data-stock-edit]').forEach(b=>b.addEventListener('click',()=>editStock(b.dataset.stockEdit)));
- document.querySelectorAll('[data-stock-delete]').forEach(b=>b.addEventListener('click',()=>deleteStock(b.dataset.stockDelete)));
- $('stockMsg').textContent=`${rows.length} produto(s) exibido(s). O cadastro é manual e não altera as movimentações de 2026.`;
+function reasonColor(reason){
+ const r=norm(reason);
+ if(['VENDAS','MEDIÇÃO','CONFERÊNCIA','MONTAGEM','ASTECA PÓS VENDAS','CORTESIA','ESTOQUE'].map(norm).includes(r))return 'lilac';
+ if(['URGÊNCIAS','PERDIDO EM OBRA','AVÁRIA PÓS OBRA','AVÁRIA PÓS MUDANÇA','INSATISFAÇÃO DO CLIENTE','DIVERGÊNCIA TÉCNICA'].map(norm).includes(r))return 'red';
+ if(['KING','NEGOCIAÇÃO FÁBRICA','CINEX','ERRO FÁBRICA','NESTOR','DEVOLUÇÃO'].map(norm).includes(r))return 'yellow';
+ if(['PAGO PELO CLIENTE','COMPLEMENTO'].map(norm).includes(r))return 'blue';
+ return 'unknown';
 }
-function resetStockForm(){$('stockForm').reset();$('stockId').value='';$('stockQuantity').value='0';$('stockMinimum').value='0';$('stockFormTitle').textContent='Cadastrar produto';$('stockFormMsg').textContent='';}
-function editStock(id){const x=stockData.find(r=>String(r.id)===String(id));if(!x)return;$('stockId').value=x.id;$('stockName').value=x.name;$('stockCategory').value=x.category||'Outros';$('stockUnit').value=x.unit||'un';$('stockQuantity').value=x.quantity;$('stockMinimum').value=x.minimum_quantity;$('stockLocation').value=x.location||'';$('stockNotes').value=x.notes||'';$('stockFormTitle').textContent='Editar produto';$('stockFormPanel').classList.remove('hidden');$('stockFormPanel').scrollIntoView({behavior:'smooth',block:'center'});}
-async function deleteStock(id){if(!confirm('Excluir este produto do estoque?'))return;const {error}=await db.from(stockTable).delete().eq('id',id);if(error){alert('Erro ao excluir: '+error.message);return;}await loadStock();}
-$('toggleStockForm').addEventListener('click',()=>{$('stockFormPanel').classList.remove('hidden');resetStockForm();$('stockFormPanel').scrollIntoView({behavior:'smooth',block:'center'});});
-$('cancelStockEdit').addEventListener('click',()=>{$('stockFormPanel').classList.add('hidden');resetStockForm();});
-$('stockSearch').addEventListener('input',renderStock);$('stockCategoryFilter').addEventListener('change',renderStock);
-$('stockForm').addEventListener('submit',async e=>{e.preventDefault();const payload={name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQuantity').value),minimum_quantity:Number($('stockMinimum').value),location:$('stockLocation').value.trim()||null,notes:$('stockNotes').value.trim()||null};const id=$('stockId').value;const result=id?await db.from(stockTable).update(payload).eq('id',id):await db.from(stockTable).insert(payload);if(result.error){$('stockFormMsg').textContent='Erro ao salvar: '+result.error.message;return;}$('stockFormPanel').classList.add('hidden');resetStockForm();await loadStock();});
+function breakdown(el,arr,field='motivo_real'){
+ const grouped={};arr.forEach(r=>{let k=r[field]||'Não informado';grouped[k]??={cost:0,qty:0};grouped[k].cost+=Number(r.cost||0);grouped[k].qty++});
+ const items=Object.entries(grouped).sort((a,b)=>b[1].cost-a[1].cost);
+ $p(el).innerHTML=items.length?items.map(([k,v])=>`<div class="purchase-breakdown-row"><div><span class="purchase-reason-chip ${reasonColor(k)}">${esc(k)}</span></div><div class="purchase-reason-meta"><small>${v.qty} compra(s)</small><strong>${brl(v.cost)}</strong></div></div>`).join(''):'<div class="muted">Sem registros no período.</div>';
+}
+function renderPurchases(){
+ const rows=currentRows(),impact=rows.filter(r=>costReasons.has(norm(r.motivo_real))),noimpact=rows.filter(r=>noCostReasons.has(norm(r.motivo_real))),returns=rows.filter(r=>norm(r.motivo_real)==='DEVOLUCAO');
+ $p('pTotal').textContent=rows.length;
+ $p('pImpact').textContent=brl(impact.reduce((s,r)=>s+Number(r.cost||0),0));
+ $p('pNoImpact').textContent=brl(noimpact.reduce((s,r)=>s+Number(r.cost||0),0));
+ $p('pReturns').textContent=brl(returns.reduce((s,r)=>s+Number(r.cost||0),0));
+ $p('pReturnsQty').textContent=returns.length+' registro(s)';
+ breakdown('pReasonsCost',impact,'motivo_real');breakdown('pReasonsNoCost',noimpact,'motivo_real');
+ const clients={};impact.forEach(r=>{let k=r.client_name||'Sem cliente';clients[k]=(clients[k]||0)+Number(r.cost||0)});
+ const top=Object.entries(clients).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $p('pTopClients').innerHTML=top.length?top.map(([n,v],i)=>`<div class="purchase-breakdown-row"><span>${i+1}. ${esc(n)}</span><strong>${brl(v)}</strong></div>`).join(''):'<div class="muted">Sem registros no período.</div>';
+ $p('pReturnSummary').innerHTML=`<div class="purchase-breakdown-row"><span>Quantidade</span><strong>${returns.length}</strong></div><div class="purchase-breakdown-row"><span>Valor registrado</span><strong>${brl(returns.reduce((s,r)=>s+Number(r.cost||0),0))}</strong></div>`;
+ const term=norm($p('purchaseSearch').value);
+ const visible=rows.filter(r=>!term||norm([r.client_name,r.bordero,r.motivo_focco,r.motivo_real,r.item].join(' ')).includes(term)).sort((a,b)=>(b.purchase_date||'').localeCompare(a.purchase_date||''));
+ $p('purchaseRows').innerHTML=visible.length?visible.map(r=>{let c=classification(r.motivo_real),chip=c==='Custo Bontempo'?'cost':c==='Sem impacto'?'nocost':'unknown',buyerClass=norm(r.buyer)==='GABRIELE'?'gabriele':norm(r.buyer)==='VITORIA'?'vitoria':'',reasonClass=reasonColor(r.motivo_real);return `<tr><td>${dateFmt(r.purchase_date)}</td><td>${esc(r.client_name)}</td><td>${buyerClass?`<span class="purchase-buyer-chip ${buyerClass}">${esc(r.buyer)}</span>`:esc(r.buyer)}</td><td>${esc(r.bordero)}</td><td>${brl(r.cost)}</td><td style="white-space:pre-line">${esc(r.item)}</td><td>${esc(r.motivo_focco)}</td><td>${esc(r.financial_responsible)}</td><td><span class="purchase-reason-chip ${reasonClass}">${esc(r.motivo_real||'Não classificado')}</span></td><td style="white-space:pre-line;min-width:240px;max-width:360px">${esc(r.reason_report||'—')}</td><td><span class="purchase-chip ${chip}">${c}</span></td><td><button type="button" data-pedit="${r.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="12">Nenhum registro encontrado.</td></tr>';
+}
+async function loadPurchases(){
+ $p('purchaseMsg').textContent='Carregando registros...';
+ const {data,error}=await db.from(table).select('*').order('purchase_date',{ascending:false});
+ if(error){$p('purchaseMsg').textContent='Tabela não configurada. Execute o arquivo SQL do módulo no Supabase. '+error.message;return;}
+ purchaseData=data||[];$p('purchaseMsg').textContent=purchaseData.length+' registro(s) carregado(s).';renderPurchases();
+}
+function resetPurchase(){ $p('purchaseForm').reset();$p('purchaseId').value='';$p('purchaseDate').value=new Date().toISOString().slice(0,10);$p('purchaseFormTitle').textContent='Nova compra';$p('purchaseFormPanel').classList.remove('hidden');}
+function fillPurchase(r){$p('purchaseId').value=r.id;$p('purchaseDate').value=r.purchase_date||'';$p('purchaseClient').value=r.client_name||'';$p('purchaseBuyer').value=r.buyer||'';$p('purchaseBordero').value=r.bordero||'';$p('purchaseCost').value=r.cost??'';$p('purchaseItem').value=r.item||'';$p('purchaseFocco').value=r.motivo_focco||'';$p('purchaseFinancial').value=r.financial_responsible||'';$p('purchaseReal').value=r.motivo_real||'';$p('purchaseReport').value=r.reason_report||'';$p('purchaseFormTitle').textContent='Editar compra';$p('purchaseFormPanel').classList.remove('hidden');}
+$p('purchaseNewBtn').addEventListener('click',resetPurchase);
+// Delegação defensiva: mantém o botão funcional mesmo se a ligação direta for interrompida.
+document.addEventListener('click',e=>{const btn=e.target.closest('#purchaseNewBtn');if(!btn)return;e.preventDefault();const panel=$p('purchaseFormPanel');if(!panel)return;$p('purchaseForm').reset();$p('purchaseId').value='';$p('purchaseDate').value=new Date().toISOString().slice(0,10);$p('purchaseFormTitle').textContent='Nova compra';$p('purchaseFormMsg').textContent='';panel.classList.remove('hidden');requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));},true);
+$p('purchaseCancel').addEventListener('click',()=>$p('purchaseFormPanel').classList.add('hidden'));
+$p('purchaseRows').addEventListener('click',e=>{let b=e.target.closest('[data-pedit]');if(b){let r=purchaseData.find(x=>String(x.id)===b.dataset.pedit);if(r)fillPurchase(r)}});
+$p('purchaseForm').addEventListener('submit',async e=>{e.preventDefault();let payload={purchase_date:$p('purchaseDate').value,client_name:$p('purchaseClient').value.trim(),buyer:$p('purchaseBuyer').value||null,bordero:$p('purchaseBordero').value.trim()||null,cost:moneyVal($p('purchaseCost').value),item:$p('purchaseItem').value.trim()||null,motivo_focco:$p('purchaseFocco').value||null,financial_responsible:$p('purchaseFinancial').value.trim()||null,motivo_real:$p('purchaseReal').value||null,reason_report:$p('purchaseReport').value.trim()||null};payload.import_key=importKey(payload);let id=$p('purchaseId').value;let res=id?await db.from(table).update(payload).eq('id',id):await db.from(table).upsert(payload,{onConflict:'import_key'});if(res.error){$p('purchaseFormMsg').textContent=res.error.message;return}$p('purchaseFormPanel').classList.add('hidden');await loadPurchases();});
+$p('purchaseImportBtn').addEventListener('click',()=>$p('purchaseFile').click());
+$p('purchaseFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  let workbook;if(file.name.toLowerCase().endsWith('.csv')){let txt=await file.text();workbook=XLSX.read(txt,{type:'string',FS:';'});}else{let buf=await file.arrayBuffer();workbook=XLSX.read(buf,{type:'array',cellDates:true});}
+  let sheet=workbook.Sheets['Compras Asteca Focco']||workbook.Sheets[workbook.SheetNames[0]];
+  let raw=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false});
+  let mapped=raw.map(r=>{const get=(...keys)=>{let k=Object.keys(r).find(x=>keys.some(y=>norm(x)===norm(y)));return k?r[k]:''};let date=get('Data da compra','purchase_date');let cost=moneyVal(get('Custo','cost'));return {purchase_date:date?normalizeImportDate(date):null,client_name:String(get('Cliente','client_name')).trim(),buyer:String(get('Responsável pela compra','Responsavel pela compra','buyer')).trim()||null,bordero:String(get('Borderô','Bordero','bordero')).trim()||null,cost,item:String(get('Item','item')).trim()||null,motivo_focco:String(get('Motivo focco','motivo_focco')).trim()||null,financial_responsible:String(get('Responsavel Financeiro','Responsável Financeiro','financial_responsible')).trim()||null,motivo_real:String(get('Motivo real','motivo_real')).trim()||null,reason_report:String(get('Relato Motivo','reason_report')).trim()||null};}).filter(r=>r.client_name||r.bordero||r.item);
+  if(!mapped.length){$p('purchaseMsg').textContent='Nenhum registro válido encontrado.';return;}
+  mapped=mapped.map(r=>({...r,import_key:importKey(r)}));let inserted=0;for(let i=0;i<mapped.length;i+=100){let batch=mapped.slice(i,i+100);let {error}=await db.from(table).upsert(batch,{onConflict:'import_key'});if(error)throw error;inserted+=batch.length;}
+  $p('purchaseMsg').textContent=inserted+' registro(s) processado(s). A importação atualiza registros repetidos em vez de duplicá-los.';await loadPurchases();
+ }catch(err){$p('purchaseMsg').textContent='Falha na importação: '+(err.message||err)}finally{e.target.value='';}
+});
+function normalizeImportDate(v){if(v instanceof Date)return v.toISOString().slice(0,10);let s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;let d=new Date(s);return Number.isNaN(d.getTime())?null:d.toISOString().slice(0,10)}
+['purchasePeriod','purchaseMonth','purchaseQuarter','purchaseStart','purchaseEnd','purchaseSearch'].forEach(id=>$p(id).addEventListener('input',renderPurchases));
+$p('purchasePeriod').addEventListener('change',()=>{let mode=$p('purchasePeriod').value;$p('purchaseMonthWrap').classList.toggle('hidden',mode!=='month');$p('purchaseQuarterWrap').classList.toggle('hidden',mode!=='quarter');$p('purchaseStartWrap').classList.toggle('hidden',mode!=='custom');$p('purchaseEndWrap').classList.toggle('hidden',mode!=='custom');renderPurchases()});
+const oldShow=window.showMainView;
+$p('showPurchases').addEventListener('click',()=>{
+ ['portfolioView','planningView','astecaView','financeView','deliveriesView','purchasesView'].forEach(id=>$p(id).classList.toggle('hidden',id!=='purchasesView'));
+ ['showPortfolio','showPlanning','showAsteca','showFinance','showDeliveries','showPurchases'].forEach(id=>$p(id).classList.toggle('active',id==='showPurchases'));
+ loadPurchases();
+});
+$p('showReturns').addEventListener('click',()=>{
+ ['portfolioView','planningView','astecaView','financeView','deliveriesView','purchasesView','returnsView'].forEach(id=>$p(id).classList.toggle('hidden',id!=='returnsView'));
+ ['showPortfolio','showPlanning','showAsteca','showFinance','showDeliveries','showPurchases','showReturns'].forEach(id=>$p(id).classList.toggle('active',id==='showReturns'));
+ loadReturns();
+});
+})();
 
-</script></body></html>
+const returnTable='post_sales_returns';let returnData=[];
+const $r=id=>document.getElementById(id);
+const retEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const retDate=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+async function loadReturns(){
+ $r('returnMsg').textContent='Carregando devoluções...';
+ const {data,error}=await db.from(returnTable).select('*').order('purchase_date_focco',{ascending:false,nullsFirst:false});
+ if(error){$r('returnMsg').textContent='Tabela não configurada. Execute o SQL de Devoluções no Supabase. '+error.message;return;}
+ returnData=data||[];renderReturns();
+}
+function returnNorm(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');}
+function returnStatusNorm(v){const n=returnNorm(v);return n==='pedente'?'pendente':n;}
+function renderReturns(){
+ const q=returnNorm($r('returnSearch').value),st=returnStatusNorm($r('returnStatusFilter').value),pd=returnNorm($r('returnPaidFilter').value),ow=returnNorm($r('returnOwnerFilter').value);
+ const list=returnData.filter(x=>{
+  const searchable=[x.client_name,x.item,x.bordero,x.notes,x.reason,x.nf,x.return_status,x.return_owner,x.email_confirmation].map(returnNorm).join(' ');
+  return (!q||searchable.includes(q))&&(!st||returnStatusNorm(x.return_status)===st)&&(!pd||returnNorm(x.paid_by_factory)===pd)&&(!ow||returnNorm(x.return_owner)===ow);
+ });
+ $r('rTotal').textContent=returnData.length;$r('rPending').textContent=returnData.filter(x=>!x.return_status||!/coletada|conclu/i.test(x.return_status)).length;$r('rDone').textContent=returnData.filter(x=>/coletada|conclu/i.test(x.return_status||'')).length;$r('rPaid').textContent=returnData.filter(x=>returnNorm(x.paid_by_factory)==='pago').length;
+ $r('returnRows').innerHTML=list.length?list.map(x=>{const reason=returnNorm(x.reason),owner=returnNorm(x.return_owner),status=returnStatusNorm(x.return_status),paid=returnNorm(x.paid_by_factory);const rc=reason.includes('garantia')?'return-reason-warranty':reason.includes('fabrica')?'return-reason-factory':reason.includes('avaria')?'return-reason-damage':'';const oc=owner==='gabriele'?'return-owner-gabriele':owner==='vitoria'?'return-owner-vitoria':owner==='isabela'?'return-owner-isabela':'';const sc=/coletada|conclu/.test(status)?'return-status-done':!status||/pendente/.test(status)?'return-status-pending':'return-status-other';const pc=paid==='pago'?'return-paid-yes':paid==='pendente'?'return-paid-no':'';return `<tr><td><span class="return-chip ${rc}">${retEsc(x.reason||'—')}</span></td><td><strong>${retEsc(x.client_name)}</strong></td><td style="white-space:pre-line">${retEsc(x.item)}</td><td>${retDate(x.purchase_date_focco)}</td><td>${retEsc(x.bordero||'—')}</td><td>${retDate(x.expected_item_date)}</td><td><span class="return-chip ${oc}">${retEsc(x.return_owner||'—')}</span></td><td><span class="return-chip ${sc}">${retEsc(x.return_status||'—')}</span></td><td>${retEsc(x.nf||'—')}</td><td>${retDate(x.return_date)}</td><td>${retEsc(x.email_confirmation||'—')}</td><td style="white-space:pre-line;min-width:250px">${retEsc(x.notes||'—')}</td><td><span class="return-chip ${pc}">${retEsc(x.paid_by_factory||'—')}</span></td><td><button type="button" data-ret-edit="${x.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="14">Nenhum registro encontrado.</td></tr>';
+ $r('returnMsg').textContent=list.length+' registro(s) exibido(s).';
+}
+function resetReturn(){ $r('returnForm').reset();$r('returnId').value='';$r('returnFormTitle').textContent='Nova devolução';$r('returnFormPanel').classList.remove('hidden');$r('returnFormPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+function fillReturn(x){$r('returnId').value=x.id;[['Reason','reason'],['Client','client_name'],['Item','item'],['PurchaseDate','purchase_date_focco'],['Bordero','bordero'],['ExpectedDate','expected_item_date'],['Owner','return_owner'],['Status','return_status'],['NF','nf'],['Date','return_date'],['Email','email_confirmation'],['Paid','paid_by_factory'],['Notes','notes']].forEach(([a,b])=>$r('return'+a).value=x[b]||'');$r('returnFormTitle').textContent='Editar devolução';$r('returnFormPanel').classList.remove('hidden');$r('returnFormPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+$r('returnNewBtn').addEventListener('click',resetReturn);$r('returnCancel').addEventListener('click',()=>$r('returnFormPanel').classList.add('hidden'));
+$r('returnRows').addEventListener('click',e=>{const b=e.target.closest('[data-ret-edit]');if(b){const x=returnData.find(z=>String(z.id)===b.dataset.retEdit);if(x)fillReturn(x)}});
+$r('returnSearch').addEventListener('input',renderReturns);['returnStatusFilter','returnPaidFilter','returnOwnerFilter'].forEach(id=>$r(id).addEventListener('change',renderReturns));
+$r('returnForm').addEventListener('submit',async e=>{e.preventDefault();$r('returnFormMsg').textContent='Salvando...';const payload={reason:$r('returnReason').value,client_name:$r('returnClient').value.trim(),item:$r('returnItem').value.trim(),purchase_date_focco:$r('returnPurchaseDate').value||null,bordero:$r('returnBordero').value.trim(),expected_item_date:$r('returnExpectedDate').value||null,return_owner:$r('returnOwner').value||null,return_status:$r('returnStatus').value.trim()||null,nf:$r('returnNF').value.trim()||null,return_date:$r('returnDate').value||null,email_confirmation:$r('returnEmail').value.trim()||null,paid_by_factory:$r('returnPaid').value||null,notes:$r('returnNotes').value.trim()||null};const id=$r('returnId').value;const q=id?db.from(returnTable).update(payload).eq('id',id):db.from(returnTable).insert(payload);const {error}=await q;if(error){$r('returnFormMsg').textContent='Erro ao salvar: '+error.message;return}$r('returnFormPanel').classList.add('hidden');await loadReturns();});
+$r('returnImportBtn').addEventListener('click',()=>$r('returnFile').click());
+$r('returnFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);const head=lines.shift().split(';').map(x=>x.replace(/^"|"$/g,''));const keys=['reason','client_name','item','purchase_date_focco','bordero','expected_item_date','return_owner','return_status','nf','return_date','email_confirmation','notes','paid_by_factory','import_key'];let n=0;for(const line of lines){const vals=line.split(';').map(x=>x.replace(/^\"|\"$/g,''));const row={};keys.forEach((k,i)=>row[k]=vals[i]||null);['purchase_date_focco','expected_item_date','return_date'].forEach(k=>{if(row[k]&&/^\d{2}\/\d{2}\/\d{4}$/.test(row[k])){let [d,m,y]=row[k].split('/');row[k]=`${y}-${m}-${d}`}});if(row.client_name){const {error}=await db.from(returnTable).upsert(row,{onConflict:'import_key'});if(!error)n++}}$r('returnMsg').textContent=`Importação concluída: ${n} registro(s) processado(s).`;await loadReturns();e.target.value='';});
+</script>
+
+</body></html>
