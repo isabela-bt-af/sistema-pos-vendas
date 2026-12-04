@@ -287,6 +287,9 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 }
 @media(max-width:420px){#returnsView .returns-filters{grid-template-columns:1fr}}
 
+
+.pg-kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px}.pg-kpi strong{display:block;font-size:26px;margin-top:6px;color:var(--accent)}.pg-ok{color:#28734b;font-weight:700}.pg-no{color:#a12d2d;font-weight:700}.pg-subview .panel{margin-bottom:14px}
+@media(max-width:760px){#pgKpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pg-subview .grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -300,7 +303,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
 <div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted">Cadastro central · acesso compartilhado</div></div>
-<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button></div>
+<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button><button type="button" class="tab" id="showPG">Programa de Gestão</button></div>
 <div id="portfolioView">
 <section class="panel" id="newContractPanel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -667,6 +670,61 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
     </form>
   </div>
 </div>
+
+<section id="pgView" class="hidden">
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin:0">Programa de Gestão</h2><div class="muted">Acompanhamento de desempenho, ocorrências e ciclos</div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="min-width:190px">Ciclo<select id="pgCycleSelect"></select></label><button id="pgRefresh">Atualizar</button></div>
+  </div>
+  <div class="tabs" style="margin-bottom:0">
+   <button class="tab active" data-pgtab="dashboard">Painel geral</button>
+   <button class="tab" data-pgtab="occurrences">Ocorrências</button>
+   <button class="tab" data-pgtab="cycles">Ciclos</button>
+   <button class="tab" data-pgtab="employees">Colaboradores</button>
+   <button class="tab" data-pgtab="criteria">Critérios</button>
+  </div>
+ </section>
+ <div id="pgMsg" class="error"></div>
+ <section class="pg-subview" id="pgDashboard">
+  <div class="grid" id="pgKpis" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px"></div>
+  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Resultado por colaborador</h2><div class="muted">Base 100 pontos · mínimo 85 · falta injustificada elimina o bônus</div></div>
+   <div style="overflow:auto"><table><thead><tr><th>Programa</th><th>Colaborador</th><th>Equipe / função</th><th>Pontuação</th><th>Elegibilidade</th><th>Bônus referência</th></tr></thead><tbody id="pgDashboardRows"></tbody></table></div>
+  </div>
+ </section>
+ <section class="pg-subview hidden" id="pgOccurrences">
+  <div class="panel">
+   <h2>Registrar ocorrência</h2>
+   <form id="pgOccurrenceForm">
+    <div class="grid">
+     <label>Programa<select id="pgProgram" required><option value="PGM">PGM</option><option value="PGPO">PGPO</option><option value="PGPA">PGPA</option></select></label>
+     <label>Data<input id="pgDate" type="date" required></label>
+     <label>Colaborador<select id="pgEmployee" required></select></label>
+     <label>Cargo / função<input id="pgRole" required placeholder="Ex.: Técnico, Auxiliar A"></label>
+     <label>Critério<select id="pgCriterion" required></select></label>
+     <label>Pontos manuais (somente autorizado)<input id="pgManual" type="number" step="0.01" placeholder="Deixe em branco para usar a regra"></label>
+     <label style="grid-column:1/-1">Descrição / justificativa<input id="pgDescription" placeholder="Descreva objetivamente a ocorrência"></label>
+     <label style="grid-column:1/-1">Evidência / link<input id="pgEvidence" placeholder="Link, grupo, aplicativo ou referência"></label>
+     <label>Registrado por<input id="pgRegistrar" placeholder="Nome do responsável"></label>
+    </div>
+    <div class="actions"><button class="primary" type="submit">Salvar ocorrência</button><button type="reset">Limpar</button></div>
+   </form>
+  </div>
+  <div class="panel"><h2>Histórico de ocorrências do ciclo</h2><div style="overflow:auto"><table><thead><tr><th>Data</th><th>Programa</th><th>Colaborador</th><th>Critério</th><th>Descrição</th><th>Pontos</th><th></th></tr></thead><tbody id="pgOccurrenceRows"></tbody></table></div></div>
+ </section>
+ <section class="pg-subview hidden" id="pgCycles">
+  <div class="panel"><h2>Cadastrar ciclo</h2><form id="pgCycleForm" class="grid">
+   <label>Código do ciclo<input id="pgCycleCode" required placeholder="Ex.: 2027 JAN-FEV"></label><label>Status<select id="pgCycleStatus"><option>Planejado</option><option>Ativo</option><option>Encerrado</option></select></label>
+   <label>Data inicial<input id="pgCycleStart" type="date" required></label><label>Data final<input id="pgCycleEnd" type="date" required></label>
+   <label style="grid-column:1/-1">Observações<input id="pgCycleNotes"></label>
+   <div class="actions"><button class="primary" type="submit">Adicionar ciclo</button></div>
+  </form></div>
+  <div class="panel"><h2>Ciclos cadastrados</h2><div style="overflow:auto"><table><thead><tr><th>Ciclo</th><th>Início</th><th>Fim</th><th>Status</th><th>Observações</th></tr></thead><tbody id="pgCycleRows"></tbody></table></div></div>
+ </section>
+ <section class="pg-subview hidden" id="pgEmployees"><div class="panel"><h2>Colaboradores cadastrados</h2><div class="muted" style="margin-bottom:10px">Cadastro importado da planilha de referência. Os nomes e valores de bônus foram preservados.</div><div style="overflow:auto"><table><thead><tr><th>Colaborador</th><th>Equipe</th><th>Cargo / função</th><th>Ativo</th><th>Bônus referência</th></tr></thead><tbody id="pgEmployeeRows"></tbody></table></div></div></section>
+ <section class="pg-subview hidden" id="pgCriteria"><div class="panel"><h2>Critérios e pontuações</h2><div style="overflow:auto"><table><thead><tr><th>Programa</th><th>Cargo</th><th>Tipo</th><th>Critério</th><th>Pontos</th><th>Regra / observação</th></tr></thead><tbody id="pgCriteriaRows"></tbody></table></div></div></section>
+</section>
+
 </main>
 <script>
 const SUPABASE_URL='https://ybyvjpopmsmhabdfegtv.supabase.co';
@@ -1496,6 +1554,7 @@ function showMainView(view){
  $('purchasesView').classList.toggle('hidden',view!=='purchases');
  $('returnsView').classList.toggle('hidden',view!=='returns');
  $('stockView').classList.toggle('hidden',view!=='stock');
+ $('pgView').classList.toggle('hidden',view!=='pg');
  $('showPortfolio').classList.toggle('active',view==='portfolio');
  $('showPlanning').classList.toggle('active',view==='planning');
  $('showAsteca').classList.toggle('active',view==='asteca');
@@ -1504,11 +1563,13 @@ function showMainView(view){
  $('showPurchases').classList.toggle('active',view==='purchases');
  $('showReturns').classList.toggle('active',view==='returns');
  $('showStock').classList.toggle('active',view==='stock');
+ $('showPG').classList.toggle('active',view==='pg');
  if(view==='asteca' && !astecaRows.length)loadAsteca();
  if(view==='finance')loadFinance();
  if(view==='deliveries')loadDeliveries();
  if(view==='returns')loadReturns();
  if(view==='stock'){loadStock();loadMovements();loadBalances();}
+ if(view==='pg')loadPG();
 }
 $('showPortfolio').addEventListener('click',()=>showMainView('portfolio'));
 $('showPlanning').addEventListener('click',()=>showMainView('planning'));
@@ -1516,6 +1577,7 @@ $('showAsteca').addEventListener('click',()=>showMainView('asteca'));
 $('showFinance').addEventListener('click',()=>showMainView('finance'));
 $('showDeliveries').addEventListener('click',()=>showMainView('deliveries'));
 $('showStock').addEventListener('click',()=>showMainView('stock'));
+$('showPG').addEventListener('click',()=>showMainView('pg'));
 
 
 // Entregas e Retiradas de OCs
@@ -1870,6 +1932,77 @@ $r('returnSearch').addEventListener('input',renderReturns);['returnStatusFilter'
 $r('returnForm').addEventListener('submit',async e=>{e.preventDefault();$r('returnFormMsg').textContent='Salvando...';const payload={reason:$r('returnReason').value,client_name:$r('returnClient').value.trim(),item:$r('returnItem').value.trim(),purchase_date_focco:$r('returnPurchaseDate').value||null,bordero:$r('returnBordero').value.trim(),expected_item_date:$r('returnExpectedDate').value||null,return_owner:$r('returnOwner').value||null,return_status:$r('returnStatus').value.trim()||null,nf:$r('returnNF').value.trim()||null,return_date:$r('returnDate').value||null,email_confirmation:$r('returnEmail').value.trim()||null,paid_by_factory:$r('returnPaid').value||null,notes:$r('returnNotes').value.trim()||null};const id=$r('returnId').value;const q=id?db.from(returnTable).update(payload).eq('id',id):db.from(returnTable).insert(payload);const {error}=await q;if(error){$r('returnFormMsg').textContent='Erro ao salvar: '+error.message;return}$r('returnFormPanel').classList.add('hidden');await loadReturns();});
 $r('returnImportBtn').addEventListener('click',()=>$r('returnFile').click());
 $r('returnFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);const head=lines.shift().split(';').map(x=>x.replace(/^"|"$/g,''));const keys=['reason','client_name','item','purchase_date_focco','bordero','expected_item_date','return_owner','return_status','nf','return_date','email_confirmation','notes','paid_by_factory','import_key'];let n=0;for(const line of lines){const vals=line.split(';').map(x=>x.replace(/^\"|\"$/g,''));const row={};keys.forEach((k,i)=>row[k]=vals[i]||null);['purchase_date_focco','expected_item_date','return_date'].forEach(k=>{if(row[k]&&/^\d{2}\/\d{2}\/\d{4}$/.test(row[k])){let [d,m,y]=row[k].split('/');row[k]=`${y}-${m}-${d}`}});if(row.client_name){const {error}=await db.from(returnTable).upsert(row,{onConflict:'import_key'});if(!error)n++}}$r('returnMsg').textContent=`Importação concluída: ${n} registro(s) processado(s).`;await loadReturns();e.target.value='';});
+
+// Programa de Gestão
+let pgCycles=[],pgEmployees=[],pgCriteria=[],pgOccurrences=[];
+const pgEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pgDateFmt=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+function pgTab(name){document.querySelectorAll('[data-pgtab]').forEach(b=>b.classList.toggle('active',b.dataset.pgtab===name));document.querySelectorAll('.pg-subview').forEach(x=>x.classList.add('hidden'));$('pg'+name[0].toUpperCase()+name.slice(1)).classList.remove('hidden');}
+document.querySelectorAll('[data-pgtab]').forEach(b=>b.addEventListener('click',()=>pgTab(b.dataset.pgtab)));
+async function loadPG(){
+ $('pgMsg').textContent='Carregando dados...';
+ const names=['pgs_cycles','pgs_employees','pgs_criteria','pgs_occurrences'];
+ const rs=await Promise.all(names.map(t=>db.from(t).select('*').order(t==='pgs_occurrences'?'occurrence_date':t==='pgs_criteria'?'program':t==='pgs_employees'?'name':'start_date',{ascending:t!=='pgs_occurrences'})));
+ const err=rs.find(x=>x.error);
+ if(err){$('pgMsg').textContent='Não foi possível carregar o Programa de Gestão. Execute o SQL do módulo no Supabase. '+err.error.message;return;}
+ [pgCycles,pgEmployees,pgCriteria,pgOccurrences]=rs.map(x=>x.data||[]);
+ $('pgMsg').textContent='';
+ const sel=$('pgCycleSelect'),old=sel.value;
+ sel.innerHTML=pgCycles.map(c=>`<option value="${pgEsc(c.code)}">${pgEsc(c.code)}</option>`).join('');
+ sel.value=pgCycles.some(c=>c.code===old)?old:(pgCycles.find(c=>c.status==='Ativo')?.code||pgCycles[pgCycles.length-1]?.code||'');
+ $('pgEmployee').innerHTML=pgEmployees.filter(e=>e.active).map(e=>`<option value="${pgEsc(e.name)}">${pgEsc(e.name)}</option>`).join('');
+ pgRenderAll();
+}
+function pgRenderAll(){pgRenderDashboard();pgRenderOccurrences();pgRenderCycles();pgRenderEmployees();pgRenderCriteria();pgUpdateCriteriaOptions();}
+function pgCurrentCycle(){return $('pgCycleSelect').value}
+function pgRenderDashboard(){
+ const cycle=pgCurrentCycle(),people=pgEmployees.filter(e=>e.active),programs=['PGM','PGPO','PGPA'],rows=[];
+ people.forEach(e=>programs.forEach(p=>{
+  const events=pgOccurrences.filter(o=>o.cycle_code===cycle&&o.program===p&&o.employee_name===e.name);
+  const hasAbs=events.some(o=>(o.criterion||'').trim().toLowerCase()==='falta injustificada');
+  const score=hasAbs?0:100+events.reduce((a,o)=>a+Number(o.points_considered||0),0);
+  rows.push({p,e,score,eligible:!hasAbs&&score>=85});
+ }));
+ const eligible=rows.filter(x=>x.eligible).length;
+ $('pgKpis').innerHTML=[['Colaboradores ativos',people.length],['Avaliações no ciclo',rows.length],['Elegíveis ao bônus',eligible],['Ocorrências registradas',pgOccurrences.filter(o=>o.cycle_code===cycle).length]].map(([a,b])=>`<div class="pg-kpi"><span class="muted">${a}</span><strong>${b}</strong></div>`).join('');
+ $('pgDashboardRows').innerHTML=rows.map(x=>`<tr><td>${x.p}</td><td>${pgEsc(x.e.name)}</td><td>${pgEsc(x.e.team||'—')} / ${pgEsc(x.e.role||'—')}</td><td><strong>${x.score.toFixed(2).replace('.',',')}</strong></td><td class="${x.eligible?'pg-ok':'pg-no'}">${x.eligible?'APTO':'NÃO APTO'}</td><td>R$ ${Number(x.e.bonus_reference||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr>`).join('');
+}
+function pgRenderOccurrences(){
+ const arr=pgOccurrences.filter(o=>o.cycle_code===pgCurrentCycle()).sort((a,b)=>b.occurrence_date.localeCompare(a.occurrence_date));
+ $('pgOccurrenceRows').innerHTML=arr.map(o=>`<tr><td>${pgDateFmt(o.occurrence_date)}</td><td>${pgEsc(o.program)}</td><td>${pgEsc(o.employee_name)}</td><td>${pgEsc(o.criterion)}</td><td>${pgEsc(o.description||'—')}</td><td>${Number(o.points_considered||0).toLocaleString('pt-BR')}</td><td><button type="button" onclick="pgDeleteOccurrence('${o.id}')">Excluir</button></td></tr>`).join('')||'<tr><td colspan="7">Nenhuma ocorrência neste ciclo.</td></tr>';
+}
+function pgRenderCycles(){$('pgCycleRows').innerHTML=pgCycles.map(c=>`<tr><td>${pgEsc(c.code)}</td><td>${pgDateFmt(c.start_date)}</td><td>${pgDateFmt(c.end_date)}</td><td>${pgEsc(c.status)}</td><td>${pgEsc(c.notes||'—')}</td></tr>`).join('')}
+function pgRenderEmployees(){$('pgEmployeeRows').innerHTML=pgEmployees.map(e=>`<tr><td>${pgEsc(e.name)}</td><td>${pgEsc(e.team||'—')}</td><td>${pgEsc(e.role||'—')}</td><td>${e.active?'Sim':'Não'}</td><td>R$ ${Number(e.bonus_reference||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr>`).join('')}
+function pgRenderCriteria(){$('pgCriteriaRows').innerHTML=pgCriteria.map(c=>`<tr><td>${pgEsc(c.program)}</td><td>${pgEsc(c.role)}</td><td>${pgEsc(c.kind)}</td><td>${pgEsc(c.criterion)}</td><td>${Number(c.points).toLocaleString('pt-BR')}</td><td>${pgEsc(c.rule||'—')}</td></tr>`).join('')}
+function pgUpdateCriteriaOptions(){
+ const p=$('pgProgram').value,role=$('pgRole').value.trim();
+ const list=pgCriteria.filter(c=>c.program===p&&(c.role==='Todos'||c.role===role||(role.startsWith('Auxiliar')&&c.role==='Auxiliar')));
+ $('pgCriterion').innerHTML=list.map(c=>`<option value="${pgEsc(c.criterion)}">${pgEsc(c.criterion)} (${Number(c.points)>0?'+':''}${Number(c.points)})</option>`).join('');
+}
+$('pgCycleSelect').addEventListener('change',pgRenderAll);
+$('pgRefresh').addEventListener('click',loadPG);
+$('pgProgram').addEventListener('change',pgUpdateCriteriaOptions);
+$('pgRole').addEventListener('input',pgUpdateCriteriaOptions);
+$('pgOccurrenceForm').addEventListener('submit',async ev=>{
+ ev.preventDefault();
+ const program=$('pgProgram').value,role=$('pgRole').value.trim(),criterion=$('pgCriterion').value;
+ const cr=pgCriteria.find(c=>c.program===program&&c.criterion===criterion&&(c.role===role||c.role==='Todos'||(role.startsWith('Auxiliar')&&c.role==='Auxiliar')));
+ if(!cr){$('pgMsg').textContent='Critério não encontrado para o cargo selecionado.';return;}
+ const manual=$('pgManual').value.trim(),absence=criterion.trim().toLowerCase()==='falta injustificada';
+ const payload={cycle_code:pgCurrentCycle(),program,occurrence_date:$('pgDate').value,employee_name:$('pgEmployee').value,role,criterion,description:$('pgDescription').value,evidence:$('pgEvidence').value,points_manual:manual===''?null:Number(manual),points_considered:absence?0:(manual===''?Number(cr.points):Number(manual)),registered_by:$('pgRegistrar').value};
+ const {error}=await db.from('pgs_occurrences').insert(payload);
+ if(error){$('pgMsg').textContent='Erro ao salvar ocorrência: '+error.message;return;}
+ $('pgOccurrenceForm').reset();$('pgDate').value=new Date().toISOString().slice(0,10);pgUpdateCriteriaOptions();await loadPG();pgTab('occurrences');
+});
+window.pgDeleteOccurrence=async id=>{if(!confirm('Excluir esta ocorrência?'))return;const {error}=await db.from('pgs_occurrences').delete().eq('id',id);if(error){$('pgMsg').textContent=error.message;return}await loadPG()};
+$('pgCycleForm').addEventListener('submit',async ev=>{
+ ev.preventDefault();const payload={code:$('pgCycleCode').value.trim(),status:$('pgCycleStatus').value,start_date:$('pgCycleStart').value,end_date:$('pgCycleEnd').value,notes:$('pgCycleNotes').value};
+ if(payload.end_date<payload.start_date){$('pgMsg').textContent='A data final não pode ser anterior à inicial.';return;}
+ const {error}=await db.from('pgs_cycles').insert(payload);if(error){$('pgMsg').textContent='Erro ao cadastrar ciclo: '+error.message;return}
+ $('pgCycleForm').reset();await loadPG();pgTab('cycles');
+});
+$('pgDate').value=new Date().toISOString().slice(0,10);
+
 </script>
 
 </body></html>
