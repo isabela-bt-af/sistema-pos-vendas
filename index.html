@@ -200,7 +200,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
   margin:12px 0 8px;
 }
 #overviewPanel .portfolio-metric{
-height:10px;
+  aspect-ratio:1/1;
   min-width:0;
   padding:14px 10px;
   display:flex;
@@ -819,18 +819,32 @@ function renderDashboard(data){
 }
 function normalizedText(v){return String(v??'').trim().toLocaleLowerCase('pt-BR')}
 function validStage(v){return ['Comercial','Engenharia','Pós-vendas','Montagem','Finalização'].includes(v)?v:null}
-function resolveQueueStage(t){
+function stageFromListName(value){
+ const name=normalizedText(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_–—]/g,'-').replace(/\s+/g,' ').trim();
+ if(!name)return null;
+ if(/^(pos[- ]?vendas?|pos[- ]?venda)$/.test(name)||name.includes('pos-vendas'))return 'Pós-vendas';
+ if(/^(comercial|vendas?)$/.test(name)||name.startsWith('comercial '))return 'Comercial';
+ if(/^(engenharia|conferencia|conferência)$/.test(name)||name.startsWith('engenharia '))return 'Engenharia';
+ if(/^(montagem|montagens)$/.test(name)||name.startsWith('montagem '))return 'Montagem';
+ if(/^(finalizacao|finalizacoes)$/.test(name)||name.startsWith('finalizacao '))return 'Finalização';
+ return null;
+}
+function resolveQueueStage(t,sourceListName){
  const detected=[...new Set((Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean))];
  if(detected.length===1)return detected[0];
  if(detected.length>1)return null;
  const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
  const mapped=[...new Set(details.map(item=>{
   if(item.stage&&validStage(item.stage))return item.stage;
+  const byList=stageFromListName(item.list_name||item.listName||item.source_list_name);
+  if(byList)return byList;
   const color=String(item.stage_color||item.list_color||'').toLowerCase();
   if(color==='teal')return 'Montagem';
   return null;
  }).filter(Boolean))];
- return mapped.length===1?mapped[0]:null;
+ if(mapped.length===1)return mapped[0];
+ if(mapped.length>1)return null;
+ return stageFromListName(sourceListName);
 }
 
 function validOwner(v){
@@ -934,7 +948,7 @@ async function syncQueueToContracts(){
     const referenceLabel=[...refsRaw].map(x=>String(x??'').trim()).filter(Boolean).join(' | ').replace(/\s*[|/]\s*/g,' | ');
     const cardDetails=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
     const trelloUrl=cardDetails.find(x=>x.card_url||x.url)?.card_url||cardDetails.find(x=>x.card_url||x.url)?.url||null;
-    const stage=resolveQueueStage(t);
+    const stage=resolveQueueStage(t,item.source_list_name);
     const address=manual.work_address??t.work_address??null;
     const office=Object.prototype.hasOwnProperty.call(manual,'office_name')&&manual.office_name?String(manual.office_name).trim():cleanOfficeName(t.office_name);
     const value=numericValue(manual.contract_value??t.contract_value);
@@ -971,7 +985,7 @@ async function syncQueueToContracts(){
    matchedLists++;
    const stages=[...new Set((Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean))];
    const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
-   const stage=resolveQueueStage(t);
+   const stage=resolveQueueStage(t,item.source_list_name);
    if(stages.length>1)addIssue(`${clientName}: mais de uma etapa identificada; etapa preservada`);
    const postSalesCards=details.filter(x=>x.is_post_sales_card===true);
    const owners=[...new Set(postSalesCards.map(x=>validOwner(x.portfolio_owner)).filter(Boolean))];
