@@ -262,7 +262,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
 <div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted">Cadastro central · acesso compartilhado</div></div>
-<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button></div>
+<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button></div>
 <div id="portfolioView">
 <section class="panel" id="newContractPanel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -496,6 +496,42 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Registros de compras</h2><input id="purchaseSearch" placeholder="Buscar cliente, borderô ou motivo" style="max-width:320px"></div>
   <div class="table-wrap"><table style="min-width:1550px"><thead><tr><th>Data</th><th>Cliente</th><th>Responsável</th><th>Borderô</th><th>Custo</th><th>Item</th><th>Motivo Focco</th><th>Responsável financeiro</th><th>Motivo real</th><th>Relato do motivo</th><th>Classificação</th><th></th></tr></thead><tbody id="purchaseRows"><tr><td colspan="12">Carregando...</td></tr></tbody></table></div>
  </section>
+</section>
+
+
+<section id="returnsView" class="hidden">
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin:0">Controle de Devoluções</h2><div class="muted">Acompanhamento de itens, coleta, notas fiscais e pagamento pela fábrica</div></div>
+   <div class="actions"><button type="button" id="returnImportBtn">Importar histórico</button><button type="button" class="primary" id="returnNewBtn">+ Nova devolução</button><input type="file" id="returnFile" accept=".csv,.xlsx,.xls" hidden></div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <label>Buscar cliente, item ou borderô<input id="returnSearch" placeholder="Digite para buscar"></label>
+   <label>Status da devolução<select id="returnStatusFilter"><option value="">Todos</option><option>Peça coletada + Infor.</option><option>Pendente</option><option>Cancelada</option></select></label>
+   <label>Pagamento pela fábrica<select id="returnPaidFilter"><option value="">Todos</option><option>Pago</option><option>Pendente</option></select></label>
+   <label>Responsável<select id="returnOwnerFilter"><option value="">Todos</option><option>GABRIELE</option><option>VITÓRIA</option><option>ISABELA</option></select></label>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <div class="metric-card"><small>Total de devoluções</small><strong id="rTotal">0</strong></div>
+   <div class="metric-card"><small>Pendentes</small><strong id="rPending">0</strong></div>
+   <div class="metric-card"><small>Concluídas / coletadas</small><strong id="rDone">0</strong></div>
+   <div class="metric-card"><small>Pagas pela fábrica</small><strong id="rPaid">0</strong></div>
+  </div>
+  <div class="muted" id="returnMsg" style="margin:8px 0">Carregando devoluções...</div>
+ </section>
+ <section class="panel hidden" id="returnFormPanel">
+  <h2 id="returnFormTitle">Nova devolução</h2>
+  <form id="returnForm"><input type="hidden" id="returnId"><div class="grid">
+   <label>Motivo<select id="returnReason"><option>Produto em garantia</option><option>Erro Fábrica</option><option>Avaria VR Camilo - Cinex</option></select></label>
+   <label>Cliente<input id="returnClient" required></label><label>Item<textarea id="returnItem" rows="2"></textarea></label>
+   <label>Data compra Focco<input id="returnPurchaseDate" type="date"></label><label>Borderô<input id="returnBordero"></label><label>Previsão chegada item<input id="returnExpectedDate" type="date"></label>
+   <label>Responsável pela devolução<select id="returnOwner"><option value="">Selecione</option><option>GABRIELE</option><option>VITÓRIA</option><option>ISABELA</option></select></label>
+   <label>Status devolução<input id="returnStatus"></label><label>NF<input id="returnNF"></label><label>Data devolução<input id="returnDate" type="date"></label>
+   <label>Confirmação por e-mail<input id="returnEmail"></label><label>Pago pela fábrica<select id="returnPaid"><option value="">Não definido</option><option>Pago</option><option>Pendente</option></select></label>
+   <label style="grid-column:1/-1">Obs. / Relato do motivo<textarea id="returnNotes" rows="3"></textarea></label>
+  </div><div class="actions"><button class="primary" type="submit">Salvar devolução</button><button type="button" id="returnCancel">Cancelar</button><span id="returnFormMsg" class="muted"></span></div></form>
+ </section>
+ <section class="panel"><h2>Registros de devoluções</h2><div class="table-wrap"><table style="min-width:1700px"><thead><tr><th>Motivo</th><th>Cliente</th><th>Item</th><th>Data compra</th><th>Borderô</th><th>Prev. chegada</th><th>Responsável</th><th>Status</th><th>NF</th><th>Data devolução</th><th>E-mail</th><th>Obs. / Relato</th><th>Pago fábrica?</th><th></th></tr></thead><tbody id="returnRows"><tr><td colspan="14">Carregando...</td></tr></tbody></table></div></section>
 </section>
 
 <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
@@ -1352,15 +1388,18 @@ function showMainView(view){
  $('financeView').classList.toggle('hidden',view!=='finance');
  $('deliveriesView').classList.toggle('hidden',view!=='deliveries');
  $('purchasesView').classList.toggle('hidden',view!=='purchases');
+ $('returnsView').classList.toggle('hidden',view!=='returns');
  $('showPortfolio').classList.toggle('active',view==='portfolio');
  $('showPlanning').classList.toggle('active',view==='planning');
  $('showAsteca').classList.toggle('active',view==='asteca');
  $('showFinance').classList.toggle('active',view==='finance');
  $('showDeliveries').classList.toggle('active',view==='deliveries');
  $('showPurchases').classList.toggle('active',view==='purchases');
+ $('showReturns').classList.toggle('active',view==='returns');
  if(view==='asteca' && !astecaRows.length)loadAsteca();
  if(view==='finance')loadFinance();
  if(view==='deliveries')loadDeliveries();
+ if(view==='returns')loadReturns();
 }
 $('showPortfolio').addEventListener('click',()=>showMainView('portfolio'));
 $('showPlanning').addEventListener('click',()=>showMainView('planning'));
@@ -1612,6 +1651,32 @@ $p('showPurchases').addEventListener('click',()=>{
  loadPurchases();
 });
 })();
+
+const returnTable='post_sales_returns';let returnData=[];
+const $r=id=>document.getElementById(id);
+const retEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const retDate=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+async function loadReturns(){
+ $r('returnMsg').textContent='Carregando devoluções...';
+ const {data,error}=await db.from(returnTable).select('*').order('purchase_date_focco',{ascending:false,nullsFirst:false});
+ if(error){$r('returnMsg').textContent='Tabela não configurada. Execute o SQL de Devoluções no Supabase. '+error.message;return;}
+ returnData=data||[];renderReturns();
+}
+function renderReturns(){
+ const q=$r('returnSearch').value.toLowerCase(),st=$r('returnStatusFilter').value,pd=$r('returnPaidFilter').value,ow=$r('returnOwnerFilter').value;
+ const list=returnData.filter(x=>(!q||[x.client_name,x.item,x.bordero,x.notes,x.reason].join(' ').toLowerCase().includes(q))&&(!st||x.return_status===st)&&(!pd||x.paid_by_factory===pd)&&(!ow||x.return_owner===ow));
+ $r('rTotal').textContent=returnData.length;$r('rPending').textContent=returnData.filter(x=>!x.return_status||!/coletada|conclu/i.test(x.return_status)).length;$r('rDone').textContent=returnData.filter(x=>/coletada|conclu/i.test(x.return_status||'')).length;$r('rPaid').textContent=returnData.filter(x=>x.paid_by_factory==='Pago').length;
+ $r('returnRows').innerHTML=list.length?list.map(x=>`<tr><td>${retEsc(x.reason)}</td><td><strong>${retEsc(x.client_name)}</strong></td><td style="white-space:pre-line">${retEsc(x.item)}</td><td>${retDate(x.purchase_date_focco)}</td><td>${retEsc(x.bordero||'—')}</td><td>${retDate(x.expected_item_date)}</td><td>${retEsc(x.return_owner||'—')}</td><td>${retEsc(x.return_status||'—')}</td><td>${retEsc(x.nf||'—')}</td><td>${retDate(x.return_date)}</td><td>${retEsc(x.email_confirmation||'—')}</td><td style="white-space:pre-line;min-width:250px">${retEsc(x.notes||'—')}</td><td>${retEsc(x.paid_by_factory||'—')}</td><td><button type="button" data-ret-edit="${x.id}">Editar</button></td></tr>`).join(''):'<tr><td colspan="14">Nenhum registro encontrado.</td></tr>';
+ $r('returnMsg').textContent=list.length+' registro(s) exibido(s).';
+}
+function resetReturn(){ $r('returnForm').reset();$r('returnId').value='';$r('returnFormTitle').textContent='Nova devolução';$r('returnFormPanel').classList.remove('hidden');$r('returnFormPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+function fillReturn(x){$r('returnId').value=x.id;[['Reason','reason'],['Client','client_name'],['Item','item'],['PurchaseDate','purchase_date_focco'],['Bordero','bordero'],['ExpectedDate','expected_item_date'],['Owner','return_owner'],['Status','return_status'],['NF','nf'],['Date','return_date'],['Email','email_confirmation'],['Paid','paid_by_factory'],['Notes','notes']].forEach(([a,b])=>$r('return'+a).value=x[b]||'');$r('returnFormTitle').textContent='Editar devolução';$r('returnFormPanel').classList.remove('hidden');$r('returnFormPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+$r('returnNewBtn').addEventListener('click',resetReturn);$r('returnCancel').addEventListener('click',()=>$r('returnFormPanel').classList.add('hidden'));
+$r('returnRows').addEventListener('click',e=>{const b=e.target.closest('[data-ret-edit]');if(b){const x=returnData.find(z=>String(z.id)===b.dataset.retEdit);if(x)fillReturn(x)}});
+['returnSearch','returnStatusFilter','returnPaidFilter','returnOwnerFilter'].forEach(id=>$r(id).addEventListener('input',renderReturns));
+$r('returnForm').addEventListener('submit',async e=>{e.preventDefault();$r('returnFormMsg').textContent='Salvando...';const payload={reason:$r('returnReason').value,client_name:$r('returnClient').value.trim(),item:$r('returnItem').value.trim(),purchase_date_focco:$r('returnPurchaseDate').value||null,bordero:$r('returnBordero').value.trim(),expected_item_date:$r('returnExpectedDate').value||null,return_owner:$r('returnOwner').value||null,return_status:$r('returnStatus').value.trim()||null,nf:$r('returnNF').value.trim()||null,return_date:$r('returnDate').value||null,email_confirmation:$r('returnEmail').value.trim()||null,paid_by_factory:$r('returnPaid').value||null,notes:$r('returnNotes').value.trim()||null};const id=$r('returnId').value;const q=id?db.from(returnTable).update(payload).eq('id',id):db.from(returnTable).insert(payload);const {error}=await q;if(error){$r('returnFormMsg').textContent='Erro ao salvar: '+error.message;return}$r('returnFormPanel').classList.add('hidden');await loadReturns();});
+$r('returnImportBtn').addEventListener('click',()=>$r('returnFile').click());
+$r('returnFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);const head=lines.shift().split(';').map(x=>x.replace(/^"|"$/g,''));const keys=['reason','client_name','item','purchase_date_focco','bordero','expected_item_date','return_owner','return_status','nf','return_date','email_confirmation','notes','paid_by_factory','import_key'];let n=0;for(const line of lines){const vals=line.split(';').map(x=>x.replace(/^\"|\"$/g,''));const row={};keys.forEach((k,i)=>row[k]=vals[i]||null);['purchase_date_focco','expected_item_date','return_date'].forEach(k=>{if(row[k]&&/^\d{2}\/\d{2}\/\d{4}$/.test(row[k])){let [d,m,y]=row[k].split('/');row[k]=`${y}-${m}-${d}`}});if(row.client_name){const {error}=await db.from(returnTable).upsert(row,{onConflict:'import_key'});if(!error)n++}}$r('returnMsg').textContent=`Importação concluída: ${n} registro(s) processado(s).`;await loadReturns();e.target.value='';});
 </script>
 
 </body></html>
