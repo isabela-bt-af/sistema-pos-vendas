@@ -1507,8 +1507,7 @@ $('prevMonth').addEventListener('click',()=>{const d=planningViewMode==='week'?a
 $('nextMonth').addEventListener('click',()=>{planMonth=planningViewMode==='week'?addDays(planMonth,7):new Date(planMonth.getFullYear(),planMonth.getMonth()+1,1);loadPlanning();});
 $('viewMonth').addEventListener('click',()=>{planningViewMode='month';loadPlanning();});
 $('viewWeek').addEventListener('click',()=>{planningViewMode='week';loadPlanning();});
-$('showPortfolio').addEventListener('click',()=>{$('portfolioView').classList.remove('hidden');$('planningView').classList.add('hidden');$('showPortfolio').classList.add('active');$('showPlanning').classList.remove('active');});
-$('showPlanning').addEventListener('click',()=>{$('portfolioView').classList.add('hidden');$('planningView').classList.remove('hidden');$('showPlanning').classList.add('active');$('showPortfolio').classList.remove('active');loadPlanning();});
+// Navegação centralizada em showMainView para evitar eventos concorrentes.
 $('holidayForm').addEventListener('submit',async e=>{
  e.preventDefault();const start=$('holidayDate').value,end=$('holidayEndDate').value,name=$('holidayName').value.trim();
  if(end<start){$('holidayMsg').textContent='A data final não pode ser anterior à inicial.';return}
@@ -1569,6 +1568,7 @@ function showMainView(view){
  if(view==='asteca' && !astecaRows.length)loadAsteca();
  if(view==='finance')loadFinance();
  if(view==='deliveries')loadDeliveries();
+ if(view==='purchases'&&typeof window.loadPurchases==='function')window.loadPurchases();
  if(view==='returns')loadReturns();
  if(view==='stock'){loadStock();loadMovements();loadBalances();}
  if(view==='pg')loadPG();
@@ -1578,6 +1578,8 @@ $('showPlanning').addEventListener('click',()=>showMainView('planning'));
 $('showAsteca').addEventListener('click',()=>showMainView('asteca'));
 $('showFinance').addEventListener('click',()=>showMainView('finance'));
 $('showDeliveries').addEventListener('click',()=>showMainView('deliveries'));
+$('showPurchases').addEventListener('click',()=>showMainView('purchases'));
+$('showReturns').addEventListener('click',()=>showMainView('returns'));
 $('showStock').addEventListener('click',()=>showMainView('stock'));
 $('showPG').addEventListener('click',()=>showMainView('pg'));
 
@@ -1867,6 +1869,7 @@ async function loadPurchases(){
  if(error){$p('purchaseMsg').textContent='Tabela não configurada. Execute o arquivo SQL do módulo no Supabase. '+error.message;return;}
  purchaseData=data||[];$p('purchaseMsg').textContent=purchaseData.length+' registro(s) carregado(s).';renderPurchases();
 }
+window.loadPurchases=loadPurchases;
 function resetPurchase(){ $p('purchaseForm').reset();$p('purchaseId').value='';$p('purchaseDate').value=new Date().toISOString().slice(0,10);$p('purchaseFormTitle').textContent='Nova compra';$p('purchaseFormPanel').classList.remove('hidden');}
 function fillPurchase(r){$p('purchaseId').value=r.id;$p('purchaseDate').value=r.purchase_date||'';$p('purchaseClient').value=r.client_name||'';$p('purchaseBuyer').value=r.buyer||'';$p('purchaseBordero').value=r.bordero||'';$p('purchaseCost').value=r.cost??'';$p('purchaseItem').value=r.item||'';$p('purchaseFocco').value=r.motivo_focco||'';$p('purchaseFinancial').value=r.financial_responsible||'';$p('purchaseReal').value=r.motivo_real||'';$p('purchaseReport').value=r.reason_report||'';$p('purchaseFormTitle').textContent='Editar compra';$p('purchaseFormPanel').classList.remove('hidden');}
 $p('purchaseNewBtn').addEventListener('click',resetPurchase);
@@ -1891,17 +1894,7 @@ $p('purchaseFile').addEventListener('change',async e=>{
 function normalizeImportDate(v){if(v instanceof Date)return v.toISOString().slice(0,10);let s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;let d=new Date(s);return Number.isNaN(d.getTime())?null:d.toISOString().slice(0,10)}
 ['purchasePeriod','purchaseMonth','purchaseQuarter','purchaseStart','purchaseEnd','purchaseSearch'].forEach(id=>$p(id).addEventListener('input',renderPurchases));
 $p('purchasePeriod').addEventListener('change',()=>{let mode=$p('purchasePeriod').value;$p('purchaseMonthWrap').classList.toggle('hidden',mode!=='month');$p('purchaseQuarterWrap').classList.toggle('hidden',mode!=='quarter');$p('purchaseStartWrap').classList.toggle('hidden',mode!=='custom');$p('purchaseEndWrap').classList.toggle('hidden',mode!=='custom');renderPurchases()});
-const oldShow=window.showMainView;
-$p('showPurchases').addEventListener('click',()=>{
- ['portfolioView','planningView','astecaView','financeView','deliveriesView','purchasesView'].forEach(id=>$p(id).classList.toggle('hidden',id!=='purchasesView'));
- ['showPortfolio','showPlanning','showAsteca','showFinance','showDeliveries','showPurchases'].forEach(id=>$p(id).classList.toggle('active',id==='showPurchases'));
- loadPurchases();
-});
-$p('showReturns').addEventListener('click',()=>{
- ['portfolioView','planningView','astecaView','financeView','deliveriesView','purchasesView','returnsView'].forEach(id=>$p(id).classList.toggle('hidden',id!=='returnsView'));
- ['showPortfolio','showPlanning','showAsteca','showFinance','showDeliveries','showPurchases','showReturns'].forEach(id=>$p(id).classList.toggle('active',id==='showReturns'));
- loadReturns();
-});
+// Abas Compras e Devoluções também usam a navegação centralizada.
 })();
 
 const returnTable='post_sales_returns';let returnData=[];
