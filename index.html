@@ -438,6 +438,7 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
   <form id="holidayForm" class="actions"><label style="min-width:170px">Data inicial<input type="date" id="holidayDate" min="2026-12-01" required></label><label style="min-width:170px">Data final<input type="date" id="holidayEndDate" min="2026-12-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
   <div class="panel" style="margin-top:12px;background:#f7f9fa"><strong>Liberar uma equipe durante o recesso</strong><div class="muted">A exceção libera somente a equipe escolhida nas datas indicadas; as demais continuam bloqueadas.</div><form id="holidayExceptionForm" class="actions"><label>Data inicial<input type="date" id="exceptionStart" min="2026-12-01" required></label><label>Data final<input type="date" id="exceptionEnd" min="2026-12-01" required></label><label>Equipe<select id="exceptionTeam" required></select></label><button type="submit">Liberar equipe</button></form><div id="holidayExceptionMsg" class="muted"></div></div>
   <div id="holidayMsg" class="muted"></div>
+  <div style="margin-top:14px"><strong>Recessos e bloqueios cadastrados</strong><div class="muted">Edite a data ou descrição, ou exclua um bloqueio manual. Feriados automáticos não podem ser alterados aqui.</div><div id="holidayManageList" style="margin-top:8px"></div></div>
  </div>
 </section>
 <section id="astecaView" class="hidden">
@@ -1601,6 +1602,26 @@ function renderPlanning(){
  document.querySelectorAll('[data-plan-cancel]').forEach(b=>b.addEventListener('click',()=>cancelPlanning(b.dataset.planCancel)));
  document.querySelectorAll('[data-plan-history]').forEach(b=>b.addEventListener('click',()=>showPlanningHistory(b.dataset.planHistory)));
 }
+function renderHolidayManager(){
+ const host=$('holidayManageList');if(!host)return;
+ const rows=[...customHolidays].sort((a,b)=>a.date.localeCompare(b.date));
+ if(!rows.length){host.innerHTML='<div class="muted">Nenhum recesso ou bloqueio manual cadastrado.</div>';return;}
+ host.innerHTML=rows.map(h=>`<div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0;padding:10px"><div><strong>${esc(formatDate(h.date))}</strong> · ${esc(h.name||'Bloqueio')}</div><div class="actions"><button type="button" data-holiday-edit="${esc(h.id)}">Editar</button><button type="button" class="danger" data-holiday-delete="${esc(h.id)}">Excluir</button></div></div>`).join('');
+ host.querySelectorAll('[data-holiday-edit]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const h=customHolidays.find(x=>String(x.id)===btn.dataset.holidayEdit);if(!h)return;
+  const date=prompt('Nova data (AAAA-MM-DD):',h.date);if(date===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Informe a data no formato AAAA-MM-DD.');return;}
+  const name=prompt('Descrição do recesso/bloqueio:',h.name||'Recesso da loja');if(name===null)return;
+  const {error}=await db.from('business_holidays').update({holiday_date:date,name:name.trim()||'Recesso da loja'}).eq('id',h.id);
+  if(error){alert('Não foi possível editar: '+error.message);return;}await loadPlanning();
+ }));
+ host.querySelectorAll('[data-holiday-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const h=customHolidays.find(x=>String(x.id)===btn.dataset.holidayDelete);if(!h)return;
+  if(!confirm(`Excluir o bloqueio de ${formatDate(h.date)} (${h.name})?`))return;
+  const {error}=await db.from('business_holidays').delete().eq('id',h.id);
+  if(error){alert('Não foi possível excluir: '+error.message);return;}await loadPlanning();
+ }));
+}
 async function loadPlanning(){
  $('planningMsg').textContent='Carregando planejamento...';
  let rangeStart,rangeEnd;
@@ -1616,12 +1637,12 @@ async function loadPlanning(){
  ]);
  if(p.error){$('planningMsg').textContent='Erro ao carregar agendamentos: '+p.error.message;planEntries=[];}
  else{planEntries=p.data||[];$('planningMsg').textContent=`${planEntries.length} agendamento(s) ativo(s) neste período.`;}
- if(h.error){customHolidays=[];}else customHolidays=(h.data||[]).map(x=>({date:x.holiday_date,name:x.name,id:x.id}));
+ if(h.error){customHolidays=[];$('holidayMsg').textContent='Erro ao carregar recessos: '+h.error.message;}else customHolidays=(h.data||[]).filter(x=>x.source==='Cadastro manual - recesso/bloqueio da loja'||x.scope==='Municipal').map(x=>({date:x.holiday_date,name:x.name,id:x.id}));
  if(t.error){planTeams=[];$('planningMsg').textContent+=' · Erro ao carregar equipes: '+t.error.message;}else planTeams=t.data||[];
  if(c.error){planContracts=[];$('planningMsg').textContent+=' · Erro ao carregar contratos: '+c.error.message;}else planContracts=c.data||[];
  if(a.error){planAstecaCards=[];$('planningMsg').textContent+=' · Erro ao carregar Asteca: '+a.error.message;}else planAstecaCards=a.data||[];
  if(x.error){holidayTeamExceptions=[];$('planningMsg').textContent+=' · Exceções de recesso indisponíveis: '+x.error.message;}else holidayTeamExceptions=x.data||[];
- populatePlanResources();$('exceptionTeam').innerHTML=planTeams.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');renderPlanning();
+ populatePlanResources();$('exceptionTeam').innerHTML=planTeams.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');renderPlanning();renderHolidayManager();
 }
 function resetPlanningForm(){
  $('planningForm').reset();$('planId').value='';
