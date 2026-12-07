@@ -353,6 +353,15 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
 .pg-no{background:#fbe9e7;color:#a13d35}
 @media(max-width:760px){#pgDashboard .panel{padding:14px}#pgDashboard .panel h2{font-size:15px}#pgDashboard table{min-width:700px}}
 </style>
+
+<style>
+.holiday-management-panel{padding:14px 16px;}
+.holiday-management-summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;list-style:none;}
+.holiday-management-summary::-webkit-details-marker{display:none;}
+.holiday-management-summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#eef1f4;margin-right:8px;font-weight:700;}
+.holiday-management-panel[open] .holiday-management-summary::before{content:"−";}
+.holiday-management-panel[open] .holiday-management-summary{margin-bottom:14px;}
+</style>
 </head>
 <body>
 <header><div class="brand">BONTEMPO<small>GESTÃO INTEGRADA DE PÓS-VENDAS</small></div><button id="logout" class="hidden">Sair</button></header>
@@ -426,20 +435,21 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
    <label>Data final<input type="date" id="planEndDate" min="2026-12-01" required></label>
    <label>Equipe / atividade<select id="planResource" required></select></label>
    <label>Período<select id="planPeriod"><option value="Manhã">Manhã</option><option value="Tarde">Tarde</option><option value="Dia Todo">Dia Todo</option></select></label>
-   <label>Cliente / contrato<select id="planContract" required><option value="">Selecione o cliente e contrato</option></select></label>
-   <label>Tipo de serviço<select id="planService" required><option>Montagem</option><option>Assistência</option><option>Finalização</option><option>E&R</option><option>Entrega de Material</option><option>Vistoria Pós-Montagem</option></select></label>
+   <label>Cliente / contrato ou categoria<select id="planContract" required><option value="">Selecione o cliente, contrato ou atendimento</option></select></label>
+   <label id="planInternalLabelWrap" class="hidden">Solicitante / local interno<input id="planInternalLabel" placeholder="Ex.: Karen, Depósito, Loja"></label>
+   <label>Tipo de serviço<select id="planService" required><option>Montagem</option><option>Assistência</option><option>Finalização</option><option>E&R</option><option>Entrega de Material</option><option>Vistoria Pós-Montagem</option><option>Atendimento Interno</option></select></label>
    <label>Status<select id="planStatus"><option value="Programado">Programado</option><option value="Confirmado">Confirmado</option></select></label>
    <label>Observações<input id="planNotes" placeholder="Opcional"></label>
   </div><div class="actions"><button class="primary" type="submit">Salvar agendamento</button><button type="button" id="cancelPlanEdit" class="hidden">Cancelar edição</button><span id="planFormMsg" class="muted"></span></div><input type="hidden" id="planId"></form>
  </div>
- <div class="panel">
-  <h2>Feriados e dias sem atendimento</h2>
+ <details class="panel holiday-management-panel">
+  <summary class="holiday-management-summary">Feriados, recessos e dias sem atendimento <span class="muted">Clique para abrir ou recolher</span></summary>
   <div class="muted">Feriados nacionais, estaduais de São Paulo e municipais da capital são considerados automaticamente. Você também pode cadastrar datas de recesso ou bloqueios adicionais.</div>
   <form id="holidayForm" class="actions"><label style="min-width:170px">Data inicial<input type="date" id="holidayDate" min="2026-12-01" required></label><label style="min-width:170px">Data final<input type="date" id="holidayEndDate" min="2026-12-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
   <div class="panel" style="margin-top:12px;background:#f7f9fa"><strong>Liberar uma equipe durante o recesso</strong><div class="muted">A exceção libera somente a equipe escolhida nas datas indicadas; as demais continuam bloqueadas.</div><form id="holidayExceptionForm" class="actions"><label>Data inicial<input type="date" id="exceptionStart" min="2026-12-01" required></label><label>Data final<input type="date" id="exceptionEnd" min="2026-12-01" required></label><label>Equipe<select id="exceptionTeam" required></select></label><button type="submit">Liberar equipe</button></form><div id="holidayExceptionMsg" class="muted"></div></div>
   <div id="holidayMsg" class="muted"></div>
   <div style="margin-top:14px"><strong>Recessos e bloqueios cadastrados</strong><div class="muted">Edite a data ou descrição, ou exclua um bloqueio manual. Feriados automáticos não podem ser alterados aqui.</div><div id="holidayManageList" style="margin-top:8px"></div></div>
- </div>
+ </details>
 </section>
 <section id="astecaView" class="hidden">
  <div class="panel">
@@ -1516,8 +1526,11 @@ function populatePlanResources(){
  });
  const groups=new Map();
  visible.forEach(c=>{const name=c.clients?.name||'Cliente sem nome';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(c)});
- $('planContract').innerHTML='<option value="">Selecione o cliente ou atendimento</option>'+Array.from(groups,([name,items])=>`<optgroup label="Carteira · ${esc(name)}">${items.map(c=>`<option value="${esc(c.id)}">Contrato ${esc(c.contract_number)}</option>`).join('')}</optgroup>`).join('')+(planAstecaCards.length?`<optgroup label="Asteca · Assistências">${planAstecaCards.map(a=>`<option value="asteca:${esc(a.id)}">${esc(a.client_name)} · ${esc(a.manager||'')}</option>`).join('')}</optgroup>`:'');
+ $('planContract').innerHTML='<option value="">Selecione o cliente, contrato ou atendimento</option><optgroup label="Atendimentos internos · sem cliente/contrato"><option value="internal">Atendimento interno</option></optgroup>'+Array.from(groups,([name,items])=>`<optgroup label="Carteira · ${esc(name)}">${items.map(c=>`<option value="${esc(c.id)}">Contrato ${esc(c.contract_number)}</option>`).join('')}</optgroup>`).join('')+(planAstecaCards.length?`<optgroup label="Asteca · Assistências">${planAstecaCards.map(a=>`<option value="asteca:${esc(a.id)}">${esc(a.client_name)} · ${esc(a.manager||'')}</option>`).join('')}</optgroup>`:'');
 }
+function isInternalPlanningEntry(e){return !e.contract_id&&!e.asteca_card_id&&String(e.service_type||'')==='Atendimento Interno';}
+function internalPlanningLabel(e){const m=String(e.notes||'').match(/^Solicitante\/local interno: ([^\n|]+)/i);return m?m[1].trim():'Atendimento interno';}
+function toggleInternalPlanningFields(){const internal=$('planContract').value==='internal';$('planInternalLabelWrap').classList.toggle('hidden',!internal);$('planInternalLabel').required=internal;if(internal)$('planService').value='Atendimento Interno';}
 function orderedPlanTeams(){
  const order=['Osvaldo','Pedro','Wellington','Wilson','Caique','Freelancer','Josimar','Marcelo','Entrega de Material','Vistoria Pós-Montagem'];
  return planTeams.filter(t=>t.active!==false).sort((a,b)=>{const ai=order.indexOf(a.name),bi=order.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name)});
@@ -1564,8 +1577,8 @@ function renderPlanning(){
     const entries=planEntries.filter(e=>(e.start_date||e.service_date)<=key&&(e.end_date||e.service_date)>=key&&e.team_id===r.id&&(e.period==='Dia Todo'||e.period===period)&&e.status!=='Cancelado');
     const rotation=(ROTATION_DAYS[r.name]??null)===dow?'<div style="font-size:10px;color:#9a6a00;font-weight:bold">↻</div>':'';
     html+=`<td class="slot">${rotation}${entries.map(e=>{
-      const client=e.asteca_cards?.client_name||e.contracts?.clients?.name||'Cliente';
-      const contract=e.contracts?.contract_number||(e.asteca_card_id?'Asteca':'');
+      const client=isInternalPlanningEntry(e)?`INTERNO · ${internalPlanningLabel(e)}`:(e.asteca_cards?.client_name||e.contracts?.clients?.name||'Cliente');
+      const contract=e.contracts?.contract_number||(e.asteca_card_id?'Asteca':(isInternalPlanningEntry(e)?'Atendimento interno':''));
       const status=e.status||'Programado';
       const start=e.start_date||e.service_date,end=e.end_date||e.service_date;
       const range=start!==end?`${formatDate(start)} a ${formatDate(end)}`:formatDate(start);
@@ -1648,13 +1661,13 @@ function resetPlanningForm(){
  $('planningForm').reset();$('planId').value='';
  const first=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));
  $('planDate').value=first;$('planEndDate').value=first;$('planStatus').value='Programado';
- $('planFormMsg').textContent='';$('cancelPlanEdit').classList.add('hidden');
+ $('planFormMsg').textContent='';$('cancelPlanEdit').classList.add('hidden');$('planInternalLabel').value='';toggleInternalPlanningFields();
 }
 function editPlanning(id){
  const e=planEntries.find(x=>String(x.id)===String(id));if(!e)return;
  $('planId').value=e.id;$('planDate').value=e.start_date||e.service_date;$('planEndDate').value=e.end_date||e.service_date;
- $('planResource').value=e.team_id;$('planPeriod').value=e.period;$('planContract').value=e.asteca_card_id?`asteca:${e.asteca_card_id}`:e.contract_id;
- $('planService').value=e.service_type;$('planStatus').value=e.status||'Programado';$('planNotes').value=e.notes||'';
+ $('planResource').value=e.team_id;$('planPeriod').value=e.period;$('planContract').value=isInternalPlanningEntry(e)?'internal':(e.asteca_card_id?`asteca:${e.asteca_card_id}`:e.contract_id);
+ $('planInternalLabel').value=isInternalPlanningEntry(e)?internalPlanningLabel(e):'';toggleInternalPlanningFields();$('planService').value=e.service_type;$('planStatus').value=e.status||'Programado';$('planNotes').value=e.notes||'';
  $('cancelPlanEdit').classList.remove('hidden');$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function changePlanningStatus(id,status){
@@ -1672,6 +1685,8 @@ async function showPlanningHistory(id){
  const lines=(data||[]).map(x=>`${new Date(x.changed_at).toLocaleString('pt-BR')} — ${x.action}\nAntes: ${JSON.stringify(x.old_data||{})}\nDepois: ${JSON.stringify(x.new_data||{})}`);
  alert(lines.length?lines.join('\n\n'):'Nenhuma alteração registrada para este agendamento.');
 }
+$('planContract').addEventListener('change',toggleInternalPlanningFields);
+toggleInternalPlanningFields();
 $('planningForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const start=$('planDate').value,end=$('planEndDate').value,id=$('planId').value;
@@ -1680,7 +1695,7 @@ $('planningForm').addEventListener('submit',async e=>{
  if(end<start){$('planFormMsg').textContent='A data final não pode ser anterior à data inicial.';return}
  const businessDays=businessDaysInRange(start,end,$('planResource').value);
  if(!businessDays){$('planFormMsg').textContent='O intervalo não contém nenhum dia útil disponível para atendimento.';return}
- const selectedClient=$('planContract').value;const isAsteca=selectedClient.startsWith('asteca:');const payload={service_date:start,start_date:start,end_date:end,team_id:$('planResource').value,contract_id:isAsteca?null:selectedClient,asteca_card_id:isAsteca?selectedClient.slice(7):null,period:$('planPeriod').value,service_type:$('planService').value,notes:$('planNotes').value.trim()||null,status:$('planStatus').value,confirmed:$('planStatus').value==='Confirmado'};
+ const selectedClient=$('planContract').value;const isInternal=selectedClient==='internal';const isAsteca=selectedClient.startsWith('asteca:');if(isInternal&&!$('planInternalLabel').value.trim()){$('planFormMsg').textContent='Informe o solicitante ou local do atendimento interno.';return}const internalNote=isInternal?`Solicitante/local interno: ${$('planInternalLabel').value.trim()}${$('planNotes').value.trim()?' | '+$('planNotes').value.trim():''}`:($('planNotes').value.trim()||null);const payload={service_date:start,start_date:start,end_date:end,team_id:$('planResource').value,contract_id:(isAsteca||isInternal)?null:selectedClient,asteca_card_id:isAsteca?selectedClient.slice(7):null,period:$('planPeriod').value,service_type:isInternal?'Atendimento Interno':$('planService').value,notes:internalNote,status:$('planStatus').value,confirmed:$('planStatus').value==='Confirmado'};
  try{
   const conflict=await findPlanningConflict(payload,id);
   if(conflict){const who=conflict.asteca_cards?.client_name||conflict.contracts?.clients?.name||'outro atendimento';const dates=`${formatDate(conflict.start_date||conflict.service_date)} a ${formatDate(conflict.end_date||conflict.service_date)}`;$('planFormMsg').textContent=`Limite atingido: esta equipe já possui 2 atendimentos neste período, incluindo ${who} (${dates}, ${conflict.period}). O máximo é 2 pela manhã e 2 à tarde.`;return}
