@@ -436,6 +436,7 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
   <h2>Feriados e dias sem atendimento</h2>
   <div class="muted">Feriados nacionais, estaduais de São Paulo e municipais da capital são considerados automaticamente. Você também pode cadastrar datas de recesso ou bloqueios adicionais.</div>
   <form id="holidayForm" class="actions"><label style="min-width:170px">Data inicial<input type="date" id="holidayDate" min="2026-12-01" required></label><label style="min-width:170px">Data final<input type="date" id="holidayEndDate" min="2026-12-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
+  <div class="panel" style="margin-top:12px;background:#f7f9fa"><strong>Liberar uma equipe durante o recesso</strong><div class="muted">A exceção libera somente a equipe escolhida nas datas indicadas; as demais continuam bloqueadas.</div><form id="holidayExceptionForm" class="actions"><label>Data inicial<input type="date" id="exceptionStart" min="2026-12-01" required></label><label>Data final<input type="date" id="exceptionEnd" min="2026-12-01" required></label><label>Equipe<select id="exceptionTeam" required></select></label><button type="submit">Liberar equipe</button></form><div id="holidayExceptionMsg" class="muted"></div></div>
   <div id="holidayMsg" class="muted"></div>
  </div>
 </section>
@@ -1273,6 +1274,20 @@ for(const q of (queueRows||[])){
 const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id));
 renderDashboard(portfolioData);
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
+// A etapa operacional do Trello é a fonte prioritária. current_stage pode estar
+// desatualizado no contrato, mesmo quando o cartão/lista já foi movido para Finalização.
+function stageFromTrelloQueue(t,details,contractStage){
+ const direct=validStage(t.source_list_stage)||validStage(t.source_list_stage_name);
+ if(direct)return direct;
+ const detailStages=(details||[]).map(card=>validStage(card.stage)).filter(Boolean);
+ if(detailStages.length && detailStages.every(stage=>stage==='Finalização'))return 'Finalização';
+ const detected=(Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean);
+ if(detected.length===1)return detected[0];
+ if(detailStages.length){
+  return detailStages.sort((a,b)=>(stageOrder[a]||99)-(stageOrder[b]||99))[0];
+ }
+ return validStage(contractStage)||detected[0]||'Comercial';
+}
 // Cada registro da fila representa uma lista/pedido do Trello. Números múltiplos
 // dentro da mesma lista são reunidos no mesmo pedido, sem somar valores repetidos.
 const orders=[];const assigned=new Set(archivedContractIds);
@@ -1287,7 +1302,7 @@ for(const q of (queueRows||[])){
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
  const first=matches[0];
- orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.flatMap(c=>contractNumberTokens(c.contract_number)),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:first.current_stage,seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
+ orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.flatMap(c=>contractNumberTokens(c.contract_number)),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:stageFromTrelloQueue(t,details,first.current_stage),seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
 }
 // Consolida os pedidos por identidade do cartão e por sobreposição de números de contrato.
 // Isso resolve casos em que o banco contém: 80301, 348601|80301 e 348601.
@@ -1320,6 +1335,7 @@ for(let i=0;i<orders.length;i++){
  for(const c of (o.contracts||[])){if(!ids.has(String(c.id))){target.contracts.push(c);ids.add(String(c.id));}}
  target.contractNumbers=[...new Set(target.contracts.flatMap(c=>contractNumberTokens(c.contract_number)))];
  target.value=target.value??o.value;target.seller=target.seller||o.seller;target.manager=target.manager||o.manager;
+ if((stageOrder[o.stage]||99)<(stageOrder[target.stage]||99))target.stage=o.stage;
  target.trello=target.trello||o.trello;target.office=target.office||o.office;target.inspection=target.inspection||o.inspection;
  target.notes=[...new Set([target.notes,o.notes].filter(Boolean))].join(' · ');
  target.pcp=target.contracts.every(c=>c.pcp_completed);
@@ -1436,7 +1452,7 @@ ${next?`<div class="next-date"><strong>Previsão de conclusão:</strong> ${forma
 
 // Módulo Planejamento — intervalos, validação por equipe e histórico
 const ROTATION_DAYS={Osvaldo:4,Pedro:3,Wellington:4,Wilson:2,Caique:5,Freelancer:null,Josimar:3,Marcelo:4};
-let planTeams=[],planContracts=[],planAstecaCards=[];
+let planTeams=[],planContracts=[],planAstecaCards=[],holidayTeamExceptions=[];
 let planMonth=new Date(2026,11,1),planEntries=[],customHolidays=[],planningViewMode='month';
 const weekdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const serviceClass={'Montagem':'montagem','Assistência':'assistencia','Finalização':'finalizacao','E&R':'er','Entrega de Material':'entrega','Vistoria Pós-Montagem':'vistoria'};
@@ -1460,15 +1476,15 @@ function holidayFor(date){
  const year=Number(key.slice(0,4));
  return customHolidays.find(h=>h.date===key)||builtInHolidays(year).find(h=>h.date===key)||null;
 }
-function isBlocked(date){return date.getDay()===0||date.getDay()===6||!!holidayFor(date)}
-function businessDaysInRange(start,end){
- let count=0;for(let d=parseLocalDate(start),last=parseLocalDate(end);d<=last;d=addDays(d,1)){if(!isBlocked(d))count++}
+function isBlocked(date,teamId=null){if(date.getDay()===0||date.getDay()===6)return true;const h=holidayFor(date);if(!h)return false;return !holidayTeamExceptions.some(x=>x.holiday_date===dateKey(date)&&String(x.team_id)===String(teamId));}
+function businessDaysInRange(start,end,teamId=null){
+ let count=0;for(let d=parseLocalDate(start),last=parseLocalDate(end);d<=last;d=addDays(d,1)){if(!isBlocked(d,teamId))count++}
  return count;
 }
-function hasBusinessOverlap(aStart,aEnd,bStart,bEnd){
+function hasBusinessOverlap(aStart,aEnd,bStart,bEnd,teamId=null){
  const from=parseLocalDate(aStart>bStart?aStart:bStart),to=parseLocalDate(aEnd<bEnd?aEnd:bEnd);
  if(from>to)return false;
- for(let d=from;d<=to;d=addDays(d,1)){if(!isBlocked(d))return true}
+ for(let d=from;d<=to;d=addDays(d,1)){if(!isBlocked(d,teamId))return true}
  return false;
 }
 function populatePlanResources(){
@@ -1515,9 +1531,10 @@ async function findPlanningConflict(payload,excludeId){
   .lte('start_date',payload.end_date)
   .gte('end_date',payload.start_date);
  if(error)throw new Error('Não foi possível validar a disponibilidade da equipe: '+error.message);
- return (data||[]).find(e=>String(e.id)!==String(excludeId||'')&&
-  hasBusinessOverlap(e.start_date||e.service_date,e.end_date||e.service_date,payload.start_date,payload.end_date)&&
+ const occupying=(data||[]).filter(e=>String(e.id)!==String(excludeId||'')&&
+  hasBusinessOverlap(e.start_date||e.service_date,e.end_date||e.service_date,payload.start_date,payload.end_date,payload.team_id)&&
   periodsConflict(e.period,payload.period));
+ return occupying.length>=2?occupying[0]:null;
 }
 function renderPlanning(){
  const resources=orderedPlanTeams();
@@ -1539,10 +1556,10 @@ function renderPlanning(){
  html+='</tr><tr>';for(let i=0;i<resources.length;i++)html+='<th class="period-head">MANHÃ</th><th class="period-head">TARDE</th>';html+='</tr></thead><tbody>';
  for(const date of dates){
   const key=dateKey(date),blocked=isBlocked(date),holiday=holidayFor(date),dow=date.getDay();
-  html+=`<tr class="${blocked?'blocked':''}"><th class="day-col">${String(date.getDate()).padStart(2,'0')}<br><small>${weekdays[dow].slice(0,3)}</small>${holiday?`<div class="blocked-label">${esc(holiday.name)}</div>`:''}${blocked&&!holiday?'<div class="blocked-label">Sem atendimento</div>':''}</th>`;
+  html+=`<tr class="${(dow===0||dow===6)?'blocked':''}"><th class="day-col">${String(date.getDate()).padStart(2,'0')}<br><small>${weekdays[dow].slice(0,3)}</small>${holiday?`<div class="blocked-label">${esc(holiday.name)}</div>`:''}${blocked&&!holiday?'<div class="blocked-label">Sem atendimento</div>':''}</th>`;
   for(const r of resources){
    for(const period of ['Manhã','Tarde']){
-    if(blocked){html+='<td class="slot"><span class="blocked-label">—</span></td>';continue}
+    if(isBlocked(date,r.id)){html+='<td class="slot"><span class="blocked-label">—</span></td>';continue}
     const entries=planEntries.filter(e=>(e.start_date||e.service_date)<=key&&(e.end_date||e.service_date)>=key&&e.team_id===r.id&&(e.period==='Dia Todo'||e.period===period)&&e.status!=='Cancelado');
     const rotation=(ROTATION_DAYS[r.name]??null)===dow?'<div style="font-size:10px;color:#9a6a00;font-weight:bold">↻</div>':'';
     html+=`<td class="slot">${rotation}${entries.map(e=>{
@@ -1589,12 +1606,13 @@ async function loadPlanning(){
  let rangeStart,rangeEnd;
  if(planningViewMode==='week'){const monday=new Date(planMonth);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));rangeStart=dateKey(monday);rangeEnd=dateKey(addDays(monday,6));}
  else{rangeStart=`${planMonth.getFullYear()}-${String(planMonth.getMonth()+1).padStart(2,'0')}-01`;rangeEnd=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth()+1,0));}
- const [p,h,t,c,a]=await Promise.all([
+ const [p,h,t,c,a,x]=await Promise.all([
   db.from('planning_entries').select('id,contract_id,asteca_card_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name)),asteca_cards(client_name,trello_url)').neq('status','Cancelado').lte('start_date',rangeEnd).gte('end_date',rangeStart).order('start_date'),
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
   db.from('contracts').select('id,client_id,contract_number,clients(name)').order('contract_number'),
-  db.from('asteca_cards').select('id,client_name,manager,stage,scheduled_date,trello_url').eq('is_active',true).order('client_name')
+  db.from('asteca_cards').select('id,client_name,manager,stage,scheduled_date,trello_url').eq('is_active',true).order('client_name'),
+  db.from('business_holiday_team_exceptions').select('holiday_date,team_id')
  ]);
  if(p.error){$('planningMsg').textContent='Erro ao carregar agendamentos: '+p.error.message;planEntries=[];}
  else{planEntries=p.data||[];$('planningMsg').textContent=`${planEntries.length} agendamento(s) ativo(s) neste período.`;}
@@ -1602,7 +1620,8 @@ async function loadPlanning(){
  if(t.error){planTeams=[];$('planningMsg').textContent+=' · Erro ao carregar equipes: '+t.error.message;}else planTeams=t.data||[];
  if(c.error){planContracts=[];$('planningMsg').textContent+=' · Erro ao carregar contratos: '+c.error.message;}else planContracts=c.data||[];
  if(a.error){planAstecaCards=[];$('planningMsg').textContent+=' · Erro ao carregar Asteca: '+a.error.message;}else planAstecaCards=a.data||[];
- populatePlanResources();renderPlanning();
+ if(x.error){holidayTeamExceptions=[];$('planningMsg').textContent+=' · Exceções de recesso indisponíveis: '+x.error.message;}else holidayTeamExceptions=x.data||[];
+ populatePlanResources();$('exceptionTeam').innerHTML=planTeams.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');renderPlanning();
 }
 function resetPlanningForm(){
  $('planningForm').reset();$('planId').value='';
@@ -1638,12 +1657,12 @@ $('planningForm').addEventListener('submit',async e=>{
  if(!start||!end)return;
  if(start<'2026-12-01'||end<'2026-12-01'){$('planFormMsg').textContent='O calendário começa em dezembro de 2026.';return}
  if(end<start){$('planFormMsg').textContent='A data final não pode ser anterior à data inicial.';return}
- const businessDays=businessDaysInRange(start,end);
+ const businessDays=businessDaysInRange(start,end,$('planResource').value);
  if(!businessDays){$('planFormMsg').textContent='O intervalo não contém nenhum dia útil disponível para atendimento.';return}
  const selectedClient=$('planContract').value;const isAsteca=selectedClient.startsWith('asteca:');const payload={service_date:start,start_date:start,end_date:end,team_id:$('planResource').value,contract_id:isAsteca?null:selectedClient,asteca_card_id:isAsteca?selectedClient.slice(7):null,period:$('planPeriod').value,service_type:$('planService').value,notes:$('planNotes').value.trim()||null,status:$('planStatus').value,confirmed:$('planStatus').value==='Confirmado'};
  try{
   const conflict=await findPlanningConflict(payload,id);
-  if(conflict){const who=conflict.asteca_cards?.client_name||conflict.contracts?.clients?.name||'outro atendimento';const dates=`${formatDate(conflict.start_date||conflict.service_date)} a ${formatDate(conflict.end_date||conflict.service_date)}`;$('planFormMsg').textContent=`Conflito: esta equipe já está reservada para ${who} (${dates}, ${conflict.period}). Escolha outra equipe, período ou data.`;return}
+  if(conflict){const who=conflict.asteca_cards?.client_name||conflict.contracts?.clients?.name||'outro atendimento';const dates=`${formatDate(conflict.start_date||conflict.service_date)} a ${formatDate(conflict.end_date||conflict.service_date)}`;$('planFormMsg').textContent=`Limite atingido: esta equipe já possui 2 atendimentos neste período, incluindo ${who} (${dates}, ${conflict.period}). O máximo é 2 pela manhã e 2 à tarde.`;return}
  }catch(err){$('planFormMsg').textContent=err.message;return}
  const result=id?await db.from('planning_entries').update(payload).eq('id',id):await db.from('planning_entries').insert(payload);
  if(result.error){$('planFormMsg').textContent='Erro ao salvar: '+result.error.message+' · Confira se o script SQL de atualização foi executado.';return}
@@ -1657,6 +1676,15 @@ $('nextMonth').addEventListener('click',()=>{planMonth=planningViewMode==='week'
 $('viewMonth').addEventListener('click',()=>{planningViewMode='month';loadPlanning();});
 $('viewWeek').addEventListener('click',()=>{planningViewMode='week';loadPlanning();});
 // Navegação centralizada em showMainView para evitar eventos concorrentes.
+$('holidayExceptionForm').addEventListener('submit',async e=>{
+ e.preventDefault();const start=$('exceptionStart').value,end=$('exceptionEnd').value,teamId=$('exceptionTeam').value;
+ if(end<start){$('holidayExceptionMsg').textContent='A data final não pode ser anterior à inicial.';return}
+ const dates=[];for(let d=parseLocalDate(start);d<=parseLocalDate(end);d=addDays(d,1)){if(holidayFor(d))dates.push({holiday_date:dateKey(d),team_id:teamId});}
+ if(!dates.length){$('holidayExceptionMsg').textContent='Não há recesso ou feriado cadastrado nesse intervalo.';return}
+ const {error}=await db.from('business_holiday_team_exceptions').upsert(dates,{onConflict:'holiday_date,team_id'});
+ if(error){$('holidayExceptionMsg').textContent='Erro ao liberar equipe: '+error.message;return}
+ $('holidayExceptionMsg').textContent=`Equipe liberada em ${dates.length} dia(s).`;$('holidayExceptionForm').reset();await loadPlanning();
+});
 $('holidayForm').addEventListener('submit',async e=>{
  e.preventDefault();const start=$('holidayDate').value,end=$('holidayEndDate').value,name=$('holidayName').value.trim();
  if(end<start){$('holidayMsg').textContent='A data final não pode ser anterior à inicial.';return}
