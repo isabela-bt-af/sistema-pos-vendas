@@ -524,7 +524,7 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
   <form id="stockForm"><input type="hidden" id="stockId"><div class="grid">
    <label>Nome do produto<input id="stockName" required maxlength="150"></label>
    <label>Unidade de medida<select id="stockUnit"><option value="unidade">Unidade</option><option value="caixa">Caixa</option><option value="saco">Saco</option><option value="par">Par</option><option value="pacote">Pacote</option><option value="metro">Metro</option><option value="quilo">Quilo</option><option value="litro">Litro</option></select></label>
-   <label>Quantidade atual<input id="stockQuantity" type="number" min="0" step="1" value="0" required></label>
+   <label>Quantidade atual<input id="stockQuantity" type="number" step="1" value="0" required></label>
    <label>Estoque mínimo<input id="stockMinimum" type="number" min="0" step="1" value="10" required></label>
    <label style="grid-column:1/-1">Observações<textarea id="stockNotes"></textarea></label>
   </div><div class="actions"><button type="submit" class="primary">Salvar produto</button><button type="button" id="cancelStockEdit">Cancelar</button><span id="stockFormMsg" class="muted"></span></div></form>
@@ -1843,7 +1843,7 @@ $('movementForm').addEventListener('submit',async e=>{
  e.preventDefault();const product=stockData.find(x=>String(x.id)===$('movementProduct').value),qty=Number($('movementQuantity').value),type=$('movementType').value;
  if(!product||!Number.isInteger(qty)||qty<=0){$('movementFormMsg').textContent='Selecione um produto e informe uma quantidade inteira válida.';return;}
  const next=type==='ENTRADA'?Number(product.quantity)+qty:Number(product.quantity)-qty;
- if(next<0){$('movementFormMsg').textContent=`Saldo insuficiente. Disponível: ${product.quantity} ${product.unit||''}.`;return;}
+ // Permite saldo negativo; o balanço físico fará o ajuste posterior.
  const payload={product_id:product.id,movement_date:$('movementDate').value,control_type:type,quantity:qty,client_name:$('movementClient').value.trim()||null,team_name:$('movementTeam').value.trim()||null};
  const ins=await db.from(movementTable).insert(payload);if(ins.error){$('movementFormMsg').textContent='Erro ao registrar: '+ins.error.message;return;}
  const upd=await db.from(stockTable).update({quantity:next}).eq('id',product.id);if(upd.error){$('movementFormMsg').textContent='Movimentação registrada, mas houve erro ao atualizar o saldo: '+upd.error.message;await loadMovements();return;}
