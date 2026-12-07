@@ -364,7 +364,7 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
 <label>Senha<input id="password" type="password" autocomplete="current-password" required></label>
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
-<div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted">Cadastro central · acesso compartilhado</div></div>
+<div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted" id="accessSubtitle">Cadastro central · acesso compartilhado</div></div>
 <div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button><button type="button" class="tab" id="showPG">Programa de Gestão</button></div>
 <div id="portfolioView">
 <section class="panel" id="newContractPanel">
@@ -796,12 +796,30 @@ const SUPABASE_URL='https://ybyvjpopmsmhabdfegtv.supabase.co';
 // Publishable key do projeto. Nunca use Secret/service_role no navegador.
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_JIARICPQCuH5IKrVjUlbpQ_ZHUBYDp5';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let currentUserIsAdilson=false;
+const ADILSON_USER_ID='3993c46f-c32a-4999-94d6-d9d3908ee016';
 let currentOwner='todos',expandedContractId=null;const selectedStages=new Set(['Comercial','Engenharia','Pós-vendas','Montagem','Finalização']);const $=id=>document.getElementById(id);
 $('toggleNewContract').addEventListener('click',()=>{
  const content=$('newContractContent'),isHidden=content.classList.toggle('hidden');
  $('toggleNewContract').textContent=isHidden?'+ Novo cliente e contrato':'− Recolher cadastro';
 });
-function showApp(session){$('login').classList.toggle('hidden',!!session);$('app').classList.toggle('hidden',!session);$('logout').classList.toggle('hidden',!session);if(session)loadContracts()}
+function showApp(session){
+ currentUserIsAdilson=!!(session&&session.user&&session.user.id===ADILSON_USER_ID);
+ $('login').classList.toggle('hidden',!!session);$('app').classList.toggle('hidden',!session);$('logout').classList.toggle('hidden',!session);
+ if(session){
+  const allowed=['showPurchases','showReturns'];
+  document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.toggle('hidden',currentUserIsAdilson&&!allowed.includes(b.id)));
+  if(currentUserIsAdilson){$('accessSubtitle').textContent='Acesso de consulta · Compras Asteca Focco e Devoluções';applyAdilsonReadOnly();showMainView('purchases');}
+  else loadContracts();
+ }
+}
+function applyAdilsonReadOnly(){
+ ['purchaseImportBtn','purchaseNewBtn','returnImportBtn','returnNewBtn'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
+ ['purchaseFormPanel','returnFormPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
+ const style=document.createElement('style');style.id='adilsonReadOnlyStyle';style.textContent='#purchasesView th:last-child,#purchasesView td:last-child,#returnsView th:last-child,#returnsView td:last-child{display:none!important}';
+ if(!document.getElementById(style.id))document.head.appendChild(style);
+}
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function formatDate(value){if(!value)return '—';const d=new Date(value.length===10?value+'T12:00:00':value);return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString('pt-BR')}
 function stageBadge(stage){
@@ -1669,6 +1687,7 @@ $('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEve
 
 let astecaRows=[];
 function showMainView(view){
+ if(currentUserIsAdilson&&!['purchases','returns'].includes(view))view='purchases';
  $('portfolioView').classList.toggle('hidden',view!=='portfolio');
  $('planningView').classList.toggle('hidden',view!=='planning');
  $('astecaView').classList.toggle('hidden',view!=='asteca');
@@ -1984,7 +2003,7 @@ function renderPurchases(){
  $p('pReturnSummary').innerHTML=`<div class="purchase-breakdown-row"><span>Quantidade</span><strong>${returns.length}</strong></div><div class="purchase-breakdown-row"><span>Valor registrado</span><strong>${brl(returns.reduce((s,r)=>s+Number(r.cost||0),0))}</strong></div>`;
  const term=norm($p('purchaseSearch').value);
  const visible=rows.filter(r=>!term||norm([r.client_name,r.bordero,r.motivo_focco,r.motivo_real,r.item].join(' ')).includes(term)).sort((a,b)=>(b.purchase_date||'').localeCompare(a.purchase_date||''));
- $p('purchaseRows').innerHTML=visible.length?visible.map(r=>{let c=classification(r.motivo_real),chip=c==='Custo Bontempo'?'cost':c==='Sem impacto'?'nocost':'unknown',buyerClass=norm(r.buyer)==='GABRIELE'?'gabriele':norm(r.buyer)==='VITORIA'?'vitoria':'',reasonClass=reasonColor(r.motivo_real);return `<tr><td>${dateFmt(r.purchase_date)}</td><td>${esc(r.client_name)}</td><td>${buyerClass?`<span class="purchase-buyer-chip ${buyerClass}">${esc(r.buyer)}</span>`:esc(r.buyer)}</td><td>${esc(r.bordero)}</td><td>${brl(r.cost)}</td><td style="white-space:pre-line">${esc(r.item)}</td><td>${esc(r.motivo_focco)}</td><td>${esc(r.financial_responsible)}</td><td><span class="purchase-reason-chip ${reasonClass}">${esc(r.motivo_real||'Não classificado')}</span></td><td style="white-space:pre-line;min-width:240px;max-width:360px">${esc(r.reason_report||'—')}</td><td><span class="purchase-chip ${chip}">${c}</span></td><td><button type="button" data-pedit="${r.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="12">Nenhum registro encontrado.</td></tr>';
+ $p('purchaseRows').innerHTML=visible.length?visible.map(r=>{let c=classification(r.motivo_real),chip=c==='Custo Bontempo'?'cost':c==='Sem impacto'?'nocost':'unknown',buyerClass=norm(r.buyer)==='GABRIELE'?'gabriele':norm(r.buyer)==='VITORIA'?'vitoria':'',reasonClass=reasonColor(r.motivo_real);return `<tr><td>${dateFmt(r.purchase_date)}</td><td>${esc(r.client_name)}</td><td>${buyerClass?`<span class="purchase-buyer-chip ${buyerClass}">${esc(r.buyer)}</span>`:esc(r.buyer)}</td><td>${esc(r.bordero)}</td><td>${brl(r.cost)}</td><td style="white-space:pre-line">${esc(r.item)}</td><td>${esc(r.motivo_focco)}</td><td>${esc(r.financial_responsible)}</td><td><span class="purchase-reason-chip ${reasonClass}">${esc(r.motivo_real||'Não classificado')}</span></td><td style="white-space:pre-line;min-width:240px;max-width:360px">${esc(r.reason_report||'—')}</td><td><span class="purchase-chip ${chip}">${c}</span></td><td>${currentUserIsAdilson?'':`<button type="button" data-pedit="${r.id}">Editar</button>`}</td></tr>`}).join(''):'<tr><td colspan="12">Nenhum registro encontrado.</td></tr>';
 }
 async function loadPurchases(){
  $p('purchaseMsg').textContent='Carregando registros...';
@@ -2039,7 +2058,7 @@ function renderReturns(){
   return (!q||searchable.includes(q))&&(!st||returnStatusNorm(x.return_status)===st)&&(!pd||returnNorm(x.paid_by_factory)===pd)&&(!ow||returnNorm(x.return_owner)===ow);
  });
  $r('rTotal').textContent=returnData.length;$r('rPending').textContent=returnData.filter(x=>!x.return_status||!/coletada|conclu/i.test(x.return_status)).length;$r('rDone').textContent=returnData.filter(x=>/coletada|conclu/i.test(x.return_status||'')).length;$r('rPaid').textContent=returnData.filter(x=>returnNorm(x.paid_by_factory)==='pago').length;
- $r('returnRows').innerHTML=list.length?list.map(x=>{const reason=returnNorm(x.reason),owner=returnNorm(x.return_owner),status=returnStatusNorm(x.return_status),paid=returnNorm(x.paid_by_factory);const rc=reason.includes('garantia')?'return-reason-warranty':reason.includes('fabrica')?'return-reason-factory':reason.includes('avaria')?'return-reason-damage':'';const oc=owner==='gabriele'?'return-owner-gabriele':owner==='vitoria'?'return-owner-vitoria':owner==='isabela'?'return-owner-isabela':'';const sc=/coletada|conclu/.test(status)?'return-status-done':!status||/pendente/.test(status)?'return-status-pending':'return-status-other';const pc=paid==='pago'?'return-paid-yes':paid==='pendente'?'return-paid-no':'';return `<tr><td><span class="return-chip ${rc}">${retEsc(x.reason||'—')}</span></td><td><strong>${retEsc(x.client_name)}</strong></td><td style="white-space:pre-line">${retEsc(x.item)}</td><td>${retDate(x.purchase_date_focco)}</td><td>${retEsc(x.bordero||'—')}</td><td>${retDate(x.expected_item_date)}</td><td><span class="return-chip ${oc}">${retEsc(x.return_owner||'—')}</span></td><td><span class="return-chip ${sc}">${retEsc(x.return_status||'—')}</span></td><td>${retEsc(x.nf||'—')}</td><td>${retDate(x.return_date)}</td><td>${retEsc(x.email_confirmation||'—')}</td><td style="white-space:pre-line;min-width:250px">${retEsc(x.notes||'—')}</td><td><span class="return-chip ${pc}">${retEsc(x.paid_by_factory||'—')}</span></td><td><button type="button" data-ret-edit="${x.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="14">Nenhum registro encontrado.</td></tr>';
+ $r('returnRows').innerHTML=list.length?list.map(x=>{const reason=returnNorm(x.reason),owner=returnNorm(x.return_owner),status=returnStatusNorm(x.return_status),paid=returnNorm(x.paid_by_factory);const rc=reason.includes('garantia')?'return-reason-warranty':reason.includes('fabrica')?'return-reason-factory':reason.includes('avaria')?'return-reason-damage':'';const oc=owner==='gabriele'?'return-owner-gabriele':owner==='vitoria'?'return-owner-vitoria':owner==='isabela'?'return-owner-isabela':'';const sc=/coletada|conclu/.test(status)?'return-status-done':!status||/pendente/.test(status)?'return-status-pending':'return-status-other';const pc=paid==='pago'?'return-paid-yes':paid==='pendente'?'return-paid-no':'';return `<tr><td><span class="return-chip ${rc}">${retEsc(x.reason||'—')}</span></td><td><strong>${retEsc(x.client_name)}</strong></td><td style="white-space:pre-line">${retEsc(x.item)}</td><td>${retDate(x.purchase_date_focco)}</td><td>${retEsc(x.bordero||'—')}</td><td>${retDate(x.expected_item_date)}</td><td><span class="return-chip ${oc}">${retEsc(x.return_owner||'—')}</span></td><td><span class="return-chip ${sc}">${retEsc(x.return_status||'—')}</span></td><td>${retEsc(x.nf||'—')}</td><td>${retDate(x.return_date)}</td><td>${retEsc(x.email_confirmation||'—')}</td><td style="white-space:pre-line;min-width:250px">${retEsc(x.notes||'—')}</td><td><span class="return-chip ${pc}">${retEsc(x.paid_by_factory||'—')}</span></td><td>${currentUserIsAdilson?'':`<button type="button" data-ret-edit="${x.id}">Editar</button>`}</td></tr>`}).join(''):'<tr><td colspan="14">Nenhum registro encontrado.</td></tr>';
  $r('returnMsg').textContent=list.length+' registro(s) exibido(s).';
 }
 function resetReturn(){ $r('returnForm').reset();$r('returnId').value='';$r('returnFormTitle').textContent='Nova devolução';$r('returnFormPanel').classList.remove('hidden');$r('returnFormPanel').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -2051,6 +2070,16 @@ $r('returnForm').addEventListener('submit',async e=>{e.preventDefault();$r('retu
 $r('returnImportBtn').addEventListener('click',()=>$r('returnFile').click());
 $r('returnFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);const head=lines.shift().split(';').map(x=>x.replace(/^"|"$/g,''));const keys=['reason','client_name','item','purchase_date_focco','bordero','expected_item_date','return_owner','return_status','nf','return_date','email_confirmation','notes','paid_by_factory','import_key'];let n=0;for(const line of lines){const vals=line.split(';').map(x=>x.replace(/^\"|\"$/g,''));const row={};keys.forEach((k,i)=>row[k]=vals[i]||null);['purchase_date_focco','expected_item_date','return_date'].forEach(k=>{if(row[k]&&/^\d{2}\/\d{2}\/\d{4}$/.test(row[k])){let [d,m,y]=row[k].split('/');row[k]=`${y}-${m}-${d}`}});if(row.client_name){const {error}=await db.from(returnTable).upsert(row,{onConflict:'import_key'});if(!error)n++}}$r('returnMsg').textContent=`Importação concluída: ${n} registro(s) processado(s).`;await loadReturns();e.target.value='';});
 
+
+// Perfil de consulta: bloqueia ações de escrita no navegador para o usuário Adilson.
+document.addEventListener('click',e=>{
+ if(!currentUserIsAdilson)return;
+ const target=e.target.closest('#purchaseImportBtn,#purchaseNewBtn,[data-pedit],#returnImportBtn,#returnNewBtn,[data-ret-edit]');
+ if(target){e.preventDefault();e.stopImmediatePropagation();}
+},true);
+document.addEventListener('submit',e=>{
+ if(currentUserIsAdilson&&['purchaseForm','returnForm'].includes(e.target.id)){e.preventDefault();e.stopImmediatePropagation();}
+},true);
 
 </script>
 
