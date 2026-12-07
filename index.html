@@ -797,14 +797,23 @@ const SUPABASE_URL='https://ybyvjpopmsmhabdfegtv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_JIARICPQCuH5IKrVjUlbpQ_ZHUBYDp5';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUserIsAdilson=false;
+let currentUserId=null;
+let currentUserPortfolioOwner=null;
 const ADILSON_USER_ID='3993c46f-c32a-4999-94d6-d9d3908ee016';
+const VITORIA_USER_ID='34e8e98c-a254-49e0-9ea6-bbe867d06aca';
+const GABRIELE_USER_ID='200e9f07-c780-498c-809d-acba9fe1f9aa';
+const ISABELA_ADMIN_USER_ID='0af96b68-9b3a-474e-bd9f-da18a3abd4a0';
 let currentOwner='todos',expandedContractId=null;const selectedStages=new Set(['Comercial','Engenharia','Pós-vendas','Montagem','Finalização']);const $=id=>document.getElementById(id);
 $('toggleNewContract').addEventListener('click',()=>{
  const content=$('newContractContent'),isHidden=content.classList.toggle('hidden');
  $('toggleNewContract').textContent=isHidden?'+ Novo cliente e contrato':'− Recolher cadastro';
 });
 function showApp(session){
- currentUserIsAdilson=!!(session&&session.user&&session.user.id===ADILSON_USER_ID);
+ currentUserId=session?.user?.id||null;
+ currentUserIsAdilson=!!(currentUserId===ADILSON_USER_ID);
+ currentUserPortfolioOwner=currentUserId===VITORIA_USER_ID?'Vitória':currentUserId===GABRIELE_USER_ID?'Gabriele':null;
+ if(currentUserPortfolioOwner)currentOwner=currentUserPortfolioOwner;
+ else if(!session||currentUserId===ISABELA_ADMIN_USER_ID)currentOwner='todos';
  $('login').classList.toggle('hidden',!!session);$('app').classList.toggle('hidden',!session);$('logout').classList.toggle('hidden',!session);
  if(session){
   const allowed=['showPurchases','showReturns'];
@@ -1328,7 +1337,7 @@ for (const order of orders) {
 orderByContractId = new Map();
 for (const order of orders) for (const contract of (order.contracts||[])) orderByContractId.set(String(contract.id), order);
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
-let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage))})).filter(g=>g.orders.length&&(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner)));
+let visibleGroups=[...clientGroups.values()].map(g=>{const hasActiveOrder=g.orders.some(o=>o.stage!=='Finalização');return {...g,hasActiveOrder,orders:g.orders.filter(o=>selectedStages.has(o.stage))};}).filter(g=>g.orders.length&&(currentUserPortfolioOwner?g.orders.some(o=>o.manager===currentUserPortfolioOwner)&&g.hasActiveOrder:(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner))));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
 if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="15">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr>
@@ -1341,7 +1350,7 @@ $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[
 <td>${os.map((o,i)=>`<div class="row-actions" style="padding:4px 0"><button data-edit-contract="${esc(o.contracts[0].id)}">Editar pedido ${i+1}</button></div>`).join('')}</td>
 </tr>`}).join('');
 const visibleOrders=visibleGroups.reduce((n,g)=>n+g.orders.length,0);
-$('listMsg').textContent=`${visibleOrders} pedido(s) · ${visibleGroups.length} cliente(s) único(s) · ${allData.length} contrato(s) preservados no cadastro`;
+$('listMsg').textContent=`${visibleOrders} pedido(s) · ${visibleGroups.length} cliente(s) ativo(s) · ${allData.length} contrato(s) preservados no cadastro${currentUserPortfolioOwner?' · pedidos totalmente em Finalização ocultos da carteira':''}`;
 document.querySelectorAll('[data-edit-contract]').forEach(b=>b.addEventListener('click',()=>editContract(b.dataset.editContract)));
 $('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=selectedStages.has(cb.value));
 }
