@@ -1143,7 +1143,7 @@ async function syncQueueToContracts(){
    if(stages.length>1)addIssue(`${clientName}: mais de uma etapa identificada; etapa preservada`);
    const postSalesCards=details.filter(x=>x.is_post_sales_card===true);
    const owners=[...new Set(postSalesCards.map(x=>validOwner(x.portfolio_owner)).filter(Boolean))];
-   const ownerCanBeSet=postSalesCards.length>0&&owners.length<=1;
+   const ownerCanBeSet=postSalesCards.length>0&&owners.length===1;
    if(postSalesCards.length&&owners.length>1)addIssue(`${clientName}: mais de uma gestora nos cartões de Pós-vendas; gestora preservada`);
    const address=manual.work_address??t.work_address;
    const trelloOffice=t.office_name;
@@ -1499,7 +1499,7 @@ ${next?`<div class="next-date"><strong>Previsão de conclusão:</strong> ${forma
 
 // Módulo Planejamento — intervalos, validação por equipe e histórico
 const ROTATION_DAYS={Osvaldo:4,Pedro:3,Wellington:4,Wilson:2,Caique:5,Freelancer:null,Josimar:3,Marcelo:4};
-let planTeams=[],planContracts=[],planAstecaCards=[],holidayTeamExceptions=[];
+let planTeams=[],planContracts=[],planQueueRows=[],planAstecaCards=[],holidayTeamExceptions=[];
 let planMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),planEntries=[],customHolidays=[];
 const weekdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const serviceClass={'Montagem':'montagem','Assistência':'assistencia','Finalização':'finalizacao','E&R':'er','Entrega de Material':'entrega','Vistoria Pós-Montagem':'vistoria'};
@@ -1539,30 +1539,38 @@ function populatePlanResources(){
  const active=planTeams.filter(t=>t.active!==false).sort((a,b)=>{const ai=order.indexOf(a.name),bi=order.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name)});
  $('planResource').innerHTML=active.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${esc(t.category||'')}</option>`).join('');
  const contracts=planContracts.filter(c=>c.contract_number);
- const clientKey=c=>String(c.clients?.name||'Cliente sem nome').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
- const groupedTokens=new Map();
- contracts.forEach(c=>{
-  const number=String(c.contract_number).trim();
-  if(number.includes('|')){
-   const key=clientKey(c),tokens=number.split('|').map(x=>x.trim()).filter(Boolean);
-   if(!groupedTokens.has(key))groupedTokens.set(key,new Set());
-   tokens.forEach(token=>groupedTokens.get(key).add(token));
+ const normPlan=v=>String(v??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
+ const planTokens=v=>new Set(String(v??'').split(/[|;,/]+/).map(x=>normPlan(x)).filter(Boolean));
+ const represented=new Set(),archivedIds=new Set(),choices=[];
+ for(const q of (planQueueRows||[])){
+  const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+  const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+  const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
+  const clientName=m.client_name??t.client_name??q.client_name??'';
+  const refs=planTokens(m.contract_references??t.contract_references??q.contract_references??'');
+  if(!normPlan(clientName))continue;
+  if(archived){
+   if(refs.size){
+    const archivedMatches=contracts.filter(c=>normPlan(c.clients?.name)===normPlan(clientName)&&[...planTokens(c.contract_number)].some(token=>refs.has(token)));
+    archivedMatches.forEach(c=>archivedIds.add(String(c.id)));
+   }
+   continue;
   }
- });
- const seen=new Set();
- const visible=contracts.filter(c=>{
-  const number=String(c.contract_number).trim(),key=clientKey(c);
-  if(!number.includes('|')&&groupedTokens.get(key)?.has(number))return false;
-  const unique=key+'::'+number.toLocaleLowerCase('pt-BR');
-  if(seen.has(unique))return false;
-  seen.add(unique);return true;
- }).sort((a,b)=>{
-  const byClient=String(a.clients?.name||'Cliente sem nome').localeCompare(String(b.clients?.name||'Cliente sem nome'),'pt-BR',{sensitivity:'base'});
-  return byClient||String(a.contract_number).localeCompare(String(b.contract_number),'pt-BR',{numeric:true,sensitivity:'base'});
- });
+  const matched=contracts.filter(c=>normPlan(c.clients?.name)===normPlan(clientName)&&[...planTokens(c.contract_number)].some(token=>refs.has(token)));
+  if(!refs.size||!matched.length)continue;
+  matched.forEach(c=>represented.add(String(c.id)));
+  const first=matched[0];
+  const numbers=[...new Set(matched.flatMap(c=>String(c.contract_number??'').split(/[|;,/]+/).map(x=>x.trim()).filter(Boolean)))];
+  choices.push({id:first.id,client:first.clients?.name||clientName,label:numbers.join(' | ')||String(first.contract_number)});
+ }
+ for(const c of contracts){
+  if(represented.has(String(c.id))||archivedIds.has(String(c.id)))continue;
+  choices.push({id:c.id,client:c.clients?.name||'Cliente sem nome',label:String(c.contract_number)});
+ }
+ choices.sort((a,b)=>String(a.client).localeCompare(String(b.client),'pt-BR',{sensitivity:'base'})||String(a.label).localeCompare(String(b.label),'pt-BR',{numeric:true,sensitivity:'base'}));
  const groups=new Map();
- visible.forEach(c=>{const name=c.clients?.name||'Cliente sem nome';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(c)});
- $('planContract').innerHTML='<option value="">Selecione o cliente, contrato ou atendimento</option><optgroup label="Atendimentos internos · sem cliente/contrato"><option value="internal">Atendimento interno</option></optgroup>'+Array.from(groups,([name,items])=>`<optgroup label="Carteira · ${esc(name)}">${items.map(c=>`<option value="${esc(c.id)}">Contrato ${esc(c.contract_number)}</option>`).join('')}</optgroup>`).join('')+(planAstecaCards.length?`<optgroup label="Asteca · Assistências">${planAstecaCards.map(a=>`<option value="asteca:${esc(a.id)}">${esc(a.client_name)} · ${esc(a.manager||'')}</option>`).join('')}</optgroup>`:'');
+ choices.forEach(c=>{if(!groups.has(c.client))groups.set(c.client,[]);groups.get(c.client).push(c)});
+ $('planContract').innerHTML='<option value="">Selecione o cliente, contrato ou atendimento</option><optgroup label="Atendimentos internos · sem cliente/contrato"><option value="internal">Atendimento interno</option></optgroup>'+Array.from(groups,([name,items])=>`<optgroup label="Carteira · ${esc(name)}">${items.map(c=>`<option value="${esc(c.id)}">Contrato ${esc(c.label)}</option>`).join('')}</optgroup>`).join('')+(planAstecaCards.length?`<optgroup label="Asteca · Assistências">${planAstecaCards.map(a=>`<option value="asteca:${esc(a.id)}">${esc(a.client_name)} · ${esc(a.manager||'')}</option>`).join('')}</optgroup>`:'');
 }
 function isInternalPlanningEntry(e){return !e.contract_id&&!e.asteca_card_id&&String(e.service_type||'')==='Atendimento Interno';}
 function internalPlanningLabel(e){const m=String(e.notes||'').match(/^Solicitante\/local interno: ([^\n|]+)/i);return m?m[1].trim():'Atendimento interno';}
@@ -1666,11 +1674,12 @@ async function loadPlanning(){
  $('planningMsg').textContent='Carregando planejamento...';
  let rangeStart,rangeEnd;
  rangeStart=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));rangeEnd=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth()+1,0));
- const [p,h,t,c,a,x]=await Promise.all([
+ const [p,h,t,c,q,a,x]=await Promise.all([
   db.from('planning_entries').select('id,contract_id,asteca_card_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name)),asteca_cards(client_name,trello_url)').neq('status','Cancelado').lte('start_date',rangeEnd).gte('end_date',rangeStart).order('start_date'),
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
   db.from('contracts').select('id,client_id,contract_number,clients(name)').order('contract_number'),
+  db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data').order('updated_at',{ascending:false}),
   db.from('asteca_cards').select('id,client_name,manager,stage,scheduled_date,trello_url').eq('is_active',true).order('client_name'),
   db.from('business_holiday_team_exceptions').select('holiday_date,team_id')
  ]);
@@ -1679,6 +1688,7 @@ async function loadPlanning(){
  if(h.error){customHolidays=[];$('holidayMsg').textContent='Erro ao carregar recessos: '+h.error.message;}else customHolidays=(h.data||[]).filter(x=>x.source==='Cadastro manual - recesso/bloqueio da loja'||x.scope==='Municipal').map(x=>({date:x.holiday_date,name:x.name,id:x.id}));
  if(t.error){planTeams=[];$('planningMsg').textContent+=' · Erro ao carregar equipes: '+t.error.message;}else planTeams=t.data||[];
  if(c.error){planContracts=[];$('planningMsg').textContent+=' · Erro ao carregar contratos: '+c.error.message;}else planContracts=c.data||[];
+ if(q.error){planQueueRows=[];$('planningMsg').textContent+=' · Não foi possível filtrar pedidos arquivados no seletor: '+q.error.message;}else planQueueRows=q.data||[];
  if(a.error){planAstecaCards=[];$('planningMsg').textContent+=' · Erro ao carregar Asteca: '+a.error.message;}else planAstecaCards=a.data||[];
  if(x.error){holidayTeamExceptions=[];$('planningMsg').textContent+=' · Exceções de recesso indisponíveis: '+x.error.message;}else holidayTeamExceptions=x.data||[];
  populatePlanResources();$('exceptionTeam').innerHTML=planTeams.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');renderPlanning();renderHolidayManager();
