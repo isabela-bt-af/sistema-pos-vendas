@@ -1319,18 +1319,24 @@ const finalizedBoardIds=new Set();
 // Procura o nome do quadro em toda a estrutura recebida, pois o metadado
 // pode estar aninhado e findTrelloSourceMeta pode retornar outro quadro primeiro.
 function hasFinalizedBoardMeta(value,depth=0){
- if(!value||depth>7)return false;
+ if(!value||depth>8)return false;
  if(typeof value==='string'){
+  const normalized=value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+  if(normalized.includes('clientes finalizados'))return true;
   try{return hasFinalizedBoardMeta(JSON.parse(value),depth+1)}catch(_){return false}
  }
  if(Array.isArray(value))return value.some(item=>hasFinalizedBoardMeta(item,depth+1));
  if(typeof value!=='object')return false;
- for(const key of ['source_board_name','board_name','boardName']){
-  if(normalizedText(value[key])==='clientes finalizados')return true;
+ // O nome pode aparecer em campos diretos ou em objetos board/source_board.
+ for(const [key,child] of Object.entries(value)){
+  const k=String(key).toLocaleLowerCase('pt-BR');
+  if(['source_board_name','board_name','boardname','name'].includes(k)&&typeof child==='string'){
+   const n=child.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+   if(n.includes('clientes finalizados'))return true;
+  }
+  if(hasFinalizedBoardMeta(child,depth+1))return true;
  }
- if(value.board&&typeof value.board==='object'&&normalizedText(value.board.name)==='clientes finalizados')return true;
- if(value.finalized_board&&typeof value.finalized_board==='object')return true;
- return Object.values(value).some(item=>hasFinalizedBoardMeta(item,depth+1));
+ return false;
 }
 for(const q of (queueRows||[])){
  const extracted=parseJsonObject(q.extracted_data);
@@ -1352,7 +1358,7 @@ for(const q of (queueRows||[])){
  const finalizedMeta=parseJsonObject(extracted.finalized_board);
  const meta=findTrelloSourceMeta(extracted);
  const boardName=normalizedText(finalizedMeta.name||meta.source_board_name||extracted.source_board_name||extracted.board_name||'');
- const isFinalizedBoard=boardName==='clientes finalizados'||hasFinalizedBoardMeta(extracted)||!!finalizedMeta.id;
+ const isFinalizedBoard=boardName==='clientes finalizados'||hasFinalizedBoardMeta(extracted);
  const boardId=finalizedMeta.id||meta.source_board_id||extracted.source_board_id||null;
  if(isFinalizedBoard&&boardId)finalizedBoardIds.add(String(boardId));
  if(isFinalizedBoard){
@@ -1360,12 +1366,17 @@ for(const q of (queueRows||[])){
   const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
   const clientName=normalizedText(m.client_name??t.client_name??q.client_name??'');
   const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
-  for(const c of allData){
-   if(clientName&&normalizedText(c.clients?.name)!==clientName)continue;
+  const clientMatches=allData.filter(c=>!clientName||normalizedText(c.clients?.name)===clientName);
+  let matchedByReference=false;
+  for(const c of clientMatches){
    const full=normalizedText(c.contract_number);
    const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
-   if(refs.has(full)||parts.some(part=>refs.has(part)))finalizedContractIds.add(String(c.id));
+   if(refs.has(full)||parts.some(part=>refs.has(part))){
+    finalizedContractIds.add(String(c.id));matchedByReference=true;
+   }
   }
+  // Sem número no payload? Só exclui por cliente quando existe um único contrato correspondente.
+  if(!matchedByReference&&!refs.size&&clientMatches.length===1)finalizedContractIds.add(String(clientMatches[0].id));
   continue;
  }
  if(boardName!=='clientes finalizados')continue;
