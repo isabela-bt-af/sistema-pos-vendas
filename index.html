@@ -410,7 +410,7 @@ main{margin:14px auto;padding:0 18px}
   height:auto!important;
   min-height:42px!important;
   padding:2px 3px!important;
-  vertical-align:top!important;
+  vertical-align:middle!important;
 }
 .planning-grid tbody tr:not(.blocked) td.slot{height:42px!important}
 .planning-grid .plan-item{
@@ -419,8 +419,10 @@ main{margin:14px auto;padding:0 18px}
   margin:2px 0!important;
   padding:3px 4px!important;
   justify-content:flex-start!important;
-  text-align:left!important;
-  border-radius:4px!important;
+  text-align:center!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:5px!important;
   font-size:9px!important;
   line-height:1.15!important;
 }
@@ -433,9 +435,10 @@ main{margin:14px auto;padding:0 18px}
   font-weight:600!important;
   line-height:1.15!important;
   max-height:2.3em!important;
-  text-align:left!important;
+  text-align:center!important;
   -webkit-line-clamp:2!important;
 }
+.planning-grid .plan-item{width:calc(100% - 4px)!important;margin:3px auto!important}
 .planning-grid .rotation{font-size:9px!important;margin:1px 0!important}
 .planning-grid tr.blocked td{height:25px!important;min-height:25px!important}
 .planning-grid .plan-hover-details{font-size:10px!important;line-height:1.4!important}
