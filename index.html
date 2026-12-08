@@ -1540,7 +1540,9 @@ function populatePlanResources(){
  $('planResource').innerHTML=active.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${esc(t.category||'')}</option>`).join('');
  const normPlan=v=>String(v??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
  const planTokens=v=>new Set(String(v??'').split(/[|;,/]+/).map(x=>normPlan(x)).filter(Boolean));
- const contracts=planContracts.filter(c=>c.contract_number);
+ // Contratos já em Finalização não devem aparecer no seletor de planejamento,
+ // mesmo quando não possuem vínculo com uma lista do Trello (trello_list_id nulo).
+ const contracts=planContracts.filter(c=>c.contract_number&&String(c.current_stage||'').trim().toLocaleLowerCase('pt-BR')!=='finalização');
  const represented=new Set(),excludedFinalized=new Set(),choices=[];
  for(const q of (planQueueRows||[])){
   const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
