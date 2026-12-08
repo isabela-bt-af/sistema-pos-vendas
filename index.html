@@ -362,6 +362,41 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
 .holiday-management-summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#eef1f4;margin-right:8px;font-weight:700;}
 .holiday-management-panel[open] .holiday-management-summary::before{content:"−";}
 .holiday-management-panel[open] .holiday-management-summary{margin-bottom:14px;}
+
+/* Planejamento: cartões compactos, no estilo calendário do Outlook */
+.planning-grid tbody td.slot{
+  height:auto!important;
+  min-height:42px!important;
+  padding:2px 3px!important;
+  vertical-align:top!important;
+}
+.planning-grid tbody tr:not(.blocked) td.slot{height:42px!important}
+.planning-grid .plan-item{
+  height:auto!important;
+  min-height:34px!important;
+  margin:2px 0!important;
+  padding:3px 4px!important;
+  justify-content:flex-start!important;
+  text-align:left!important;
+  border-radius:4px!important;
+  font-size:9px!important;
+  line-height:1.15!important;
+}
+.planning-grid .plan-item .plan-client-name{
+  display:-webkit-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  font-size:9px!important;
+  font-weight:600!important;
+  line-height:1.15!important;
+  max-height:2.3em!important;
+  text-align:left!important;
+  -webkit-line-clamp:2!important;
+}
+.planning-grid .rotation{font-size:9px!important;margin:1px 0!important}
+.planning-grid tr.blocked td{height:25px!important;min-height:25px!important}
+.planning-grid .plan-hover-details{font-size:10px!important;line-height:1.4!important}
 </style>
 </head>
 <body>
