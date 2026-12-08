@@ -1545,11 +1545,14 @@ function populatePlanResources(){
  for(const q of (planQueueRows||[])){
   const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
   const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+  const listName=String(q.source_list_name??t.source_list_name??t.list_name??t.listName??'').trim().toLocaleLowerCase('pt-BR');
+  const stages=[t.source_list_stage,t.source_list_stage_name,t.list_stage,...details.map(card=>card.stage)].map(v=>String(v??'').trim().toLocaleLowerCase('pt-BR'));
+  const isFinalized=/finaliz/.test(listName)||stages.some(stage=>/finaliz/.test(stage));
   const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
   const clientName=m.client_name??t.client_name??q.client_name??'';
   const refs=planTokens(m.contract_references??t.contract_references??q.contract_references??'');
   if(!normPlan(clientName))continue;
-  if(archived){
+  if(archived||isFinalized){
    if(refs.size){
     const archivedMatches=contracts.filter(c=>normPlan(c.clients?.name)===normPlan(clientName)&&[...planTokens(c.contract_number)].some(token=>refs.has(token)));
     archivedMatches.forEach(c=>archivedIds.add(String(c.id)));
@@ -1567,9 +1570,17 @@ function populatePlanResources(){
   if(represented.has(String(c.id))||archivedIds.has(String(c.id)))continue;
   choices.push({id:c.id,client:c.clients?.name||'Cliente sem nome',label:String(c.contract_number)});
  }
- choices.sort((a,b)=>String(a.client).localeCompare(String(b.client),'pt-BR',{sensitivity:'base'})||String(a.label).localeCompare(String(b.label),'pt-BR',{numeric:true,sensitivity:'base'}));
+ // A fila do Trello pode conter mais de uma linha para o mesmo pedido.
+ // Remove opções repetidas pelo par cliente + conjunto de contratos.
+ const uniqueChoices=new Map();
+ for(const c of choices){
+  const key=normPlan(c.client)+'::'+[...planTokens(c.label)].sort().join('|');
+  if(!uniqueChoices.has(key))uniqueChoices.set(key,c);
+ }
+ const finalChoices=[...uniqueChoices.values()];
+ finalChoices.sort((a,b)=>String(a.client).localeCompare(String(b.client),'pt-BR',{sensitivity:'base'})||String(a.label).localeCompare(String(b.label),'pt-BR',{numeric:true,sensitivity:'base'}));
  const groups=new Map();
- choices.forEach(c=>{if(!groups.has(c.client))groups.set(c.client,[]);groups.get(c.client).push(c)});
+ finalChoices.forEach(c=>{if(!groups.has(c.client))groups.set(c.client,[]);groups.get(c.client).push(c)});
  $('planContract').innerHTML='<option value="">Selecione o cliente, contrato ou atendimento</option><optgroup label="Atendimentos internos · sem cliente/contrato"><option value="internal">Atendimento interno</option></optgroup>'+Array.from(groups,([name,items])=>`<optgroup label="Carteira · ${esc(name)}">${items.map(c=>`<option value="${esc(c.id)}">Contrato ${esc(c.label)}</option>`).join('')}</optgroup>`).join('')+(planAstecaCards.length?`<optgroup label="Asteca · Assistências">${planAstecaCards.map(a=>`<option value="asteca:${esc(a.id)}">${esc(a.client_name)} · ${esc(a.manager||'')}</option>`).join('')}</optgroup>`:'');
 }
 function isInternalPlanningEntry(e){return !e.contract_id&&!e.asteca_card_id&&String(e.service_type||'')==='Atendimento Interno';}
@@ -1679,7 +1690,7 @@ async function loadPlanning(){
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
   db.from('contracts').select('id,client_id,contract_number,clients(name)').order('contract_number'),
-  db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data').order('updated_at',{ascending:false}),
+  db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,source_list_name,extracted_data').order('updated_at',{ascending:false}),
   db.from('asteca_cards').select('id,client_name,manager,stage,scheduled_date,trello_url').eq('is_active',true).order('client_name'),
   db.from('business_holiday_team_exceptions').select('holiday_date,team_id')
  ]);
