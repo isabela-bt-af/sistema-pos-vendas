@@ -377,6 +377,14 @@ main{margin:14px auto;padding:0 18px}
 #newContractPanel{margin-bottom:12px}
 #portfolioView>.panel:not(#newContractPanel){padding:14px}
 #portfolioView>.panel:not(#newContractPanel)>div:first-child h2{font-size:15px}
+#portfolioView .portfolio-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 8px}
+#portfolioView .portfolio-toolbar .tabs{margin:0;flex:0 0 auto}
+#portfolioView .portfolio-quick-filters{display:flex;align-items:flex-end;gap:10px;flex:1 1 520px;justify-content:flex-end}
+#portfolioView .portfolio-quick-filters label{display:flex;flex-direction:column;gap:4px;min-width:190px;max-width:280px;flex:1;font-size:11px;font-weight:600;color:var(--muted)}
+#portfolioView .portfolio-quick-filters input,#portfolioView .portfolio-quick-filters select{height:36px;padding:7px 10px;font-size:12px}
+#portfolioView td strong{font-weight:700}
+@media(max-width:760px){#portfolioView .portfolio-toolbar{align-items:stretch}#portfolioView .portfolio-quick-filters{justify-content:stretch;flex-basis:100%}#portfolioView .portfolio-quick-filters label{max-width:none;min-width:0}}
+@media(max-width:480px){#portfolioView .portfolio-quick-filters{flex-direction:column}#portfolioView .portfolio-quick-filters label{width:100%}}
 #portfolioView .tabs{margin:10px 0;gap:7px}
 #portfolioView .tabs button{padding:8px 11px;font-size:12px}
 #portfolioView .stage-filters{position:static;box-shadow:none;background:#fafafa;padding:8px 10px;margin:8px 0 10px}
@@ -477,9 +485,13 @@ main{margin:14px auto;padding:0 18px}
 
 </section>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
-<div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele <span class="owner-tab-count" id="ownerCountGabriele">—</span></button><button class="tab" data-owner="Vitória">Vitória <span class="owner-tab-count" id="ownerCountVitoria">—</span></button></div>
-<div style="margin:12px 0;max-width:420px"><label for="clientSearch" style="display:block;font-weight:600;margin-bottom:5px">Pesquisar cliente</label><input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off" style="width:100%;box-sizing:border-box"></div>
-<div style="margin:0 0 12px;max-width:420px"><label for="sellerFilter" style="display:block;font-weight:600;margin-bottom:5px">Filtrar por profissional de vendas</label><select id="sellerFilter" style="width:100%;box-sizing:border-box"><option value="todos">Todos os profissionais</option></select></div>
+<div class="portfolio-toolbar">
+ <div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele <span class="owner-tab-count" id="ownerCountGabriele">—</span></button><button class="tab" data-owner="Vitória">Vitória <span class="owner-tab-count" id="ownerCountVitoria">—</span></button></div>
+ <div class="portfolio-quick-filters">
+  <label for="clientSearch">Pesquisar cliente<input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off"></label>
+  <label for="sellerFilter">Profissional de vendas<select id="sellerFilter"><option value="todos">Todos os profissionais</option></select></label>
+ </div>
+</div>
 <div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
 <th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Pendência</th><th>Data de retorno</th><th>Status</th><th>Observações</th><th>Ações</th>
@@ -925,8 +937,7 @@ function daysCount(startDate){
 function daysInPortfolio(startDate){
  const days=daysCount(startDate);
  if(days===null)return '—';
- const cls=days>120?'critical':days>90?'warning':'';
- return `<span class="days-pill ${cls}">${days} dia(s)</span>`;
+ return `<strong>${days} dia(s)</strong>`;
 }
 function trelloListCreatedDate(listId){
  const id=String(listId||'').trim();
