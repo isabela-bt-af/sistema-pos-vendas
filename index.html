@@ -948,7 +948,7 @@ function stageFromListColor(value){
   roxo:'Engenharia',lilas:'Engenharia',lilás:'Engenharia',purple:'Engenharia',violet:'Engenharia',
   amarelo:'Pós-vendas',yellow:'Pós-vendas',gold:'Pós-vendas',
   azul:'Montagem',blue:'Montagem',teal:'Montagem',
-  cinza:'Finalização',grey:'Finalização',gray:'Finalização',silver:'Finalização'
+  verde:'Finalização',green:'Finalização'
  };
  if(aliases[raw])return aliases[raw];
  if(aliases[color])return aliases[color];
@@ -960,7 +960,7 @@ function stageFromListColor(value){
  if(r>g*1.12&&b>g*1.10&&r>125&&b>125)return 'Engenharia';
  if(r>175&&g>145&&b<150&&r-g<100)return 'Pós-vendas';
  if(b>105&&b>r*1.12&&b>g*1.04)return 'Montagem';
- if(Math.max(r,g,b)-Math.min(r,g,b)<28)return 'Finalização';
+ if(g>90&&g>r*1.12&&g>b*1.12)return 'Finalização';
  return null;
 }
 function stageFromListName(value){
@@ -1304,6 +1304,16 @@ if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi poss
 const allData=(data||[]).map(c=>({...c,source_seller:sourceSellerFromQueueRows(queueRows||[],c)}));
 // Só retirar da Carteira quando o cartão estiver no quadro CLIENTES FINALIZADOS.
 // A etapa Finalização continua ativa e deve permanecer visível.
+function isGrayFinalizedColor(value){
+ const raw=String(value??'').trim().toLocaleLowerCase('pt-BR');
+ if(!raw)return false;
+ if(['cinza','gray','grey','silver'].includes(raw))return true;
+ let hex=raw.replace(/^#/,'').replace(/\s+/g,'');
+ if(hex.length===3)hex=hex.split('').map(x=>x+x).join('');
+ if(!/^[0-9a-f]{6}$/.test(hex))return false;
+ const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+ return Math.max(r,g,b)-Math.min(r,g,b)<28;
+}
 const finalizedContractIds=new Set();
 const finalizedBoardIds=new Set();
 // Procura o nome do quadro em toda a estrutura recebida, pois o metadado
@@ -1324,6 +1334,21 @@ function hasFinalizedBoardMeta(value,depth=0){
 }
 for(const q of (queueRows||[])){
  const extracted=parseJsonObject(q.extracted_data);
+ const queueTrello=parseJsonObject(extracted.trello);
+ const cardDetailsForFinalized=Array.isArray(queueTrello.card_stage_details)?queueTrello.card_stage_details:[];
+ const hasGrayFinalizedMarker=isGrayFinalizedColor(queueTrello.source_list_color??queueTrello.list_color??queueTrello.listColor??queueTrello.sourceListColor)
+  ||cardDetailsForFinalized.some(card=>isGrayFinalizedColor(card?.list_color??card?.stage_color??card?.source_list_color??card?.color??card?.list?.color));
+ if(hasGrayFinalizedMarker){
+  if(q.imported_contract_id)finalizedContractIds.add(String(q.imported_contract_id));
+  const grayName=normalizedText(queueTrello.client_name??q.client_name??'');
+  const grayRefs=referenceTokens(queueTrello.contract_references??q.contract_references??[]);
+  for(const c of allData){
+   if(grayName&&normalizedText(c.clients?.name)!==grayName)continue;
+   const full=normalizedText(c.contract_number);
+   const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
+   if(grayRefs.has(full)||parts.some(part=>grayRefs.has(part)))finalizedContractIds.add(String(c.id));
+  }
+ }
  const finalizedMeta=parseJsonObject(extracted.finalized_board);
  const meta=findTrelloSourceMeta(extracted);
  const boardName=normalizedText(finalizedMeta.name||meta.source_board_name||extracted.source_board_name||extracted.board_name||'');
@@ -1374,21 +1399,7 @@ for(const q of (queueRows||[])){
  }
 }
 const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id)&&!finalizedContractIds.has(String(c.id)));
-const dashboardStageByContractId=new Map();
-for(const q of (queueRows||[])){
- const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello);
- const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
- const stage=stageFromTrelloQueue(t,details,q.current_stage);
- if(q.imported_contract_id&&stage){
-  const id=String(q.imported_contract_id);
-  const previous=dashboardStageByContractId.get(id);
-  if(!previous||(stageOrderForDashboard(stage)>stageOrderForDashboard(previous)))dashboardStageByContractId.set(id,stage);
- }
-}
-function stageOrderForDashboard(stage){
- return {'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5}[stage]||0;
-}
-renderDashboard(portfolioData.map(c=>({...c,current_stage:dashboardStageByContractId.get(String(c.id))||c.current_stage})));
+renderDashboard(portfolioData);
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
 // A etapa operacional do Trello é a fonte prioritária. current_stage pode estar
 // desatualizado no contrato, mesmo quando o cartão/lista já foi movido para Finalização.
