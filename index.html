@@ -1306,14 +1306,31 @@ const allData=(data||[]).map(c=>({...c,source_seller:sourceSellerFromQueueRows(q
 // A etapa Finalização continua ativa e deve permanecer visível.
 const finalizedContractIds=new Set();
 const finalizedBoardIds=new Set();
+// Procura o nome do quadro em toda a estrutura recebida, pois o metadado
+// pode estar aninhado e findTrelloSourceMeta pode retornar outro quadro primeiro.
+function hasFinalizedBoardMeta(value,depth=0){
+ if(!value||depth>7)return false;
+ if(typeof value==='string'){
+  try{return hasFinalizedBoardMeta(JSON.parse(value),depth+1)}catch(_){return false}
+ }
+ if(Array.isArray(value))return value.some(item=>hasFinalizedBoardMeta(item,depth+1));
+ if(typeof value!=='object')return false;
+ for(const key of ['source_board_name','board_name','boardName']){
+  if(normalizedText(value[key])==='clientes finalizados')return true;
+ }
+ if(value.board&&typeof value.board==='object'&&normalizedText(value.board.name)==='clientes finalizados')return true;
+ if(value.finalized_board&&typeof value.finalized_board==='object')return true;
+ return Object.values(value).some(item=>hasFinalizedBoardMeta(item,depth+1));
+}
 for(const q of (queueRows||[])){
  const extracted=parseJsonObject(q.extracted_data);
  const finalizedMeta=parseJsonObject(extracted.finalized_board);
  const meta=findTrelloSourceMeta(extracted);
  const boardName=normalizedText(finalizedMeta.name||meta.source_board_name||extracted.source_board_name||extracted.board_name||'');
+ const isFinalizedBoard=boardName==='clientes finalizados'||hasFinalizedBoardMeta(extracted)||!!finalizedMeta.id;
  const boardId=finalizedMeta.id||meta.source_board_id||extracted.source_board_id||null;
- if(boardName==='clientes finalizados'&&boardId)finalizedBoardIds.add(String(boardId));
- if(finalizedMeta.id||boardName==='clientes finalizados'){
+ if(isFinalizedBoard&&boardId)finalizedBoardIds.add(String(boardId));
+ if(isFinalizedBoard){
   if(q.imported_contract_id)finalizedContractIds.add(String(q.imported_contract_id));
   const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
   const clientName=normalizedText(m.client_name??t.client_name??q.client_name??'');
@@ -1357,6 +1374,21 @@ for(const q of (queueRows||[])){
  }
 }
 const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id)&&!finalizedContractIds.has(String(c.id)));
+const dashboardStageByContractId=new Map();
+for(const q of (queueRows||[])){
+ const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello);
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const stage=stageFromTrelloQueue(t,details,q.current_stage);
+ if(q.imported_contract_id&&stage){
+  const id=String(q.imported_contract_id);
+  const previous=dashboardStageByContractId.get(id);
+  if(!previous||(stageOrderForDashboard(stage)>stageOrderForDashboard(previous)))dashboardStageByContractId.set(id,stage);
+ }
+}
+function stageOrderForDashboard(stage){
+ return {'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5}[stage]||0;
+}
+renderDashboard(portfolioData.map(c=>({...c,current_stage:dashboardStageByContractId.get(String(c.id))||c.current_stage})));
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
 // A etapa operacional do Trello é a fonte prioritária. current_stage pode estar
 // desatualizado no contrato, mesmo quando o cartão/lista já foi movido para Finalização.
@@ -1372,28 +1404,6 @@ function stageFromTrelloQueue(t,details,contractStage){
  }
  return validStage(contractStage)||detected[0]||'Comercial';
 }
-// Indicadores e carteira usam a mesma etapa operacional identificada no Trello.
-// Quando um contrato aparece em mais de uma lista/pedido, prevalece a etapa mais avançada.
-const dashboardStageByContractId=new Map();
-for(const q of (queueRows||[])){
- const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
- const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
- const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
- if(archived)continue;
- const name=normalizedText(m.client_name??t.client_name??q.client_name??'');
- const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
- if(!name||!refs.size)continue;
- const stage=stageFromTrelloQueue(t,details,'');
- for(const c of allData){
-  if(normalizedText(c.clients?.name)!==name)continue;
-  const full=normalizedText(c.contract_number);
-  const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
-  if(!(refs.has(full)||parts.some(part=>refs.has(part))))continue;
-  const key=String(c.id),previous=dashboardStageByContractId.get(key);
-  if(!previous||(stageOrder[stage]||0)>(stageOrder[previous]||0))dashboardStageByContractId.set(key,stage);
- }
-}
-renderDashboard(portfolioData.map(c=>({...c,current_stage:dashboardStageByContractId.get(String(c.id))||c.current_stage})));
 // Cada registro da fila representa uma lista/pedido do Trello. Números múltiplos
 // dentro da mesma lista são reunidos no mesmo pedido, sem somar valores repetidos.
 const orders=[];const assigned=new Set(archivedContractIds);
