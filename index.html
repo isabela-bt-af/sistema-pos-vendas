@@ -1340,55 +1340,45 @@ function hasFinalizedBoardMeta(value,depth=0){
 }
 for(const q of (queueRows||[])){
  const extracted=parseJsonObject(q.extracted_data);
- const queueTrello=parseJsonObject(extracted.trello);
- const cardDetailsForFinalized=Array.isArray(queueTrello.card_stage_details)?queueTrello.card_stage_details:[];
- const hasGrayFinalizedMarker=isGrayFinalizedColor(queueTrello.source_list_color??queueTrello.list_color??queueTrello.listColor??queueTrello.sourceListColor)
-  ||cardDetailsForFinalized.some(card=>isGrayFinalizedColor(card?.list_color??card?.stage_color??card?.source_list_color??card?.color??card?.list?.color));
- if(hasGrayFinalizedMarker){
-  if(q.imported_contract_id)finalizedContractIds.add(String(q.imported_contract_id));
-  const grayName=normalizedText(queueTrello.client_name??q.client_name??'');
-  const grayRefs=referenceTokens(queueTrello.contract_references??q.contract_references??[]);
-  for(const c of allData){
-   if(grayName&&normalizedText(c.clients?.name)!==grayName)continue;
-   const full=normalizedText(c.contract_number);
-   const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
-   if(grayRefs.has(full)||parts.some(part=>grayRefs.has(part)))finalizedContractIds.add(String(c.id));
-  }
- }
  const finalizedMeta=parseJsonObject(extracted.finalized_board);
- const meta=findTrelloSourceMeta(extracted);
- const boardName=normalizedText(finalizedMeta.name||meta.source_board_name||extracted.source_board_name||extracted.board_name||'');
+ const boardName=normalizedText(finalizedMeta.name||'');
  const isFinalizedBoard=boardName==='clientes finalizados'||hasFinalizedBoardMeta(extracted);
- const boardId=finalizedMeta.id||meta.source_board_id||extracted.source_board_id||null;
- if(isFinalizedBoard&&boardId)finalizedBoardIds.add(String(boardId));
- if(isFinalizedBoard){
-  if(q.imported_contract_id)finalizedContractIds.add(String(q.imported_contract_id));
-  const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
-  const clientName=normalizedText(m.client_name??t.client_name??q.client_name??'');
-  const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
-  const clientMatches=allData.filter(c=>!clientName||normalizedText(c.clients?.name)===clientName);
-  let matchedByReference=false;
-  for(const c of clientMatches){
-   const full=normalizedText(c.contract_number);
-   const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
-   if(refs.has(full)||parts.some(part=>refs.has(part))){
-    finalizedContractIds.add(String(c.id));matchedByReference=true;
-   }
-  }
-  // Sem número no payload? Só exclui por cliente quando existe um único contrato correspondente.
-  if(!matchedByReference&&!refs.size&&clientMatches.length===1)finalizedContractIds.add(String(clientMatches[0].id));
-  continue;
- }
- if(boardName!=='clientes finalizados')continue;
- if(q.imported_contract_id){finalizedContractIds.add(String(q.imported_contract_id));continue;}
- const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
- const clientName=normalizedText(m.client_name??t.client_name??q.client_name??'');
- const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
- for(const c of allData){
-  if(clientName&&normalizedText(c.clients?.name)!==clientName)continue;
+ if(!isFinalizedBoard)continue;
+
+ const boardId=finalizedMeta.id||null;
+ if(boardId)finalizedBoardIds.add(String(boardId));
+
+ const trello=parseJsonObject(extracted.trello);
+ const manual=parseJsonObject(extracted.manual);
+ const listName=String(finalizedMeta.list_name||q.source_list_name||'');
+ const clientName=normalizedText(manual.client_name||trello.client_name||q.client_name||listName);
+ const refs=referenceTokens(manual.contract_references||trello.contract_references||q.contract_references||listName);
+
+ // Primeiro associa por nome do cliente + número(s) do contrato da lista finalizada.
+ const clientMatches=allData.filter(c=>!clientName||normalizedText(c.clients?.name)===clientName);
+ let matchedByReference=false;
+ for(const c of clientMatches){
   const full=normalizedText(c.contract_number);
   const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
-  if(refs.has(full)||parts.some(part=>refs.has(part)))finalizedContractIds.add(String(c.id));
+  if(refs.has(full)||parts.some(part=>refs.has(part))){
+   finalizedContractIds.add(String(c.id));
+   matchedByReference=true;
+  }
+ }
+
+ // Usa o ID importado somente se ele também corresponder ao cliente identificado.
+ if(q.imported_contract_id){
+  const imported=allData.find(c=>String(c.id)===String(q.imported_contract_id));
+  if(imported&&(!clientName||normalizedText(imported.clients?.name)===clientName)){
+   const full=normalizedText(imported.contract_number);
+   const parts=String(imported.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
+   if(!refs.size||refs.has(full)||parts.some(part=>refs.has(part)))finalizedContractIds.add(String(imported.id));
+  }
+ }
+
+ // Se a fila não trouxe referência, só usa o nome quando ele aponta para um único contrato.
+ if(!matchedByReference&&!refs.size&&clientMatches.length===1){
+  finalizedContractIds.add(String(clientMatches[0].id));
  }
 }
 for(const c of allData){if(c.trello_board_id&&finalizedBoardIds.has(String(c.trello_board_id)))finalizedContractIds.add(String(c.id));}
