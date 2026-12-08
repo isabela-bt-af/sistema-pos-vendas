@@ -448,6 +448,7 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
 <div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele <span class="owner-tab-count" id="ownerCountGabriele">—</span></button><button class="tab" data-owner="Vitória">Vitória <span class="owner-tab-count" id="ownerCountVitoria">—</span></button></div>
 <div style="margin:12px 0;max-width:420px"><label for="clientSearch" style="display:block;font-weight:600;margin-bottom:5px">Pesquisar cliente</label><input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off" style="width:100%;box-sizing:border-box"></div>
+<div style="margin:0 0 12px;max-width:420px"><label for="sellerFilter" style="display:block;font-weight:600;margin-bottom:5px">Filtrar por profissional de vendas</label><select id="sellerFilter" style="width:100%;box-sizing:border-box"><option value="todos">Todos os profissionais</option></select></div>
 <div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
 <th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Pendência</th><th>Data de retorno</th><th>Status</th><th>Observações</th><th>Ações</th>
@@ -851,7 +852,7 @@ const ADILSON_USER_ID='3993c46f-c32a-4999-94d6-d9d3908ee016';
 const VITORIA_USER_ID='34e8e98c-a254-49e0-9ea6-bbe867d06aca';
 const GABRIELE_USER_ID='200e9f07-c780-498c-809d-acba9fe1f9aa';
 const ISABELA_ADMIN_USER_ID='0af96b68-9b3a-474e-bd9f-da18a3abd4a0';
-let currentOwner='todos',expandedContractId=null;const selectedStages=new Set(['Comercial','Engenharia','Pós-vendas','Montagem','Finalização']);const $=id=>document.getElementById(id);
+let currentOwner='todos',currentSeller='todos',expandedContractId=null;const selectedStages=new Set(['Comercial','Engenharia','Pós-vendas','Montagem','Finalização']);const $=id=>document.getElementById(id);
 $('toggleNewContract').addEventListener('click',()=>{
  const content=$('newContractContent'),isHidden=content.classList.toggle('hidden');
  $('toggleNewContract').textContent=isHidden?'+ Novo cliente e contrato':'− Recolher cadastro';
@@ -1154,7 +1155,7 @@ async function syncQueueToContracts(){
     // Persiste o quadro de origem no próprio contrato. Assim, o vendedor
     // continua identificável após recarregar a página, mesmo se a fila mudar.
     const sourceBoardId=t.source_board_id||extracted.source_board_id||null;
-    if(!c.trello_board_id&&sourceBoardId)contractPatch.trello_board_id=sourceBoardId;
+    if(sourceBoardId&&String(c.trello_board_id||'')!==String(sourceBoardId))contractPatch.trello_board_id=sourceBoardId;
     if(stage)contractPatch.current_stage=stage;
     if(!c.work_address&&address!==null&&address!==undefined&&String(address).trim())contractPatch.work_address=String(address).trim();
     if(!c.office_name&&office)contractPatch.office_name=office;
@@ -1253,11 +1254,11 @@ async function syncTrelloBoards(){
   if(error)throw new Error(error.message||'Falha ao executar a sincronização dos quadros.');
   if(data?.success===false)throw new Error(data.error||'A sincronização não foi concluída.');
   await syncQueueToContracts();
-  $('listMsg').textContent=`Sincronização concluída. Quadros consultados: ${data?.total_boards??8}. ${$('listMsg').textContent}`;
+  $('listMsg').textContent=`Sincronização concluída. Quadros de origem: ${data?.total_boards??8}; listas finalizadas identificadas: ${data?.finalized_lists_matched??0}. ${$('listMsg').textContent}`;
  }catch(err){
   $('listMsg').textContent='Falha ao sincronizar os quadros Trello: '+(err.message||String(err));
  }finally{
-  button.disabled=false;button.textContent='Sincronizar 8 quadros Trello';
+  button.disabled=false;button.textContent='Sincronizar Trello';
  }
 }
 
@@ -1298,9 +1299,46 @@ async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
 const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').order('created_at',{ascending:false});
 if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar os contratos.</td></tr>';$('listMsg').textContent=error.message;return}
-const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name,imported_contract_id').order('updated_at',{ascending:false});
+const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name,imported_contract_id,updated_at').order('updated_at',{ascending:false});
 if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
 const allData=(data||[]).map(c=>({...c,source_seller:sourceSellerFromQueueRows(queueRows||[],c)}));
+// Só retirar da Carteira quando o cartão estiver no quadro CLIENTES FINALIZADOS.
+// A etapa Finalização continua ativa e deve permanecer visível.
+const finalizedContractIds=new Set();
+const finalizedBoardIds=new Set();
+for(const q of (queueRows||[])){
+ const extracted=parseJsonObject(q.extracted_data);
+ const finalizedMeta=parseJsonObject(extracted.finalized_board);
+ const meta=findTrelloSourceMeta(extracted);
+ const boardName=normalizedText(finalizedMeta.name||meta.source_board_name||extracted.source_board_name||extracted.board_name||'');
+ const boardId=finalizedMeta.id||meta.source_board_id||extracted.source_board_id||null;
+ if(boardName==='clientes finalizados'&&boardId)finalizedBoardIds.add(String(boardId));
+ if(finalizedMeta.id||boardName==='clientes finalizados'){
+  if(q.imported_contract_id)finalizedContractIds.add(String(q.imported_contract_id));
+  const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+  const clientName=normalizedText(m.client_name??t.client_name??q.client_name??'');
+  const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
+  for(const c of allData){
+   if(clientName&&normalizedText(c.clients?.name)!==clientName)continue;
+   const full=normalizedText(c.contract_number);
+   const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
+   if(refs.has(full)||parts.some(part=>refs.has(part)))finalizedContractIds.add(String(c.id));
+  }
+  continue;
+ }
+ if(boardName!=='clientes finalizados')continue;
+ if(q.imported_contract_id){finalizedContractIds.add(String(q.imported_contract_id));continue;}
+ const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+ const clientName=normalizedText(m.client_name??t.client_name??q.client_name??'');
+ const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
+ for(const c of allData){
+  if(clientName&&normalizedText(c.clients?.name)!==clientName)continue;
+  const full=normalizedText(c.contract_number);
+  const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
+  if(refs.has(full)||parts.some(part=>refs.has(part)))finalizedContractIds.add(String(c.id));
+ }
+}
+for(const c of allData){if(c.trello_board_id&&finalizedBoardIds.has(String(c.trello_board_id)))finalizedContractIds.add(String(c.id));}
 // Identifica pedidos cuja lista ou todos os cartões de origem foram arquivados.
 // O contrato permanece na tabela contracts; apenas deixa de compor a carteira ativa.
 const archivedContractIds=new Set();
@@ -1318,16 +1356,12 @@ for(const q of (queueRows||[])){
   if(!refs.size||refs.has(full)||parts.some(part=>refs.has(part)))archivedContractIds.add(c.id);
  }
 }
-const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id));
+const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id)&&!finalizedContractIds.has(String(c.id)));
 renderDashboard(portfolioData);
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
 // A etapa operacional do Trello é a fonte prioritária. current_stage pode estar
 // desatualizado no contrato, mesmo quando o cartão/lista já foi movido para Finalização.
-function stageFromTrelloQueue(t,details,contractStage,sourceListName=''){
- // A lista de origem é decisiva: se o pedido estiver em Finalizados,
- // não pode ser reclassificado como ativo por dados antigos do contrato/cartão.
- const listName=normalizedText(sourceListName||t.source_list_name||t.list_name||t.listName||'');
- if(/finaliz/.test(listName))return 'Finalização';
+function stageFromTrelloQueue(t,details,contractStage){
  const direct=validStage(t.source_list_stage)||validStage(t.source_list_stage_name);
  if(direct)return direct;
  const detailStages=(details||[]).map(card=>validStage(card.stage)).filter(Boolean);
@@ -1353,7 +1387,7 @@ for(const q of (queueRows||[])){
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
  const first=matches[0];
- orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.flatMap(c=>contractNumberTokens(c.contract_number)),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:stageFromTrelloQueue(t,details,first.current_stage,q.source_list_name),seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
+ orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.flatMap(c=>contractNumberTokens(c.contract_number)),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:stageFromTrelloQueue(t,details,first.current_stage),seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
 }
 // Consolida os pedidos por identidade do cartão e por sobreposição de números de contrato.
 // Isso resolve casos em que o banco contém: 80301, 348601|80301 e 348601.
@@ -1386,7 +1420,7 @@ for(let i=0;i<orders.length;i++){
  for(const c of (o.contracts||[])){if(!ids.has(String(c.id))){target.contracts.push(c);ids.add(String(c.id));}}
  target.contractNumbers=[...new Set(target.contracts.flatMap(c=>contractNumberTokens(c.contract_number)))];
  target.value=target.value??o.value;target.seller=target.seller||o.seller;target.manager=target.manager||o.manager;
- if(o.stage==='Finalização'||target.stage==='Finalização')target.stage='Finalização';else if((stageOrder[o.stage]||99)<(stageOrder[target.stage]||99))target.stage=o.stage;
+ if((stageOrder[o.stage]||0)>(stageOrder[target.stage]||0))target.stage=o.stage;
  target.trello=target.trello||o.trello;target.office=target.office||o.office;target.inspection=target.inspection||o.inspection;
  target.notes=[...new Set([target.notes,o.notes].filter(Boolean))].join(' · ');
  target.pcp=target.contracts.every(c=>c.pcp_completed);
@@ -1403,8 +1437,13 @@ for (const order of orders) {
 }
 orderByContractId = new Map();
 for (const order of orders) for (const contract of (order.contracts||[])) orderByContractId.set(String(contract.id), order);
+const sellerSelect=$('sellerFilter');
+const sellerOptions=[...new Set(orders.map(o=>String(o.seller||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
+sellerSelect.innerHTML='<option value="todos">Todos os profissionais</option>'+sellerOptions.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
+if(currentSeller!=='todos'&&!sellerOptions.includes(currentSeller))currentSeller='todos';
+sellerSelect.value=currentSeller;
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
-let visibleGroups=[...clientGroups.values()].map(g=>{const hasActiveOrder=g.orders.some(o=>o.stage!=='Finalização');return {...g,hasActiveOrder,orders:g.orders.filter(o=>selectedStages.has(o.stage))};}).filter(g=>g.orders.length&&g.hasActiveOrder&&(currentUserPortfolioOwner?g.orders.some(o=>o.manager===currentUserPortfolioOwner):(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner))));
+let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage)&&(currentSeller==='todos'||String(o.seller||'').trim()===currentSeller))})).filter(g=>g.orders.length&&(currentUserPortfolioOwner?g.orders.some(o=>o.manager===currentUserPortfolioOwner):(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner))));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
 if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="15">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr>
@@ -1417,7 +1456,7 @@ $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[
 <td>${os.map((o,i)=>`<div class="row-actions" style="padding:4px 0"><button data-edit-contract="${esc(o.contracts[0].id)}">Editar pedido ${i+1}</button></div>`).join('')}</td>
 </tr>`}).join('');
 const visibleOrders=visibleGroups.reduce((n,g)=>n+g.orders.length,0);
-$('listMsg').textContent=`${visibleOrders} pedido(s) · ${visibleGroups.length} cliente(s) ativo(s) · ${allData.length} contrato(s) preservados no cadastro${currentUserPortfolioOwner?' · pedidos totalmente em Finalização ocultos da carteira':''}`;
+$('listMsg').textContent=`${visibleOrders} pedido(s) · ${visibleGroups.length} cliente(s) ativo(s) · ${allData.length} contrato(s) preservados no cadastro${currentSeller!=='todos'?' · vendedor: '+esc(currentSeller):''}`;
 document.querySelectorAll('[data-edit-contract]').forEach(b=>b.addEventListener('click',()=>editContract(b.dataset.editContract)));
 $('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=selectedStages.has(cb.value));
 }
@@ -1544,7 +1583,9 @@ function populatePlanResources(){
  $('planResource').innerHTML=active.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${esc(t.category||'')}</option>`).join('');
  const normPlan=v=>String(v??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
  const planTokens=v=>new Set(String(v??'').split(/[|;,/]+/).map(x=>normPlan(x)).filter(Boolean));
- const contracts=planContracts.filter(c=>c.contract_number);
+ // Contratos já em Finalização não devem aparecer no seletor de planejamento,
+ // mesmo quando não possuem vínculo com uma lista do Trello (trello_list_id nulo).
+ const contracts=planContracts.filter(c=>c.contract_number&&String(c.current_stage||'').trim().toLocaleLowerCase('pt-BR')!=='finalização');
  const represented=new Set(),excludedFinalized=new Set(),choices=[];
  for(const q of (planQueueRows||[])){
   const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
@@ -1807,6 +1848,7 @@ const {error}=await db.from('contracts').insert(payload);if(error){$('formMsg').
 $('contractForm').reset();$('formMsg').textContent='Contrato salvo.';loadContracts()});
 document.querySelectorAll('[data-owner]').forEach(b=>b.addEventListener('click',()=>{currentOwner=b.dataset.owner;expandedContractId=null;document.querySelectorAll('[data-owner]').forEach(x=>x.classList.toggle('active',x===b));loadContracts()}));
 $('clientSearch').addEventListener('input',filterPortfolioRows);
+$('sellerFilter').addEventListener('change',()=>{currentSeller=$('sellerFilter').value;loadContracts()});
 $('selectAllStages').addEventListener('click',()=>{['Comercial','Engenharia','Pós-vendas','Montagem','Finalização'].forEach(x=>selectedStages.add(x));$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=true);loadContracts()});
 $('clearStages').addEventListener('click',()=>{selectedStages.clear();$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);loadContracts()});
 $('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.checked)selectedStages.add(cb.value);else selectedStages.delete(cb.value);loadContracts()}));
