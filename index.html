@@ -462,6 +462,9 @@ main{margin:14px auto;padding:0 18px}
 .planning-grid .plan-item{width:calc(100% - 4px)!important;margin:3px auto!important}
 .planning-grid .rotation{font-size:9px!important;margin:1px 0!important}
 .planning-grid tr.blocked td{height:25px!important;min-height:25px!important}
+/* Feriados, recessos e bloqueios: destacar o dia inteiro em cinza sem reduzir a altura das células */
+.planning-grid tr.day-off td{background:#dedede!important;color:#777!important}
+.planning-grid tr.day-off .day-col{background:#c9c9c9!important;color:#666!important}
 .planning-grid .plan-hover-details{font-size:10px!important;line-height:1.4!important}
 </style>
 
@@ -1849,7 +1852,8 @@ function renderPlanning(){
  const todayKey=dateKey(new Date());
  for(const date of dates){
   const key=dateKey(date),isToday=key===todayKey,blocked=isBlocked(date),holiday=holidayFor(date),dow=date.getDay();
-  html+=`<tr class="${(dow===0||dow===6)?'blocked':''} ${isToday?'today-row':''}"><th class="day-col">${String(date.getDate()).padStart(2,'0')}<br><small>${weekdays[dow].slice(0,3)}</small>${isToday?'<div class="today-marker">HOJE</div>':''}${holiday?`<div class="blocked-label">${esc(holiday.name)}</div>`:''}${blocked&&!holiday?'<div class="blocked-label">Sem atendimento</div>':''}</th>`;
+  const dayOff=holiday!==null;
+  html+=`<tr class="${(dow===0||dow===6)?'blocked':''} ${dayOff?'day-off':''} ${isToday?'today-row':''}"><th class="day-col">${String(date.getDate()).padStart(2,'0')}<br><small>${weekdays[dow].slice(0,3)}</small>${isToday?'<div class="today-marker">HOJE</div>':''}${holiday?`<div class="blocked-label">${esc(holiday.name)}</div>`:''}${blocked&&!holiday?'<div class="blocked-label">Sem atendimento</div>':''}</th>`;
   for(const r of resources){
    for(const period of ['Manhã','Tarde']){
     if(isBlocked(date,r.id)){html+='<td class="slot"><span class="blocked-label">—</span></td>';continue}
