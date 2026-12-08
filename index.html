@@ -1232,16 +1232,25 @@ function sourceSellerFromQueueRows(queueRows, contract){
  const contractParts=new Set(contractNumberTokens(contract.contract_number));
  for(const row of (queueRows||[])){
   const extracted=parseJsonObject(row.extracted_data);
-  const meta=findTrelloSourceMeta(extracted);
-  // O vínculo pelo ID do contrato é prioritário.
-  if(row.imported_contract_id&&String(row.imported_contract_id)===String(contract.id)){
-   const seller=sellerFromSourceMeta(meta);if(seller)return seller;
-  }
-  const rowClient=normalizedText(row.client_name||extracted.client_name||extracted.manual?.client_name||extracted.trello?.client_name||'');
-  if(!clientName||rowClient!==clientName)continue;
-  const refs=referenceTokens(row.contract_references||extracted.contract_references||extracted.manual?.contract_references||extracted.trello?.contract_references||[]);
+  const trello=parseJsonObject(extracted.trello);
+  const manual=parseJsonObject(extracted.manual);
+  // Prioriza os metadados explícitos do quadro de origem. A busca recursiva
+  // pode encontrar primeiro metadados de outro cartão/quadro aninhado.
+  const meta={
+   source_board_id:trello.source_board_id||extracted.source_board_id||null,
+   source_board_name:trello.source_board_name||extracted.source_board_name||null,
+   source_seller:trello.source_seller||extracted.source_seller||null
+  };
+  const resolvedMeta=(meta.source_board_id||meta.source_board_name||meta.source_seller)?meta:findTrelloSourceMeta(extracted);
+  const sameImportedId=row.imported_contract_id&&String(row.imported_contract_id)===String(contract.id);
+  const rowClient=normalizedText(row.client_name||manual.client_name||trello.client_name||extracted.client_name||'');
+  const refs=referenceTokens(row.contract_references||manual.contract_references||trello.contract_references||extracted.contract_references||[]);
   const overlaps=[...contractParts].some(part=>refs.has(part));
-  if(overlaps){const seller=sellerFromSourceMeta(meta);if(seller)return seller;}
+  // O ID importado é prioritário, mas não obrigatório: em filas antigas ele
+  // pode apontar para um UUID anterior; nome + referência recompõem o vínculo.
+  if(sameImportedId||(clientName&&rowClient===clientName&&overlaps)){
+   const seller=sellerFromSourceMeta(resolvedMeta);if(seller)return seller;
+  }
  }
  return null;
 }
@@ -1457,9 +1466,11 @@ const tokensOf=o=>new Set((o.contracts||[]).flatMap(c=>contractNumberTokens(c.co
 for(let i=0;i<orders.length;i++){
  const ti=tokensOf(orders[i]),ci=clientOf(orders[i]),cardI=cardOf(orders[i]);
  for(let j=i+1;j<orders.length;j++){
-  if(ci!==clientOf(orders[j]))continue;
   const cardJ=cardOf(orders[j]);
+  // O mesmo cartão e a mesma referência contratual identificam o mesmo
+  // atendimento, mesmo que uma importação tenha criado dois client_id.
   if(cardI&&cardJ&&cardI===cardJ){unite(i,j);continue;}
+  if(ci!==clientOf(orders[j]))continue;
   const tj=tokensOf(orders[j]);
   if([...ti].some(token=>tj.has(token)))unite(i,j);
  }
