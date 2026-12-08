@@ -20,7 +20,18 @@ h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}.muted{color:
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
 .hidden{display:none!important}.error{color:#a12d2d;margin-top:10px;font-size:13px}
 .client-name{display:block;width:100%;text-align:left;text-transform:capitalize;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
-.row-actions{display:flex;gap:6px;white-space:nowrap}
+.row-actions{display:flex;gap:6px;white-space:nowrap;flex-wrap:wrap}
+.chat-pending{color:#9f2929;border-color:#e4b5b5;background:#fff5f5}
+.chat-count{display:inline-block;min-width:18px;padding:2px 5px;border-radius:12px;background:#eee6f5;color:#654b7d;font-size:10px;font-weight:700;margin-left:3px}
+.chat-count.waiting{background:#fce4e4;color:#9f2929}
+.chat-modal{width:min(720px,100%)}
+.chat-thread{display:grid;gap:10px;max-height:48vh;overflow:auto;padding:4px}
+.chat-message{max-width:88%;padding:10px 12px;border-radius:10px;background:#f3f1f5;border:1px solid #e7e1ec}
+.chat-message.mine{margin-left:auto;background:#edf4fb;border-color:#d6e5f4}
+.chat-message small{display:block;color:#777;font-size:10px;margin-top:6px}
+.chat-compose{display:grid;gap:8px;margin-top:14px}
+.update-needed td{background:#fff0f0}
+.update-needed td:first-child{border-left:3px solid #c33}
 .owner-badge{display:inline-block;padding:5px 9px;border-radius:16px;font-size:12px;font-weight:600;white-space:nowrap}
 .owner-gabriele{background:#eee6f5;color:#654b7d;border:1px solid #dfd1ec}
 .owner-vitoria{background:#e5f0fb;color:#285d91;border:1px solid #cbdff3}
@@ -102,12 +113,12 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .obs-cell{min-width:180px;max-width:260px}
  
 .planning-legend{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.planning-legend span{padding:6px 9px;border-radius:6px;font-size:11px}
-.calendar-scroll{height:calc(100vh - 285px);min-height:420px;max-height:calc(100vh - 285px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;position:relative;isolation:isolate}.planning-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;width:calc(58px + var(--resource-count, 8) * 170px);min-width:calc(58px + var(--resource-count, 8) * 170px);font-size:11px}.planning-grid th,.planning-grid td{border-right:1px solid #e4e1dc;border-bottom:1px solid #e4e1dc;padding:4px;text-align:center;vertical-align:top}.planning-grid thead th{position:sticky;background:#f8f7f4;background-clip:padding-box}
+.calendar-scroll{height:calc(100vh - 285px);min-height:420px;max-height:calc(100vh - 285px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;position:relative;isolation:isolate}.planning-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;width:calc(48px + var(--resource-count, 8) * 136px);min-width:calc(48px + var(--resource-count, 8) * 136px);font-size:9px}.planning-grid th,.planning-grid td{border-right:1px solid #e4e1dc;border-bottom:1px solid #e4e1dc;padding:4px;text-align:center;vertical-align:top}.planning-grid thead th{position:sticky;background:#f8f7f4;background-clip:padding-box}
 .planning-grid thead tr:first-child th{position:sticky!important;top:0!important;height:42px;min-height:42px;z-index:20!important}
 .planning-grid thead tr:nth-child(2) th{position:sticky!important;top:42px!important;height:24px;z-index:19!important}
 .planning-grid tbody th.day-col{position:sticky!important;left:0!important;z-index:10!important;background:#faf9f7}
 .planning-grid thead th.day-col{left:0!important;z-index:25!important}
-.planning-grid .resource-head{color:#fff;font-size:13px;min-width:0!important;width:220px!important;max-width:220px!important}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:10px;width:85px!important;min-width:85px!important;max-width:85px!important}.planning-grid .day-col{width:58px;min-width:58px;max-width:58px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{box-sizing:border-box;width:85px;min-width:85px;max-width:85px;height:76px;min-height:76px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:flex;position:relative;box-sizing:border-box;align-items:center;justify-content:center;width:100%;height:72px;min-height:72px;padding:4px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:10px;z-index:1;border-radius:5px}
+.planning-grid .resource-head{color:#fff;font-size:11px;min-width:0!important;width:136px!important;max-width:136px!important}.planning-grid .period-head{background:#ffe08a;color:#222;font-size:8px;width:68px!important;min-width:68px!important;max-width:68px!important}.planning-grid .day-col{width:48px;min-width:48px;max-width:48px;background:#faf9f7;font-weight:bold}.planning-grid td.slot{box-sizing:border-box;width:68px;min-width:68px;max-width:68px;height:70px;min-height:70px}.planning-grid tr.blocked td{background:#dedede!important;color:#777;height:25px;padding:1px 3px}.planning-grid tr.blocked .day-col{background:#c9c9c9;padding:2px 3px;line-height:1.05}.planning-grid .rotation{display:block;font-size:10px;color:#fff9;margin-top:3px}.plan-item{display:flex;position:relative;box-sizing:border-box;align-items:center;justify-content:center;width:100%;height:64px;min-height:64px;padding:2px;margin:2px 0;color:#222;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:8px;line-height:1.1;z-index:1;border-radius:5px}
 .planning-grid tr.today-row .day-col{background:#fff0b3!important;color:#684900;border-left:4px solid #d49a00}.planning-grid td.today-slot{background:#fff9e5!important;box-shadow:inset 0 0 0 2px #e0ad28}.planning-grid tr.today-row td{border-bottom-color:#e0ad28}.plan-item.today-item{outline:3px solid #d49a00!important;box-shadow:0 0 0 2px #fff,0 0 0 5px #f3d47b!important;z-index:3}.today-marker{display:inline-block;margin-top:3px;padding:2px 5px;border-radius:4px;background:#d49a00;color:#fff;font-size:9px;font-weight:800;letter-spacing:.3px}
 .plan-item.programado{background:transparent!important;outline:none;border:1px solid #d8d8d8}
 .plan-item.confirmado{background:#cfe2f3!important;outline:1px solid #8bb5d8;border:1px solid #8bb5d8}
@@ -120,7 +131,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .plan-hover-details button{font-size:9px;padding:3px 6px;border:1px solid #ddd;border-radius:4px;background:#f7f7f7;color:#222;cursor:pointer}
 .plan-hover-details button:hover{background:#e8eef5}
 .plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3!important}.svc-assistencia,.plan-item.assistencia{background:#fce2c5!important}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9!important}.svc-er,.plan-item.er{background:#d9ead3!important}.svc-entrega,.plan-item.entrega{background:#e58b78!important;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0!important;color:#fff}.plan-item.marcelo{background:#d9ead3!important;color:#222;border-color:#93c47d!important}.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
-@media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1750px}}
+@media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1520px}}
 
 @media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
 @media(max-width:650px){main{padding:0 12px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -383,6 +394,12 @@ main{margin:14px auto;padding:0 18px}
 #portfolioView .portfolio-quick-filters label{display:flex;flex-direction:column;gap:4px;min-width:190px;max-width:280px;flex:1;font-size:11px;font-weight:600;color:var(--muted)}
 #portfolioView .portfolio-quick-filters input,#portfolioView .portfolio-quick-filters select{height:36px;padding:7px 10px;font-size:12px}
 #portfolioView td strong{font-weight:700}
+#portfolioView tr.update-needed td{background:#fff0f0!important;color:#8f1d1d}
+#portfolioView tr.update-needed td:first-child{border-left:4px solid #c62828}
+#portfolioView .update-flag{width:16px;height:16px;accent-color:#c62828;vertical-align:middle;cursor:pointer}
+#portfolioView .update-flag:disabled{cursor:not-allowed;opacity:.55}
+#portfolioView .update-flag-label{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:#8f1d1d;font-weight:700;margin-bottom:5px}
+#portfolioView .update-flag-label.pending{color:#b42318}
 @media(max-width:760px){#portfolioView .portfolio-toolbar{align-items:stretch}#portfolioView .portfolio-quick-filters{justify-content:stretch;flex-basis:100%}#portfolioView .portfolio-quick-filters label{max-width:none;min-width:0}}
 @media(max-width:480px){#portfolioView .portfolio-quick-filters{flex-direction:column}#portfolioView .portfolio-quick-filters label{width:100%}}
 #portfolioView .tabs{margin:10px 0;gap:7px}
@@ -497,8 +514,8 @@ main{margin:14px auto;padding:0 18px}
 </div>
 <div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
-<th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Pendência</th><th>Data de retorno</th><th>Status</th><th>Observações</th><th>Ações</th>
-</tr></thead><tbody id="rows"><tr><td colspan="15">Carregando...</td></tr></tbody></table></div>
+<th>Atualização</th><th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Pendência</th><th>Data de retorno</th><th id="portfolioStatusHeader">Status</th><th>Observações</th><th>Ações</th>
+</tr></thead><tbody id="rows"><tr><td colspan="16">Carregando...</td></tr></tbody></table></div>
 <div id="listMsg" class="muted" style="margin-top:10px"></div></section></div>
 <section id="planningView" class="hidden">
  <div class="panel">
@@ -1352,7 +1369,7 @@ function filterPortfolioRows(){
 let orderByContractId = new Map();
 async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
-const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').order('created_at',{ascending:false});
+const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner,needs_update)').order('created_at',{ascending:false});
 if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar os contratos.</td></tr>';$('listMsg').textContent=error.message;return}
 const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name,imported_contract_id,updated_at').order('updated_at',{ascending:false});
 if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
@@ -1508,7 +1525,7 @@ for(const q of (queueRows||[])){
  if(!matches.length)continue;
  matches.forEach(c=>assigned.add(c.id));
  const first=matches[0];
- orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.flatMap(c=>contractNumberTokens(c.contract_number)),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:stageFromTrelloQueue(t,details,first.current_stage),seller:first.source_seller,manager:first.clients?.portfolio_owner,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
+ orders.push({key:String(q.trello_list_id||q.id),cardKey:extractTrelloCardKey(t,q,matches),client_id:first.client_id,client:first.clients?.name||clientName,contracts:matches,contractNumbers:matches.flatMap(c=>contractNumberTokens(c.contract_number)),value:matches.map(c=>c.contract_value).find(v=>v!==null&&v!==undefined&&v!==''),stage:stageFromTrelloQueue(t,details,first.current_stage),seller:first.source_seller,manager:first.clients?.portfolio_owner,needs_update:!!first.clients?.needs_update,trello:resolveTrelloLink(q,t,matches),listCreated:trelloListCreatedDate(q.trello_list_id),office:first.office_name,inspection:first.inspection_date,warranty:first.warranty_certificate_attached_at,pcp:matches.every(c=>c.pcp_completed),notes:[...new Set(matches.map(c=>c.contract_notes).filter(Boolean))].join(' · '),start:trelloListCreatedDate(q.trello_list_id)});
 }
 // Consolida os pedidos por identidade do cartão e por sobreposição de números de contrato.
 // Isso resolve casos em que o banco contém: 80301, 348601|80301 e 348601.
@@ -1516,7 +1533,7 @@ function trelloCardKey(url){
  try{const u=new URL(String(url||''));const m=u.pathname.match(/\/c\/([A-Za-z0-9]+)/);return m?m[1]:null;}catch(_){return null;}
 }
 // Mantém visíveis contratos que não foram associados a uma lista da fila.
-for(const c of portfolioData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:contractNumberTokens(c.contract_number),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,trello:c.trello_url,listCreated:null,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:null});}}
+for(const c of portfolioData){if(!assigned.has(c.id)){orders.push({key:'contract:'+c.id,client_id:c.client_id,client:c.clients?.name,contracts:[c],contractNumbers:contractNumberTokens(c.contract_number),value:c.contract_value,stage:c.current_stage,seller:c.source_seller,manager:c.clients?.portfolio_owner,needs_update:!!c.clients?.needs_update,trello:c.trello_url,listCreated:null,office:c.office_name,inspection:c.inspection_date,warranty:c.warranty_certificate_attached_at,pcp:c.pcp_completed,notes:c.contract_notes,start:null});}}
 const parent=orders.map((_,i)=>i);
 const find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
 const unite=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;};
@@ -1542,7 +1559,7 @@ for(let i=0;i<orders.length;i++){
  const target=merged.get(root),ids=new Set(target.contracts.map(c=>String(c.id)));
  for(const c of (o.contracts||[])){if(!ids.has(String(c.id))){target.contracts.push(c);ids.add(String(c.id));}}
  target.contractNumbers=[...new Set(target.contracts.flatMap(c=>contractNumberTokens(c.contract_number)))];
- target.value=target.value??o.value;target.seller=target.seller||o.seller;target.manager=target.manager||o.manager;
+ target.value=target.value??o.value;target.seller=target.seller||o.seller;target.manager=target.manager||o.manager;target.needs_update=!!(target.needs_update||o.needs_update);
  if((stageOrder[o.stage]||0)>(stageOrder[target.stage]||0))target.stage=o.stage;
  target.trello=target.trello||o.trello;target.office=target.office||o.office;target.inspection=target.inspection||o.inspection;
  target.notes=[...new Set([target.notes,o.notes].filter(Boolean))].join(' · ');
@@ -1565,22 +1582,41 @@ const sellerOptions=[...new Set(orders.map(o=>String(o.seller||'').trim()).filte
 sellerSelect.innerHTML='<option value="todos">Todos os profissionais</option>'+sellerOptions.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
 if(currentSeller!=='todos'&&!sellerOptions.includes(currentSeller))currentSeller='todos';
 sellerSelect.value=currentSeller;
-const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,orders:[]});clientGroups.get(k).orders.push(o)}
-let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage)&&(currentSeller==='todos'||String(o.seller||'').trim()===currentSeller))})).filter(g=>g.orders.length&&(currentUserPortfolioOwner?g.orders.some(o=>o.manager===currentUserPortfolioOwner):(currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner))));
+// Mensagens de acompanhamento por cliente. A última mensagem determina se há resposta pendente.
+let clientChatMeta={};
+function chatButtonClass(clientId,manager){const m=clientChatMeta[String(clientId||'')];const pending=!!m?.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);return pending?'chat-pending':''}
+function chatButtonCount(clientId,manager){const m=clientChatMeta[String(clientId||'')];if(!m)return '';const pending=!!m.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);return `<span class="chat-count ${pending?'waiting':''}" title="${pending?'Aguardando resposta da gestora':'Mensagens no histórico'}">${pending?'!':m.count||0}</span>`}
+const {data:chatRows,error:chatLoadError}=await db.from('client_followup_messages').select('client_id,sender_id,sender_name,message,created_at').order('created_at',{ascending:true});
+clientChatMeta={};
+for(const msg of (chatRows||[])){const key=String(msg.client_id);if(!clientChatMeta[key])clientChatMeta[key]={count:0,last:null,waitingForManager:false};clientChatMeta[key].count++;clientChatMeta[key].last=msg;clientChatMeta[key].waitingForManager=msg.sender_id===ISABELA_ADMIN_USER_ID;}
+if(chatLoadError && !/does not exist|schema cache/i.test(chatLoadError.message||''))$('listMsg').textContent='Carteira carregada; acompanhamento indisponível: '+chatLoadError.message;
+$('portfolioStatusHeader')?.classList.toggle('hidden',currentOwner==='todos');
+const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,needs_update:!!o.needs_update,orders:[]});const group=clientGroups.get(k);group.needs_update=!!(group.needs_update||o.needs_update);group.orders.push(o)}
+let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage)&&(currentSeller==='todos'||String(o.seller||'').trim()===currentSeller))})).filter(g=>g.orders.length&&(currentUserPortfolioOwner||currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner)));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
-if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="15">Nenhum cliente atribuído a '+esc(currentOwner)+'.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
-$('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr>
+if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="16">Nenhum cliente encontrado com os filtros selecionados.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
+$('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const canManageFlag=!currentUserPortfolioOwner||first.manager===currentUserPortfolioOwner;const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr class="${g.needs_update?'update-needed':''}">
+<td><label class="update-flag-label ${g.needs_update?'pending':''}" title="${g.needs_update?'Informações desatualizadas':'Marcar informações para atualização'}"><input class="update-flag" type="checkbox" data-update-flag="${esc(g.client_id||'')}" ${g.needs_update?'checked':''} ${canManageFlag?'':'disabled'} aria-label="${g.needs_update?'Atualização pendente':'Marcar atualização pendente'}">${g.needs_update?'PENDENTE':'ATUALIZAR'}</label></td>
 <td><strong>${esc(g.client||'—')}</strong><div class="muted">${os.length} pedido(s) · ${os.reduce((n,o)=>n+distinctContractNumberCount(o.contracts),0)} número(s) de contrato</div></td>
 <td>${cell(o=>esc(o.seller||'—'))}</td><td>${cell(o=>stageBadge(o.stage))}</td>
 <td>${first.manager?`<span class="owner-badge ${first.manager==='Gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(first.manager)}</span>`:'—'}</td>
 <td>${cell(o=>o.trello?`<a class="trello-link" href="${esc(o.trello)}" target="_blank" rel="noopener noreferrer">Abrir pedido ↗</a>`:'—')}</td>
 <td>${cell(o=>daysInPortfolio(o.start))}</td><td>${cell(o=>money(o.value))}</td><td>${cell(o=>esc(o.office||'—'))}</td>
-<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>`<input type="checkbox" disabled ${o.pcp?'checked':''} aria-label="PCP ${o.pcp?'concluído':'pendente'}" style="width:15px;height:15px;accent-color:#397b58">`)}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_description||'—'):'—')}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?formatDate(o.contracts[0].followup_date):'—')}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_status||'—'):'—')}</td><td class="obs-cell">${cell(o=>esc(o.notes||'—'))}</td>
-<td>${os.map((o,i)=>`<div class="row-actions" style="padding:4px 0"><button data-edit-contract="${esc(o.contracts[0].id)}">Editar pedido ${i+1}</button></div>`).join('')}</td>
+<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>`<input type="checkbox" disabled ${o.pcp?'checked':''} aria-label="PCP ${o.pcp?'concluído':'pendente'}" style="width:15px;height:15px;accent-color:#397b58">`)}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_description||'—'):'—')}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?formatDate(o.contracts[0].followup_date):'—')}</td><td class="portfolio-status-cell">${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_status||'—'):'—')}</td><td class="obs-cell">${cell(o=>esc(o.notes||'—'))}</td>
+<td><div class="row-actions" style="padding:4px 0"><button type="button" class="${chatButtonClass(g.client_id,first.manager)}" data-client-chat="${esc(g.client_id||'')}" data-client-name="${esc(g.client||'')}">Acompanhamento${chatButtonCount(g.client_id,first.manager)}</button></div>${os.map((o,i)=>`<div class="row-actions" style="padding:4px 0"><button data-edit-contract="${esc(o.contracts[0].id)}">Editar pedido ${i+1}</button></div>`).join('')}</td>
 </tr>`}).join('');
+document.querySelectorAll('.portfolio-status-cell').forEach(td=>td.classList.toggle('hidden',currentOwner==='todos'));
 const visibleOrders=visibleGroups.reduce((n,g)=>n+g.orders.length,0);
 $('listMsg').textContent=`${visibleOrders} pedido(s) · ${visibleGroups.length} cliente(s) ativo(s) · ${allData.length} contrato(s) preservados no cadastro${currentSeller!=='todos'?' · vendedor: '+esc(currentSeller):''}`;
 document.querySelectorAll('[data-edit-contract]').forEach(b=>b.addEventListener('click',()=>editContract(b.dataset.editContract)));
+document.querySelectorAll('[data-client-chat]').forEach(b=>b.addEventListener('click',()=>openClientChat(b.dataset.clientChat,b.dataset.clientName)));
+document.querySelectorAll('[data-update-flag]').forEach(cb=>cb.addEventListener('change',async()=>{
+ const clientId=cb.dataset.updateFlag;if(!clientId){cb.checked=!cb.checked;alert('Cliente sem vínculo cadastral. Não foi possível salvar o sinalizador.');return;}
+ cb.disabled=true;
+ const {error}=await db.from('clients').update({needs_update:cb.checked}).eq('id',clientId);
+ if(error){cb.checked=!cb.checked;alert('Não foi possível atualizar o sinalizador: '+error.message+'\nVerifique se a coluna needs_update foi criada e se a política de acesso permite essa alteração.');cb.disabled=false;return;}
+ await loadContracts();
+}));
 $('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=selectedStages.has(cb.value));
 }
 
@@ -1777,6 +1813,18 @@ async function findPlanningConflict(payload,excludeId){
   periodsConflict(e.period,payload.period));
  return occupying.length>=2?occupying[0]:null;
 }
+function canManagePlanningEntry(entry){
+ if(!currentUserPortfolioOwner)return true;
+ if(entry?.asteca_card_id){
+  const card=planAstecaCards.find(a=>String(a.id)===String(entry.asteca_card_id));
+  return !!card&&String(card.manager||'').trim()===currentUserPortfolioOwner;
+ }
+ if(entry?.contract_id){
+  const contract=planContracts.find(c=>String(c.id)===String(entry.contract_id));
+  return !!contract&&String(contract.clients?.portfolio_owner||'').trim()===currentUserPortfolioOwner;
+ }
+ return false;
+}
 function renderPlanning(){
  const resources=orderedPlanTeams();
  const monthName=planMonth.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
@@ -1815,9 +1863,11 @@ function renderPlanning(){
           Datas: ${esc(range)}<br>
           Observações: ${notes}
           <div class="plan-actions">
-            <button type="button" data-plan-edit="${e.id}">Editar</button>
-            <button type="button" data-plan-status="${e.id}" data-next-status="${status==='Confirmado'?'Programado':'Confirmado'}">${status==='Confirmado'?'Desconfirmar':'Confirmar'}</button>
-            <button type="button" data-plan-cancel="${e.id}">Cancelar</button>
+            ${canManagePlanningEntry(e)?`
+              <button type="button" data-plan-edit="${e.id}">Editar</button>
+              <button type="button" data-plan-status="${e.id}" data-next-status="${status==='Confirmado'?'Programado':'Confirmado'}">${status==='Confirmado'?'Desconfirmar':'Confirmar'}</button>
+              <button type="button" data-plan-cancel="${e.id}">Cancelar</button>
+            `:''}
             <button type="button" data-plan-history="${e.id}">Histórico</button>
           </div>
         </div>
@@ -1861,7 +1911,7 @@ async function loadPlanning(){
   db.from('planning_entries').select('id,contract_id,asteca_card_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name)),asteca_cards(client_name,trello_url)').neq('status','Cancelado').lte('start_date',rangeEnd).gte('end_date',rangeStart).order('start_date'),
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
-  db.from('contracts').select('id,client_id,contract_number,current_stage,trello_list_id,clients(name)').order('contract_number'),
+  db.from('contracts').select('id,client_id,contract_number,current_stage,trello_list_id,clients(name,portfolio_owner)').order('contract_number'),
   db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,source_list_name,imported_contract_id,extracted_data').order('updated_at',{ascending:false}),
   db.from('asteca_cards').select('id,client_name,manager,stage,scheduled_date,trello_url').eq('is_active',true).order('client_name'),
   db.from('business_holiday_team_exceptions').select('holiday_date,team_id')
@@ -1883,17 +1933,19 @@ function resetPlanningForm(){
  $('planFormMsg').textContent='';$('cancelPlanEdit').classList.add('hidden');$('planInternalLabel').value='';toggleInternalPlanningFields();
 }
 function editPlanning(id){
- const e=planEntries.find(x=>String(x.id)===String(id));if(!e)return;
+ const e=planEntries.find(x=>String(x.id)===String(id));if(!e||!canManagePlanningEntry(e))return;
  $('planId').value=e.id;$('planDate').value=e.start_date||e.service_date;$('planEndDate').value=e.end_date||e.service_date;
  $('planResource').value=e.team_id;$('planPeriod').value=e.period;$('planContract').value=isInternalPlanningEntry(e)?'internal':(e.asteca_card_id?`asteca:${e.asteca_card_id}`:e.contract_id);
  $('planInternalLabel').value=isInternalPlanningEntry(e)?internalPlanningLabel(e):'';toggleInternalPlanningFields();$('planService').value=e.service_type;$('planStatus').value=e.status||'Programado';$('planNotes').value=e.notes||'';
  $('cancelPlanEdit').classList.remove('hidden');$('planningForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function changePlanningStatus(id,status){
+ const entry=planEntries.find(x=>String(x.id)===String(id));if(!entry||!canManagePlanningEntry(entry))return;
  const {error}=await db.from('planning_entries').update({status,confirmed:status==='Confirmado'}).eq('id',id);
  if(error){alert('Não foi possível alterar o status: '+error.message);return}await loadPlanning();
 }
 async function cancelPlanning(id){
+ const entry=planEntries.find(x=>String(x.id)===String(id));if(!entry||!canManagePlanningEntry(entry))return;
  if(!confirm('Cancelar este agendamento? A equipe e o período serão liberados, mas o registro ficará preservado no histórico.'))return;
  const {error}=await db.from('planning_entries').update({status:'Cancelado',confirmed:false}).eq('id',id);
  if(error){alert('Não foi possível cancelar: '+error.message);return}resetPlanningForm();await loadPlanning();
@@ -2544,4 +2596,24 @@ $('pgDate').value=new Date().toISOString().slice(0,10);
 })();
 </script>
 
+<div id="clientChatModal" class="modal-backdrop hidden"><section class="modal chat-modal"><div class="modal-head"><div><h2 id="clientChatTitle">Acompanhamento do cliente</h2><div class="muted" id="clientChatSubtitle">Perguntas, respostas e histórico</div></div><button type="button" id="closeClientChat">Fechar</button></div><div id="clientChatThread" class="chat-thread"><div class="muted">Carregando mensagens...</div></div><form id="clientChatForm" class="chat-compose"><label for="clientChatInput">Nova mensagem<textarea id="clientChatInput" required maxlength="3000" placeholder="Escreva uma pergunta, resposta ou solicitação..."></textarea></label><div class="modal-actions"><button type="submit" class="primary">Enviar mensagem</button></div><div id="clientChatMsg" class="muted"></div></form><input type="hidden" id="clientChatClientId"></section></div>
+<script>
+let clientChatRefreshAfterSend=false;
+function escapeChatText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function openClientChat(clientId,clientName){
+ if(!clientId){alert('Este cliente ainda não possui vínculo cadastral.');return;}
+ $('clientChatClientId').value=clientId;$('clientChatTitle').textContent='Acompanhamento · '+clientName;$('clientChatSubtitle').textContent='Conversa vinculada ao cadastro do cliente';$('clientChatMsg').textContent='';$('clientChatThread').innerHTML='<div class="muted">Carregando mensagens...</div>';$('clientChatInput').value='';$('clientChatModal').classList.remove('hidden');
+ await loadClientChatMessages();
+}
+async function loadClientChatMessages(){
+ const clientId=$('clientChatClientId').value;if(!clientId)return;
+ const {data,error}=await db.from('client_followup_messages').select('id,sender_id,sender_name,message,created_at').eq('client_id',clientId).order('created_at',{ascending:true});
+ if(error){$('clientChatThread').innerHTML='<div class="error">Não foi possível carregar as mensagens. Execute o SQL de criação do acompanhamento.</div>';$('clientChatMsg').textContent=error.message;return;}
+ if(!data?.length){$('clientChatThread').innerHTML='<div class="muted">Nenhuma mensagem ainda. Envie a primeira pergunta ou solicitação.</div>';return;}
+ $('clientChatThread').innerHTML=data.map(m=>{const mine=m.sender_id===currentUserId;const when=new Date(m.created_at).toLocaleString('pt-BR');return `<div class="chat-message ${mine?'mine':''}"><strong>${escapeChatText(m.sender_name||'Usuário')}</strong><div style="white-space:pre-wrap;margin-top:5px">${escapeChatText(m.message)}</div><small>${when}</small></div>`}).join('');$('clientChatThread').scrollTop=$('clientChatThread').scrollHeight;
+}
+$('closeClientChat').addEventListener('click',()=>$('clientChatModal').classList.add('hidden'));
+$('clientChatModal').addEventListener('click',e=>{if(e.target===$('clientChatModal'))$('clientChatModal').classList.add('hidden')});
+$('clientChatForm').addEventListener('submit',async e=>{e.preventDefault();const clientId=$('clientChatClientId').value;const message=$('clientChatInput').value.trim();if(!clientId||!message)return;const senderName=currentUserPortfolioOwner|| (currentUserId===ISABELA_ADMIN_USER_ID?'Isabela':(currentUserId===ADILSON_USER_ID?'Adilson':'Equipe'));const submit=$('clientChatForm').querySelector('button[type="submit"]');submit.disabled=true;$('clientChatMsg').textContent='Enviando...';const {error}=await db.from('client_followup_messages').insert({client_id:clientId,sender_id:currentUserId,sender_name:senderName,message});submit.disabled=false;if(error){$('clientChatMsg').textContent='Não foi possível enviar: '+error.message;return;}$('clientChatInput').value='';$('clientChatMsg').textContent='Mensagem enviada.';await loadClientChatMessages();await loadContracts();});
+</script>
 </body></html>
