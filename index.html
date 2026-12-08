@@ -130,7 +130,11 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .plan-hover-details .plan-actions{display:flex;flex-wrap:wrap;gap:3px;margin-top:7px}
 .plan-hover-details button{font-size:9px;padding:3px 6px;border:1px solid #ddd;border-radius:4px;background:#f7f7f7;color:#222;cursor:pointer}
 .plan-hover-details button:hover{background:#e8eef5}
-.plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3!important}.svc-assistencia,.plan-item.assistencia{background:#fce2c5!important}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9!important}.svc-er,.plan-item.er{background:#d9ead3!important}.svc-entrega,.plan-item.entrega{background:#e58b78!important;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0!important;color:#fff}.plan-item.marcelo{background:#d9ead3!important;color:#222;border-color:#93c47d!important}.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
+.plan-range{font-size:10px;color:#555}.history-box{margin-top:12px;padding:12px;background:#faf9f7;border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:pre-wrap}.svc-montagem,.plan-item.montagem{background:#cfe2f3!important}.svc-assistencia,.plan-item.assistencia{background:#fce2c5!important}.svc-finalizacao,.plan-item.finalizacao{background:#d9d2e9!important}.svc-er,.plan-item.er{background:#d9ead3!important}.svc-entrega,.plan-item.entrega{background:#e58b78!important;color:#fff}.svc-vistoria,.plan-item.vistoria{background:#c27ba0!important;color:#fff}.plan-item.marcelo{background:#d9ead3!important;color:#222;border-color:#93c47d!important}
+/* A cor dos cartões da agenda é definida exclusivamente pelo status. */
+.planning-grid .plan-item.programado{background:transparent!important;color:#222!important;outline:none!important;border:1px solid #d8d8d8!important}
+.planning-grid .plan-item.confirmado{background:#cfe2f3!important;color:#222!important;outline:1px solid #8bb5d8!important;border:1px solid #8bb5d8!important}
+.blocked-label{font-size:9px;font-weight:bold;line-height:1.05}.planning-grid .resource-head:nth-child(2){background:#155461}
 @media(max-width:650px){.calendar-scroll{margin:0 -8px}.planning-grid{min-width:1520px}}
 
 @media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-subgrid{grid-template-columns:1fr}}
