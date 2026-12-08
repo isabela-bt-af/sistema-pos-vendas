@@ -1154,7 +1154,7 @@ async function syncQueueToContracts(){
     // Persiste o quadro de origem no próprio contrato. Assim, o vendedor
     // continua identificável após recarregar a página, mesmo se a fila mudar.
     const sourceBoardId=t.source_board_id||extracted.source_board_id||null;
-    if(!c.trello_board_id&&sourceBoardId)contractPatch.trello_board_id=sourceBoardId;
+    if(sourceBoardId&&String(c.trello_board_id||'')!==String(sourceBoardId))contractPatch.trello_board_id=sourceBoardId;
     if(stage)contractPatch.current_stage=stage;
     if(!c.work_address&&address!==null&&address!==undefined&&String(address).trim())contractPatch.work_address=String(address).trim();
     if(!c.office_name&&office)contractPatch.office_name=office;
@@ -1298,9 +1298,32 @@ async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
 const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner)').order('created_at',{ascending:false});
 if(error){$('rows').innerHTML='<tr><td colspan="13">Não foi possível carregar os contratos.</td></tr>';$('listMsg').textContent=error.message;return}
-const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name,imported_contract_id').order('updated_at',{ascending:false});
+const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,extracted_data,source_list_name,imported_contract_id,updated_at').order('updated_at',{ascending:false});
 if(queueError){$('listMsg').textContent='Contratos carregados, mas não foi possível identificar pedidos do Trello: '+queueError.message;}
 const allData=(data||[]).map(c=>({...c,source_seller:sourceSellerFromQueueRows(queueRows||[],c)}));
+// Só retirar da Carteira quando o cartão estiver no quadro CLIENTES FINALIZADOS.
+// A etapa Finalização continua ativa e deve permanecer visível.
+const finalizedContractIds=new Set();
+const finalizedBoardIds=new Set();
+for(const q of (queueRows||[])){
+ const extracted=parseJsonObject(q.extracted_data);
+ const meta=findTrelloSourceMeta(extracted);
+ const boardName=normalizedText(meta.source_board_name||extracted.source_board_name||extracted.board_name||'');
+ const boardId=meta.source_board_id||extracted.source_board_id||null;
+ if(boardName==='clientes finalizados'&&boardId)finalizedBoardIds.add(String(boardId));
+ if(boardName!=='clientes finalizados')continue;
+ if(q.imported_contract_id){finalizedContractIds.add(String(q.imported_contract_id));continue;}
+ const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+ const clientName=normalizedText(m.client_name??t.client_name??q.client_name??'');
+ const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
+ for(const c of allData){
+  if(clientName&&normalizedText(c.clients?.name)!==clientName)continue;
+  const full=normalizedText(c.contract_number);
+  const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
+  if(refs.has(full)||parts.some(part=>refs.has(part)))finalizedContractIds.add(String(c.id));
+ }
+}
+for(const c of allData){if(c.trello_board_id&&finalizedBoardIds.has(String(c.trello_board_id)))finalizedContractIds.add(String(c.id));}
 // Identifica pedidos cuja lista ou todos os cartões de origem foram arquivados.
 // O contrato permanece na tabela contracts; apenas deixa de compor a carteira ativa.
 const archivedContractIds=new Set();
@@ -1318,7 +1341,7 @@ for(const q of (queueRows||[])){
   if(!refs.size||refs.has(full)||parts.some(part=>refs.has(part)))archivedContractIds.add(c.id);
  }
 }
-const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id));
+const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id)&&!finalizedContractIds.has(String(c.id)));
 renderDashboard(portfolioData);
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
 // A etapa operacional do Trello é a fonte prioritária. current_stage pode estar
