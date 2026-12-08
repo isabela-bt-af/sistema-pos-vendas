@@ -1391,8 +1391,21 @@ for(const q of (queueRows||[])){
  }
 }
 for(const c of allData){if(c.trello_board_id&&finalizedBoardIds.has(String(c.trello_board_id)))finalizedContractIds.add(String(c.id));}
-// Identifica pedidos cuja lista ou todos os cartões de origem foram arquivados.
-// O contrato permanece na tabela contracts; apenas deixa de compor a carteira ativa.
+// Identifica contratos associados a pelo menos uma origem ativa.
+// Se o mesmo contrato aparecer em um quadro arquivado e em outro ativo
+// (ex.: quadro duplicado para outro vendedor), a origem ativa prevalece.
+const activeQueueContractIds=new Set();
+for(const q of (queueRows||[])){
+ const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
+ if(archived)continue;
+ const imported=q.imported_contract_id?allData.find(c=>String(c.id)===String(q.imported_contract_id)):null;
+ const name=normalizedText(m.client_name??t.client_name??q.client_name??'');
+ if(imported&&(!name||normalizedText(imported.clients?.name)===name))activeQueueContractIds.add(String(imported.id));
+}
+// Lista arquivada só retira o contrato da carteira quando não existe uma
+// importação ativa correspondente. O histórico da fila não é apagado.
 const archivedContractIds=new Set();
 for(const q of (queueRows||[])){
  const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
@@ -1402,6 +1415,7 @@ for(const q of (queueRows||[])){
  const name=normalizedText(m.client_name??t.client_name??q.client_name??'');
  const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
  for(const c of allData){
+  if(activeQueueContractIds.has(String(c.id)))continue;
   if(normalizedText(c.clients?.name)!==name)continue;
   const full=normalizedText(c.contract_number);
   const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
