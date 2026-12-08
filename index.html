@@ -463,8 +463,8 @@ main{margin:14px auto;padding:0 18px}
 
 <style id="portfolio-observations-highlight">
 /* Destaque das observações na carteira de clientes */
-#portfolioTable td.obs-cell { color: #c62828 !important; font-weight: 700 !important; }
-#portfolioTable td.obs-cell * { color: #c62828 !important; font-weight: 700 !important; }
+#contractsTable td.obs-cell { color: #c62828 !important; font-weight: 700 !important; }
+#contractsTable td.obs-cell * { color: #c62828 !important; font-weight: 700 !important; }
 </style>
 </head>
 <body>
@@ -510,7 +510,7 @@ main{margin:14px auto;padding:0 18px}
 </div>
 
 </section>
-<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Carteira de clientes e pedidos</h2><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Carteira de clientes e pedidos</h2><button type="button" id="chatPendingSummary" class="hidden" style="border:1px solid #e5a0a0;background:#fff1f1;color:#a12626;font-weight:700;border-radius:18px;padding:7px 12px;font-size:12px"></button></div><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
 <div class="portfolio-toolbar">
  <div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele <span class="owner-tab-count" id="ownerCountGabriele">—</span></button><button class="tab" data-owner="Vitória">Vitória <span class="owner-tab-count" id="ownerCountVitoria">—</span></button></div>
  <div class="portfolio-quick-filters">
@@ -520,8 +520,8 @@ main{margin:14px auto;padding:0 18px}
 </div>
 <div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
-<th>Atualização</th><th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Pendência</th><th>Data de retorno</th><th id="portfolioStatusHeader">Status</th><th>Observações</th><th>Ações</th>
-</tr></thead><tbody id="rows"><tr><td colspan="16">Carregando...</td></tr></tbody></table></div>
+<th>Atualização</th><th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Escritório</th><th>Data da vistoria</th><th>PCP</th><th>Pendências / Observações</th><th>Data de retorno</th><th id="portfolioStatusHeader">Status</th><th>Ações</th>
+</tr></thead><tbody id="rows"><tr><td colspan="15">Carregando...</td></tr></tbody></table></div>
 <div id="listMsg" class="muted" style="margin-top:10px"></div></section></div>
 <section id="planningView" class="hidden">
  <div class="panel">
@@ -1598,9 +1598,11 @@ for(const msg of (chatRows||[])){const key=String(msg.client_id);if(!clientChatM
 if(chatLoadError && !/does not exist|schema cache/i.test(chatLoadError.message||''))$('listMsg').textContent='Carteira carregada; acompanhamento indisponível: '+chatLoadError.message;
 $('portfolioStatusHeader')?.classList.toggle('hidden',currentOwner==='todos');
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,needs_update:!!o.needs_update,orders:[]});const group=clientGroups.get(k);group.needs_update=!!(group.needs_update||o.needs_update);group.orders.push(o)}
+const pendingChatClients=[...clientGroups.entries()].map(([key,g])=>({key,group:g,meta:clientChatMeta[String(g.client_id||key)],manager:g.orders.find(o=>o.manager)?.manager})).filter(x=>x.meta?.waitingForManager&&(!currentUserPortfolioOwner||x.manager===currentUserPortfolioOwner));
+const pendingSummary=$('chatPendingSummary');if(pendingSummary){const canSeePending=!!currentUserPortfolioOwner||currentUserId===ISABELA_ADMIN_USER_ID;pendingSummary.classList.toggle('hidden',!canSeePending||!pendingChatClients.length);pendingSummary.textContent=`${pendingChatClients.length} mensagem(ns) aguardando resposta`;pendingSummary.onclick=()=>{const item=pendingChatClients[0];if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');};}
 let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage)&&(currentSeller==='todos'||String(o.seller||'').trim()===currentSeller))})).filter(g=>g.orders.length&&(currentUserPortfolioOwner||currentOwner==='todos'||g.orders.some(o=>o.manager===currentOwner)));
 visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
-if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="16">Nenhum cliente encontrado com os filtros selecionados.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
+if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="15">Nenhum cliente encontrado com os filtros selecionados.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const canManageFlag=!currentUserPortfolioOwner||first.manager===currentUserPortfolioOwner;const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');return `<tr class="${g.needs_update?'update-needed':''}">
 <td><label class="update-flag-label ${g.needs_update?'pending':''}" title="${g.needs_update?'Informações desatualizadas':'Marcar informações para atualização'}"><input class="update-flag" type="checkbox" data-update-flag="${esc(g.client_id||'')}" ${g.needs_update?'checked':''} ${canManageFlag?'':'disabled'} aria-label="${g.needs_update?'Atualização pendente':'Marcar atualização pendente'}">${g.needs_update?'PENDENTE':'ATUALIZAR'}</label></td>
 <td><strong>${esc(g.client||'—')}</strong><div class="muted">${os.length} pedido(s) · ${os.reduce((n,o)=>n+distinctContractNumberCount(o.contracts),0)} número(s) de contrato</div></td>
@@ -1608,7 +1610,7 @@ $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[
 <td>${first.manager?`<span class="owner-badge ${first.manager==='Gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(first.manager)}</span>`:'—'}</td>
 <td>${cell(o=>o.trello?`<a class="trello-link" href="${esc(o.trello)}" target="_blank" rel="noopener noreferrer">Abrir pedido ↗</a>`:'—')}</td>
 <td>${cell(o=>daysInPortfolio(o.start))}</td><td>${cell(o=>money(o.value))}</td><td>${cell(o=>esc(o.office||'—'))}</td>
-<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>`<input type="checkbox" disabled ${o.pcp?'checked':''} aria-label="PCP ${o.pcp?'concluído':'pendente'}" style="width:15px;height:15px;accent-color:#397b58">`)}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_description||'—'):'—')}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?formatDate(o.contracts[0].followup_date):'—')}</td><td class="portfolio-status-cell">${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_status||'—'):'—')}</td><td class="obs-cell">${cell(o=>esc(o.notes||'—'))}</td>
+<td>${cell(o=>formatDate(o.inspection))}</td><td>${cell(o=>`<input type="checkbox" disabled ${o.pcp?'checked':''} aria-label="PCP ${o.pcp?'concluído':'pendente'}" style="width:15px;height:15px;accent-color:#397b58">`)}</td><td class="obs-cell">${cell(o=>{const pending=['Pós-vendas','Montagem','Finalização'].includes(o.stage)?String(o.contracts[0].followup_description||'').trim():'';const notes=String(o.notes||'').trim();return [pending?`<div><strong>Pendência:</strong> ${esc(pending)}</div>`:'',notes?`<div style="margin-top:3px"><strong>Observação:</strong> ${esc(notes)}</div>`:''].filter(Boolean).join('')||'—'})}</td><td>${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?formatDate(o.contracts[0].followup_date):'—')}</td><td class="portfolio-status-cell">${cell(o=>['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_status||'—'):'—')}</td>
 <td><div class="row-actions" style="padding:4px 0"><button type="button" class="${chatButtonClass(g.client_id,first.manager)}" data-client-chat="${esc(g.client_id||'')}" data-client-name="${esc(g.client||'')}">Acompanhamento${chatButtonCount(g.client_id,first.manager)}</button></div>${os.map((o,i)=>`<div class="row-actions" style="padding:4px 0"><button data-edit-contract="${esc(o.contracts[0].id)}">Editar pedido ${i+1}</button></div>`).join('')}</td>
 </tr>`}).join('');
 document.querySelectorAll('.portfolio-status-cell').forEach(td=>td.classList.toggle('hidden',currentOwner==='todos'));
