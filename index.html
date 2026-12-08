@@ -353,6 +353,40 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
 .pg-ok{background:#e5f3e8;color:#28633d}
 .pg-no{background:#fbe9e7;color:#a13d35}
 @media(max-width:760px){#pgDashboard .panel{padding:14px}#pgDashboard .panel h2{font-size:15px}#pgDashboard table{min-width:700px}}
+
+/* Layout compacto inspirado na referência visual */
+header{min-height:56px;padding:10px 20px}
+main{margin:14px auto;padding:0 18px}
+.app-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}
+.app-heading h1{font-size:21px;margin:0 0 4px}
+.module-tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:0 0 5px;margin:0 0 12px;scrollbar-width:thin}
+.module-tabs .tab{white-space:nowrap;padding:9px 12px;font-size:12px}
+#overviewPanel{padding:14px;margin-bottom:10px}
+#overviewPanel h2{font-size:15px;margin-bottom:10px}
+#overviewPanel .dashboard-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 0}
+#overviewPanel .portfolio-metric{height:116px;min-height:116px;padding:9px 6px;border-top-width:1px;gap:5px}
+#overviewPanel .portfolio-metric small{order:2;min-height:28px;margin:0;font-size:11px}
+#overviewPanel .portfolio-metric strong{order:1;width:66px;height:66px;border:5px solid currentColor;border-right-color:#0000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1}
+#overviewPanel .metric-active{background:#f8f8f7;color:#59616b}
+#overviewPanel .metric-comercial{background:#fff5f7;color:#b85b78}
+#overviewPanel .metric-engenharia{background:#f8f3fb;color:#8050a0}
+#overviewPanel .metric-posvendas{background:#fff9e8;color:#b28b21}
+#overviewPanel .metric-montagem{background:#f1f7fd;color:#397db8}
+#overviewPanel .metric-finalizacao{background:#eff7ef;border-color:#cfe3cf;color:#397847}
+#overviewPanel .metric-finalizacao strong{border-color:#397847;border-right-color:#0000}
+#newContractPanel{margin-bottom:12px}
+#portfolioView>.panel:not(#newContractPanel){padding:14px}
+#portfolioView>.panel:not(#newContractPanel)>div:first-child h2{font-size:15px}
+#portfolioView .tabs{margin:10px 0;gap:7px}
+#portfolioView .tabs button{padding:8px 11px;font-size:12px}
+#portfolioView .stage-filters{position:static;box-shadow:none;background:#fafafa;padding:8px 10px;margin:8px 0 10px}
+#portfolioView .table-wrap{overflow-x:auto}
+#portfolioView table{font-size:12px}
+#portfolioView th,#portfolioView td{padding:9px 7px}
+.stage-finalizacao{background:#e5f3e5;color:#286b36;border:1px solid #c6e2c8}
+@media(max-width:900px){#overviewPanel .dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.module-tabs{flex-wrap:nowrap}}
+@media(max-width:560px){main{padding:0 10px}.app-heading{align-items:flex-start}.app-heading h1{font-size:18px}.app-heading button{font-size:11px;padding:8px}.module-tabs .tab{padding:8px 10px}#overviewPanel .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 
 <style>
@@ -409,15 +443,12 @@ button[data-owner="Vitória"] .owner-tab-count{background:#e8efff;color:#2453b5}
 <label>Senha<input id="password" type="password" autocomplete="current-password" required></label>
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
-<div style="margin-bottom:18px"><h1>Gestão Integrada de Pós-vendas</h1><div class="muted" id="accessSubtitle">Cadastro central · acesso compartilhado</div></div>
-<div class="tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button><button type="button" class="tab" id="showPG">Programa de Gestão</button></div>
+<div class="app-heading"><div><h1>Gestão Integrada de Pós-vendas</h1><div class="muted" id="accessSubtitle">Cadastro central · acesso compartilhado</div></div><button type="button" id="toggleNewContract" class="primary">+ Novo cliente e contrato</button></div>
+<div class="tabs module-tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button><button type="button" class="tab" id="showPG">Programa de Gestão</button></div>
 <div id="portfolioView">
-<section class="panel" id="newContractPanel">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-<div><h2 style="margin:0">Cadastro de cliente e contrato</h2><div class="muted">Formulário recolhido para liberar espaço à visão gerencial.</div></div>
-<button type="button" id="toggleNewContract">+ Novo cliente e contrato</button>
-</div>
-<div id="newContractContent" class="hidden" style="margin-top:18px">
+<section class="panel hidden" id="newContractPanel">
+<div><h2 style="margin:0">Cadastro de cliente e contrato</h2></div>
+<div id="newContractContent" style="margin-top:18px">
 <form id="contractForm"><div class="grid">
 <label>Nome do cliente<input id="clientName" required></label><label>Número do contrato<input id="contractNumber" required></label>
 <label>Endereço da obra<input id="address"></label><label>Link do Trello<input id="trello" type="url" placeholder="https://..."></label>
@@ -854,8 +885,9 @@ const GABRIELE_USER_ID='200e9f07-c780-498c-809d-acba9fe1f9aa';
 const ISABELA_ADMIN_USER_ID='0af96b68-9b3a-474e-bd9f-da18a3abd4a0';
 let currentOwner='todos',currentSeller='todos',expandedContractId=null;const selectedStages=new Set(['Comercial','Engenharia','Pós-vendas','Montagem','Finalização']);const $=id=>document.getElementById(id);
 $('toggleNewContract').addEventListener('click',()=>{
- const content=$('newContractContent'),isHidden=content.classList.toggle('hidden');
+ const panel=$('newContractPanel'),isHidden=panel.classList.toggle('hidden');
  $('toggleNewContract').textContent=isHidden?'+ Novo cliente e contrato':'− Recolher cadastro';
+ if(!isHidden)panel.scrollIntoView({behavior:'smooth',block:'start'});
 });
 function showApp(session){
  currentUserId=session?.user?.id||null;
