@@ -1538,41 +1538,44 @@ function populatePlanResources(){
  const order=['Osvaldo','Pedro','Wellington','Wilson','Caique','Freelancer','Josimar','Marcelo','Entrega de Material','Vistoria Pós-Montagem'];
  const active=planTeams.filter(t=>t.active!==false).sort((a,b)=>{const ai=order.indexOf(a.name),bi=order.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name)});
  $('planResource').innerHTML=active.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${esc(t.category||'')}</option>`).join('');
- const isFinalizedContract=c=>/finaliz/.test(String(c.current_stage??'').trim().toLocaleLowerCase('pt-BR'));
- const contracts=planContracts.filter(c=>c.contract_number&&!isFinalizedContract(c));
  const normPlan=v=>String(v??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
  const planTokens=v=>new Set(String(v??'').split(/[|;,/]+/).map(x=>normPlan(x)).filter(Boolean));
- const represented=new Set(),archivedIds=new Set(),choices=[];
+ const contracts=planContracts.filter(c=>c.contract_number);
+ const represented=new Set(),excludedFinalized=new Set(),choices=[];
  for(const q of (planQueueRows||[])){
   const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
   const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+  const directStage=validStage(t.source_list_stage)||validStage(t.source_list_stage_name);
+  const detailStages=details.map(card=>validStage(card.stage)).filter(Boolean);
+  const detectedStages=(Array.isArray(t.detected_stages)?t.detected_stages:[]).map(validStage).filter(Boolean);
   const listName=String(q.source_list_name??t.source_list_name??t.list_name??t.listName??'').trim().toLocaleLowerCase('pt-BR');
-  const stages=[t.source_list_stage,t.source_list_stage_name,t.list_stage,...details.map(card=>card.stage)].map(v=>String(v??'').trim().toLocaleLowerCase('pt-BR'));
-  const isFinalized=/finaliz/.test(listName)||stages.some(stage=>/finaliz/.test(stage));
+  const rawStages=[t.source_list_stage,t.source_list_stage_name,t.list_stage,...details.map(card=>card.stage)].map(v=>String(v??'').trim().toLocaleLowerCase('pt-BR'));
+  const stage=directStage||(detailStages.length&&detailStages.every(v=>v==='Finalização')?'Finalização':detectedStages.length===1?detectedStages[0]:detailStages[0]||null);
+  const isFinalized=/finaliz/.test(listName)||rawStages.some(v=>/finaliz/.test(v))||stage==='Finalização';
   const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
   const clientName=m.client_name??t.client_name??q.client_name??'';
   const refs=planTokens(m.contract_references??t.contract_references??q.contract_references??'');
-  if(!normPlan(clientName))continue;
+  const importedId=q.imported_contract_id?String(q.imported_contract_id):null;
+  const matches=contracts.filter(c=>{
+   if(importedId&&String(c.id)===importedId)return true;
+   if(normPlan(c.clients?.name)!==normPlan(clientName)||!refs.size)return false;
+   const tokens=planTokens(c.contract_number);
+   return [...tokens].some(token=>refs.has(token))||[...refs].some(token=>tokens.has(token));
+  });
   if(archived||isFinalized){
-   if(refs.size){
-    const archivedMatches=contracts.filter(c=>normPlan(c.clients?.name)===normPlan(clientName)&&[...planTokens(c.contract_number)].some(token=>refs.has(token)));
-    archivedMatches.forEach(c=>archivedIds.add(String(c.id)));
-   }
+   matches.forEach(c=>excludedFinalized.add(String(c.id)));
    continue;
   }
-  const matched=contracts.filter(c=>normPlan(c.clients?.name)===normPlan(clientName)&&[...planTokens(c.contract_number)].some(token=>refs.has(token)));
-  if(!refs.size||!matched.length)continue;
-  matched.forEach(c=>represented.add(String(c.id)));
-  const first=matched[0];
-  const numbers=[...new Set(matched.flatMap(c=>String(c.contract_number??'').split(/[|;,/]+/).map(x=>x.trim()).filter(Boolean)))];
+  if(!refs.size||!matches.length)continue;
+  matches.forEach(c=>represented.add(String(c.id)));
+  const first=matches[0];
+  const numbers=[...new Set(matches.flatMap(c=>String(c.contract_number??'').split(/[|;,/]+/).map(x=>x.trim()).filter(Boolean)))];
   choices.push({id:first.id,client:first.clients?.name||clientName,label:numbers.join(' | ')||String(first.contract_number)});
  }
  for(const c of contracts){
-  if(represented.has(String(c.id))||archivedIds.has(String(c.id)))continue;
+  if(represented.has(String(c.id))||excludedFinalized.has(String(c.id)))continue;
   choices.push({id:c.id,client:c.clients?.name||'Cliente sem nome',label:String(c.contract_number)});
  }
- // A fila do Trello pode conter mais de uma linha para o mesmo pedido.
- // Remove opções repetidas pelo par cliente + conjunto de contratos.
  const uniqueChoices=new Map();
  for(const c of choices){
   const key=normPlan(c.client)+'::'+[...planTokens(c.label)].sort().join('|');
@@ -1691,7 +1694,7 @@ async function loadPlanning(){
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
   db.from('contracts').select('id,client_id,contract_number,current_stage,trello_list_id,clients(name)').order('contract_number'),
-  db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,source_list_name,extracted_data').order('updated_at',{ascending:false}),
+  db.from('trello_list_import_queue').select('id,trello_list_id,client_name,contract_references,source_list_name,imported_contract_id,extracted_data').order('updated_at',{ascending:false}),
   db.from('asteca_cards').select('id,client_name,manager,stage,scheduled_date,trello_url').eq('is_active',true).order('client_name'),
   db.from('business_holiday_team_exceptions').select('holiday_date,team_id')
  ]);
