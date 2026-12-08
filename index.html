@@ -1357,7 +1357,6 @@ for(const q of (queueRows||[])){
  }
 }
 const portfolioData=allData.filter(c=>!archivedContractIds.has(c.id)&&!finalizedContractIds.has(String(c.id)));
-renderDashboard(portfolioData);
 const stageOrder={'Comercial':1,'Engenharia':2,'Pós-vendas':3,'Montagem':4,'Finalização':5};
 // A etapa operacional do Trello é a fonte prioritária. current_stage pode estar
 // desatualizado no contrato, mesmo quando o cartão/lista já foi movido para Finalização.
@@ -1373,6 +1372,28 @@ function stageFromTrelloQueue(t,details,contractStage){
  }
  return validStage(contractStage)||detected[0]||'Comercial';
 }
+// Indicadores e carteira usam a mesma etapa operacional identificada no Trello.
+// Quando um contrato aparece em mais de uma lista/pedido, prevalece a etapa mais avançada.
+const dashboardStageByContractId=new Map();
+for(const q of (queueRows||[])){
+ const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+ const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+ const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
+ if(archived)continue;
+ const name=normalizedText(m.client_name??t.client_name??q.client_name??'');
+ const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
+ if(!name||!refs.size)continue;
+ const stage=stageFromTrelloQueue(t,details,'');
+ for(const c of allData){
+  if(normalizedText(c.clients?.name)!==name)continue;
+  const full=normalizedText(c.contract_number);
+  const parts=String(c.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
+  if(!(refs.has(full)||parts.some(part=>refs.has(part))))continue;
+  const key=String(c.id),previous=dashboardStageByContractId.get(key);
+  if(!previous||(stageOrder[stage]||0)>(stageOrder[previous]||0))dashboardStageByContractId.set(key,stage);
+ }
+}
+renderDashboard(portfolioData.map(c=>({...c,current_stage:dashboardStageByContractId.get(String(c.id))||c.current_stage})));
 // Cada registro da fila representa uma lista/pedido do Trello. Números múltiplos
 // dentro da mesma lista são reunidos no mesmo pedido, sem somar valores repetidos.
 const orders=[];const assigned=new Set(archivedContractIds);
