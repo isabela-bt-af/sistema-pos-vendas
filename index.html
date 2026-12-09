@@ -1120,6 +1120,26 @@ function validOwner(v){
  if(/^vitoria(?:\b|\s)/.test(name))return 'Vitória';
  return null;
 }
+// A gestora da carteira vem exclusivamente do membro atribuído ao cartão
+// marcado como Pós-vendas no Trello (não do quadro de origem nem da etiqueta).
+const POST_SALES_MANAGER_BY_TRELLO_ID={
+ '66cdc37e8020010f4c9b1e0f':'Gabriele',
+ '6936cabf95452b9647e44c73':'Vitória'
+};
+function ownerFromPostSalesCard(card){
+ const nested=card?.card&&typeof card.card==='object'?card.card:{};
+ const idsRaw=card?.idMembers??nested.idMembers??card?.member_ids??card?.memberIds;
+ const ids=Array.isArray(idsRaw)?idsRaw.map(x=>String(x?.id??x??'').trim()).filter(Boolean):[];
+ const membersRaw=card?.members??nested.members;
+ if(Array.isArray(membersRaw))membersRaw.forEach(m=>{const id=String(m?.id??'').trim();if(id&&!ids.includes(id))ids.push(id)});
+ const managers=[...new Set(ids.map(id=>POST_SALES_MANAGER_BY_TRELLO_ID[id]).filter(Boolean))];
+ return {owner:managers.length===1?managers[0]:null,ambiguous:managers.length>1,hasMembershipData:Array.isArray(idsRaw)||Array.isArray(membersRaw)};
+}
+function ownerFromPostSalesCards(cards){
+ const results=(cards||[]).map(ownerFromPostSalesCard);
+ const owners=[...new Set(results.map(x=>x.owner).filter(Boolean))];
+ return {owner:owners.length===1&&!results.some(x=>x.ambiguous)?owners[0]:null,ambiguous:owners.length>1||results.some(x=>x.ambiguous),hasMembershipData:results.some(x=>x.hasMembershipData)};
+}
 function cleanOfficeName(value){
  if(value===null||value===undefined)return null;
  let name=String(value).replace(/\r/g,'\n').split('\n')[0].trim();
@@ -1206,8 +1226,9 @@ async function syncQueueToContracts(){
      if(existingClient)clientId=existingClient.id;
      else{
       const postSalesCards=(Array.isArray(t.card_stage_details)?t.card_stage_details:[]).filter(x=>x.is_post_sales_card===true);
-      const owners=[...new Set(postSalesCards.map(x=>validOwner(x.portfolio_owner)).filter(Boolean))];
-      const {data:newClient,error:clientInsertError}=await db.from('clients').insert({name:clientName,portfolio_owner:owners.length===1?owners[0]:null}).select('id,name,portfolio_owner').single();
+      const managerResolution=ownerFromPostSalesCards(postSalesCards);
+      const {data:newClient,error:clientInsertError}=await db.from('clients').insert({name:clientName,portfolio_owner:managerResolution.owner}).select('id,name,portfolio_owner').single();
+      if(postSalesCards.length&&!managerResolution.owner)addIssue(`${clientName}: membro responsável não identificado no cartão de Pós-vendas; cliente cadastrado sem gestora para conferência`);
       if(clientInsertError)throw new Error(`Erro ao cadastrar cliente ${clientName}: ${clientInsertError.message}`);
       clientId=newClient.id;createdClients++;
      }
@@ -1256,9 +1277,12 @@ async function syncQueueToContracts(){
    const stage=resolveQueueStage(t,item.source_list_name);
    if(stages.length>1)addIssue(`${clientName}: mais de uma etapa identificada; etapa preservada`);
    const postSalesCards=details.filter(x=>x.is_post_sales_card===true);
-   const owners=[...new Set(postSalesCards.map(x=>validOwner(x.portfolio_owner)).filter(Boolean))];
-   const ownerCanBeSet=postSalesCards.length>0&&owners.length===1;
-   if(postSalesCards.length&&owners.length>1)addIssue(`${clientName}: mais de uma gestora nos cartões de Pós-vendas; gestora preservada`);
+   const managerResolution=ownerFromPostSalesCards(postSalesCards);
+   const ownerCanBeSet=postSalesCards.length>0&&!!managerResolution.owner&&!managerResolution.ambiguous;
+   if(postSalesCards.length&&!ownerCanBeSet){
+    const reason=managerResolution.ambiguous?'mais de uma gestora atribuída':'membro responsável ausente ou não reconhecido';
+    addIssue(`${clientName}: ${reason} no cartão de Pós-vendas; gestora atual preservada para conferência`);
+   }
    const address=manual.work_address??t.work_address;
    const trelloOffice=t.office_name;
    const office=Object.prototype.hasOwnProperty.call(manual,'office_name')&&manual.office_name?String(manual.office_name).trim():cleanOfficeName(trelloOffice);
@@ -1283,11 +1307,12 @@ async function syncQueueToContracts(){
    if(ownerCanBeSet){
     const clientIds=[...new Set(matched.map(c=>c.client_id).filter(Boolean))];
     for(const clientId of clientIds){
-     const desiredOwner=owners[0]||null;
+     const desiredOwner=managerResolution.owner;
      const current=(allContracts||[]).find(c=>c.client_id===clientId)?.clients?.portfolio_owner??null;
      if(current===desiredOwner)continue;
      const {error}=await db.from('clients').update({portfolio_owner:desiredOwner}).eq('id',clientId);
      if(error)throw new Error(`Erro ao atualizar gestora de ${clientName}: ${error.message}`);
+     (allContracts||[]).filter(row=>row.client_id===clientId).forEach(row=>{if(row.clients)row.clients.portfolio_owner=desiredOwner});
      updatedClients++;
     }
    }
