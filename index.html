@@ -558,10 +558,11 @@ main{margin:14px auto;padding:0 18px}
  <div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele <span class="owner-tab-count" id="ownerCountGabriele">—</span></button><button class="tab" data-owner="Vitória">Vitória <span class="owner-tab-count" id="ownerCountVitoria">—</span></button><button class="tab" data-owner="semGestora">Sem gestora <span class="owner-tab-count" id="ownerCountSemGestora">—</span></button></div>
  <div class="portfolio-quick-filters">
   <label for="clientSearch">Pesquisar cliente<input id="clientSearch" type="search" placeholder="Digite o nome do cliente..." autocomplete="off"></label>
-  <label for="sellerFilter">Profissional de vendas<select id="sellerFilter"><option value="todos">Todos os profissionais</option></select></label>
+  <label for="sellerFilter">Vendedor<select id="sellerFilter"><option value="todos">Todos</option></select></label>
+  <label for="portfolioStageFilter">Etapa<select id="portfolioStageFilter"><option value="todos">Todas as etapas</option><option>Comercial</option><option>Engenharia</option><option>Pós-vendas</option><option>Montagem</option><option>Finalização</option></select></label>
+  <label for="portfolioSort">Ordenar por<select id="portfolioSort"><option value="nome">Nome do cliente</option><option value="etapa">Etapa</option><option value="vendedor">Vendedor</option></select></label>
  </div>
 </div>
-<div class="stage-filters" id="stageFilters"><strong>Etapas:</strong><label class="stage-filter"><input type="checkbox" value="Comercial" checked>Comercial</label><label class="stage-filter"><input type="checkbox" value="Engenharia" checked>Engenharia</label><label class="stage-filter"><input type="checkbox" value="Pós-vendas" checked>Pós-vendas</label><label class="stage-filter"><input type="checkbox" value="Montagem" checked>Montagem</label><label class="stage-filter"><input type="checkbox" value="Finalização" checked>Finalização</label><button type="button" id="selectAllStages">Todas</button><button type="button" id="clearStages">Limpar</button></div>
 <div class="table-wrap"><table id="contractsTable"><thead><tr>
 <th>Atualização</th><th>Cliente / pedidos</th><th>Vendedor</th><th>Etapa</th><th>Gestora</th><th>Trello</th><th>Dias na carteira</th><th>Valor</th><th>Pendências / Observações</th><th id="portfolioStatusHeader">Status</th><th>Ações</th>
 </tr></thead><tbody id="rows"><tr><td colspan="11">Carregando...</td></tr></tbody></table></div>
@@ -569,7 +570,7 @@ main{margin:14px auto;padding:0 18px}
 <section id="planningView" class="hidden">
  <div class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-   <div><h2 style="margin:0">Calendário de Planejamento</h2><div class="muted">Agendamento manual · planejamento disponível a partir de dezembro de 2026</div></div>
+   <div><h2 style="margin:0">Calendário de Planejamento</h2><div class="muted">Agendamento manual · clientes ativos da carteira disponíveis para seleção</div></div>
    <div class="actions" style="margin:0"><button type="button" id="prevMonth">‹ Anterior</button><strong id="monthLabel" style="min-width:190px;text-align:center"></strong><button type="button" id="nextMonth">Próximo ›</button><button type="button" class="primary" id="newPlanning">+ Novo agendamento</button></div>
   </div>
   <div class="muted" style="margin:12px 0">↻ indica o dia de rodízio da equipe. Sábados, domingos e feriados aparecem bloqueados para atendimento.</div>
@@ -964,7 +965,7 @@ const ADILSON_USER_ID='3993c46f-c32a-4999-94d6-d9d3908ee016';
 const VITORIA_USER_ID='34e8e98c-a254-49e0-9ea6-bbe867d06aca';
 const GABRIELE_USER_ID='200e9f07-c780-498c-809d-acba9fe1f9aa';
 const ISABELA_ADMIN_USER_ID='0af96b68-9b3a-474e-bd9f-da18a3abd4a0';
-let currentOwner='todos',currentSeller='todos',expandedContractId=null;const selectedStages=new Set(['Comercial','Engenharia','Pós-vendas','Montagem','Finalização']);const $=id=>document.getElementById(id);
+let currentOwner='todos',currentSeller='todos',currentStage='todos',currentSort='nome',expandedContractId=null;const $=id=>document.getElementById(id);
 $('toggleNewContract').addEventListener('click',()=>{
  const panel=$('newContractPanel'),isHidden=panel.classList.toggle('hidden');
  $('toggleNewContract').textContent=isHidden?'+ Novo cliente e contrato':'− Recolher cadastro';
@@ -1435,10 +1436,11 @@ function extractTrelloCardKey(trelloData,queueRow,contracts=[]){
 
 function filterPortfolioRows(){
  const term=normalizedText($('clientSearch')?.value||'');
- document.querySelectorAll('#rows tr').forEach(row=>{
-  const clientCell=row.cells?.[0];
-  const searchable=normalizedText(clientCell?.innerText||row.innerText||'');
+ document.querySelectorAll('#rows tr:not(.detail-row)').forEach(row=>{
+  const searchable=normalizedText(row.cells?.[1]?.innerText||'');
   row.style.display=!term||searchable.includes(term)?'':'none';
+  const detail=row.nextElementSibling;
+  if(detail?.classList.contains('detail-row'))detail.style.display=row.style.display;
  });
 }
 let orderByContractId = new Map();
@@ -1654,9 +1656,10 @@ orderByContractId = new Map();
 for (const order of orders) for (const contract of (order.contracts||[])) orderByContractId.set(String(contract.id), order);
 const sellerSelect=$('sellerFilter');
 const sellerOptions=[...new Set(orders.map(o=>String(o.seller||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
-sellerSelect.innerHTML='<option value="todos">Todos os profissionais</option>'+sellerOptions.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
+sellerSelect.innerHTML='<option value="todos">Todos</option>'+sellerOptions.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
 if(currentSeller!=='todos'&&!sellerOptions.includes(currentSeller))currentSeller='todos';
 sellerSelect.value=currentSeller;
+$('portfolioStageFilter').value=currentStage;$('portfolioSort').value=currentSort;
 // Mensagens de acompanhamento por cliente. A última mensagem define se aguarda resposta ou já foi respondida.
 let clientChatMeta={};
 function chatButtonClass(clientId,manager){const m=clientChatMeta[String(clientId||'')];const pending=!!m?.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);return pending?'chat-pending':m?.answered?'chat-answered':''}
@@ -1669,8 +1672,13 @@ $('portfolioStatusHeader')?.classList.toggle('hidden',currentOwner==='todos');
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,needs_update:!!o.needs_update,client_status:o.client_status||(o.needs_update?'atualizar':'atualizado'),orders:[]});const group=clientGroups.get(k);group.needs_update=!!(group.needs_update||o.needs_update);if(o.client_status==='atualizar'||(!group.client_status&&o.client_status))group.client_status=o.client_status;group.orders.push(o)}
 const pendingChatClients=[...clientGroups.entries()].map(([key,g])=>({key,group:g,meta:clientChatMeta[String(g.client_id||key)],manager:g.orders.find(o=>o.manager)?.manager})).filter(x=>x.meta?.waitingForManager&&(!currentUserPortfolioOwner||x.manager===currentUserPortfolioOwner));
 const canSeeChatSummary=!!currentUserPortfolioOwner||currentUserId===ISABELA_ADMIN_USER_ID;const pendingSummary=$('chatPendingSummary');if(pendingSummary){pendingSummary.classList.toggle('hidden',!canSeeChatSummary||!pendingChatClients.length);pendingSummary.textContent=`${pendingChatClients.length} mensagem(ns) aguardando resposta`;pendingSummary.onclick=()=>{const item=pendingChatClients[0];if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');};}const answeredChatClients=[...clientGroups.entries()].map(([key,g])=>({group:g,meta:clientChatMeta[String(g.client_id||key)],manager:g.orders.find(o=>o.manager)?.manager})).filter(x=>x.meta?.answered&&(!currentUserPortfolioOwner||x.manager===currentUserPortfolioOwner));const answeredSummary=$('chatAnsweredSummary');if(answeredSummary){answeredSummary.classList.toggle('hidden',!canSeeChatSummary||!answeredChatClients.length);answeredSummary.textContent=`${answeredChatClients.length} mensagem(ns) respondida(s)`;answeredSummary.onclick=()=>{const item=answeredChatClients[0];if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');};}
-let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>selectedStages.has(o.stage)&&(currentSeller==='todos'||String(o.seller||'').trim()===currentSeller))})).filter(g=>g.orders.length&&(currentOwner==='todos'||(currentOwner==='semGestora'?g.orders.some(o=>!String(o.manager||'').trim()):g.orders.some(o=>o.manager===currentOwner))));
-visibleGroups.sort((a,b)=>{const sa=Math.min(...a.orders.map(o=>stageOrder[o.stage]||99)),sb=Math.min(...b.orders.map(o=>stageOrder[o.stage]||99));return sa-sb||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});});
+let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>(currentStage==='todos'||o.stage===currentStage)&&(currentSeller==='todos'||String(o.seller||'').trim()===currentSeller))})).filter(g=>g.orders.length&&(currentOwner==='todos'||(currentOwner==='semGestora'?g.orders.some(o=>!String(o.manager||'').trim()):g.orders.some(o=>o.manager===currentOwner))));
+const sortText=(v)=>String(v||'').localeCompare('', 'pt-BR',{sensitivity:'base'});
+visibleGroups.sort((a,b)=>{
+ if(currentSort==='etapa')return Math.min(...a.orders.map(o=>stageOrder[o.stage]||99))-Math.min(...b.orders.map(o=>stageOrder[o.stage]||99))||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});
+ if(currentSort==='vendedor')return String(a.orders[0]?.seller||'').localeCompare(String(b.orders[0]?.seller||''),'pt-BR',{sensitivity:'base'})||String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});
+ return String(a.client||'').localeCompare(String(b.client||''),'pt-BR',{sensitivity:'base'});
+});
 if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="11">Nenhum cliente encontrado com os filtros selecionados.</td></tr>';$('listMsg').textContent='0 pedido(s) · 0 cliente(s)';return}
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const canManageFlag=!currentUserPortfolioOwner||first.manager===currentUserPortfolioOwner;const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');
 const details=os.map((o,i)=>`<div class="portfolio-detail-card"><strong class="portfolio-detail-title">${esc(g.client||'Cliente')} · Pedido ${i+1}</strong><div class="portfolio-detail-grid"><div><span>Escritório</span><strong>${esc(o.office||'—')}</strong></div><div><span>Data da vistoria</span><strong>${formatDate(o.inspection)}</strong></div><div><span>PCP</span><strong>${o.pcp?'Concluído':'Pendente'}</strong></div><div><span>Data de retorno</span><strong>${['Pós-vendas','Montagem','Finalização'].includes(o.stage)?formatDate(o.contracts[0].followup_date):'—'}</strong></div><div><span>Status</span><strong>${['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_status||'—'):'—'}</strong></div></div></div>`).join('');
@@ -1693,7 +1701,7 @@ document.querySelectorAll('[data-edit-contract]').forEach(b=>b.addEventListener(
 document.querySelectorAll('[data-expand-client]').forEach(b=>b.addEventListener('click',()=>{const row=document.querySelector(`[data-details-row="${b.dataset.expandClient}"]`);if(!row)return;const opening=row.classList.contains('hidden');row.classList.toggle('hidden',!opening);b.setAttribute('aria-expanded',String(opening));b.title=opening?'Ocultar informações':'Mostrar mais informações';b.setAttribute('aria-label',b.title);}));
 document.querySelectorAll('[data-client-chat]').forEach(b=>b.addEventListener('click',()=>openClientChat(b.dataset.clientChat,b.dataset.clientName)));
 document.querySelectorAll('[data-client-status]').forEach(sel=>sel.addEventListener('change',async()=>{const clientId=sel.dataset.clientStatus;if(!clientId){alert('Cliente sem vínculo cadastral.');return;}const previous=sel.dataset.previous||'atualizado';sel.disabled=true;const value=sel.value;const {error}=await db.from('clients').update({client_status:value,needs_update:value==='atualizar'}).eq('id',clientId);if(error){sel.value=previous;alert('Não foi possível salvar o status: '+error.message+'\nExecute o SQL de atualização do status dos clientes.');sel.disabled=false;return;}await loadContracts();}));
-$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=selectedStages.has(cb.value));
+$('portfolioStageFilter').value=currentStage;$('portfolioSort').value=currentSort;
 }
 
 async function editContract(id){
@@ -1820,7 +1828,7 @@ function populatePlanResources(){
  const planTokens=v=>new Set(String(v??'').split(/[|;,/]+/).map(x=>normPlan(x)).filter(Boolean));
  // Contratos já em Finalização não devem aparecer no seletor de planejamento,
  // mesmo quando não possuem vínculo com uma lista do Trello (trello_list_id nulo).
- const contracts=planContracts.filter(c=>c.contract_number&&String(c.current_stage||'').trim().toLocaleLowerCase('pt-BR')!=='finalização');
+ const contracts=planContracts.filter(c=>c.contract_number);
  const represented=new Set(),excludedFinalized=new Set(),choices=[];
  for(const q of (planQueueRows||[])){
   const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
@@ -1831,7 +1839,8 @@ function populatePlanResources(){
   const listName=String(q.source_list_name??t.source_list_name??t.list_name??t.listName??'').trim().toLocaleLowerCase('pt-BR');
   const rawStages=[t.source_list_stage,t.source_list_stage_name,t.list_stage,...details.map(card=>card.stage)].map(v=>String(v??'').trim().toLocaleLowerCase('pt-BR'));
   const stage=directStage||(detailStages.length&&detailStages.every(v=>v==='Finalização')?'Finalização':detectedStages.length===1?detectedStages[0]:detailStages[0]||null);
-  const isFinalized=/finaliz/.test(listName)||rawStages.some(v=>/finaliz/.test(v))||stage==='Finalização';
+  const finalizedMeta=parseJsonObject(ex.finalized_board);
+  const isFinalized=normPlan(finalizedMeta.name)==='clientes finalizados'||normPlan(t.finalized_board?.name)==='clientes finalizados';
   const archived=Boolean(t.is_archived||t.source_list_archived)||(details.length>0&&details.every(card=>Boolean(card.is_archived)));
   const clientName=m.client_name??t.client_name??q.client_name??'';
   const refs=planTokens(m.contract_references??t.contract_references??q.contract_references??'');
@@ -2095,9 +2104,8 @@ $('contractForm').reset();$('formMsg').textContent='Contrato salvo.';loadContrac
 document.querySelectorAll('[data-owner]').forEach(b=>b.addEventListener('click',()=>{currentOwner=b.dataset.owner;expandedContractId=null;document.querySelectorAll('[data-owner]').forEach(x=>x.classList.toggle('active',x===b));loadContracts()}));
 $('clientSearch').addEventListener('input',filterPortfolioRows);
 $('sellerFilter').addEventListener('change',()=>{currentSeller=$('sellerFilter').value;loadContracts()});
-$('selectAllStages').addEventListener('click',()=>{['Comercial','Engenharia','Pós-vendas','Montagem','Finalização'].forEach(x=>selectedStages.add(x));$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=true);loadContracts()});
-$('clearStages').addEventListener('click',()=>{selectedStages.clear();$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);loadContracts()});
-$('stageFilters').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.checked)selectedStages.add(cb.value);else selectedStages.delete(cb.value);loadContracts()}));
+$('portfolioStageFilter').addEventListener('change',()=>{currentStage=$('portfolioStageFilter').value;loadContracts()});
+$('portfolioSort').addEventListener('change',()=>{currentSort=$('portfolioSort').value;loadContracts()});
 
 let astecaRows=[];
 function showMainView(view){
