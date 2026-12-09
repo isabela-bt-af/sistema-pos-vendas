@@ -1129,12 +1129,15 @@ const POST_SALES_MANAGER_BY_TRELLO_ID={
 };
 function ownerFromPostSalesCard(card){
  const nested=card?.card&&typeof card.card==='object'?card.card:{};
- const idsRaw=card?.idMembers??nested.idMembers??card?.member_ids??card?.memberIds;
+ // A fila salva os campos normalizados como portfolio_owner,
+ // assigned_member_ids e assigned_members (não apenas idMembers/members).
+ const directOwner=validOwner(card?.portfolio_owner??nested.portfolio_owner);
+ const idsRaw=card?.idMembers??nested.idMembers??card?.member_ids??card?.memberIds??card?.assigned_member_ids??nested.assigned_member_ids;
  const ids=Array.isArray(idsRaw)?idsRaw.map(x=>String(x?.id??x??'').trim()).filter(Boolean):[];
- const membersRaw=card?.members??nested.members;
+ const membersRaw=card?.members??nested.members??card?.assigned_members??nested.assigned_members;
  if(Array.isArray(membersRaw))membersRaw.forEach(m=>{const id=String(m?.id??'').trim();if(id&&!ids.includes(id))ids.push(id)});
- const managers=[...new Set(ids.map(id=>POST_SALES_MANAGER_BY_TRELLO_ID[id]).filter(Boolean))];
- return {owner:managers.length===1?managers[0]:null,ambiguous:managers.length>1,hasMembershipData:Array.isArray(idsRaw)||Array.isArray(membersRaw)};
+ const managers=[...new Set([directOwner,...ids.map(id=>POST_SALES_MANAGER_BY_TRELLO_ID[id])].filter(Boolean))];
+ return {owner:managers.length===1?managers[0]:null,ambiguous:managers.length>1,hasMembershipData:!!directOwner||Array.isArray(idsRaw)||Array.isArray(membersRaw)};
 }
 function ownerFromPostSalesCards(cards){
  const results=(cards||[]).map(ownerFromPostSalesCard);
