@@ -400,9 +400,10 @@ main{margin:14px auto;padding:0 18px}
 #portfolioView td strong{font-weight:700}
 #portfolioView tr.update-needed td{background:#fff0f0!important;color:#8f1d1d}
 #portfolioView tr.update-needed td:first-child{border-left:4px solid #c62828}
-#portfolioView .update-flag{width:16px;height:16px;accent-color:#c62828;vertical-align:middle;cursor:pointer}
+#portfolioView .update-flag{width:16px;height:16px;accent-color:#16a34a;vertical-align:middle;cursor:pointer}
+#portfolioView .update-flag-label.pending .update-flag{accent-color:#c62828}
 #portfolioView .update-flag:disabled{cursor:not-allowed;opacity:.55}
-#portfolioView .update-flag-label{display:inline-flex;align-items:center;gap:4px;font-size:9px;line-height:1.1;white-space:nowrap;color:#8f1d1d;font-weight:700;margin-bottom:5px}
+#portfolioView .update-flag-label{display:inline-flex;align-items:center;gap:4px;font-size:9px;line-height:1.1;white-space:nowrap;color:#15803d;font-weight:700;margin-bottom:5px}
 #portfolioView .update-flag-label.pending{color:#b42318}
 @media(max-width:760px){#portfolioView .portfolio-toolbar{align-items:stretch}#portfolioView .portfolio-quick-filters{justify-content:stretch;flex-basis:100%}#portfolioView .portfolio-quick-filters label{max-width:none;min-width:0}}
 @media(max-width:480px){#portfolioView .portfolio-quick-filters{flex-direction:column}#portfolioView .portfolio-quick-filters label{width:100%}}
@@ -1636,7 +1637,7 @@ if(!visibleGroups.length){$('rows').innerHTML='<tr><td colspan="11">Nenhum clien
 $('rows').innerHTML=visibleGroups.map((g,gi)=>{const os=g.orders;const first=os[0];const canManageFlag=!currentUserPortfolioOwner||first.manager===currentUserPortfolioOwner;const cell=(fn)=>os.map((o,i)=>`<div style="padding:5px 0;${i?'border-top:1px solid #eee':''}">${fn(o)}</div>`).join('');
 const details=os.map((o,i)=>`<div class="portfolio-detail-card"><strong class="portfolio-detail-title">${esc(g.client||'Cliente')} · Pedido ${i+1}</strong><div class="portfolio-detail-grid"><div><span>Escritório</span><strong>${esc(o.office||'—')}</strong></div><div><span>Data da vistoria</span><strong>${formatDate(o.inspection)}</strong></div><div><span>PCP</span><strong>${o.pcp?'Concluído':'Pendente'}</strong></div><div><span>Data de retorno</span><strong>${['Pós-vendas','Montagem','Finalização'].includes(o.stage)?formatDate(o.contracts[0].followup_date):'—'}</strong></div><div><span>Status</span><strong>${['Pós-vendas','Montagem','Finalização'].includes(o.stage)?esc(o.contracts[0].followup_status||'—'):'—'}</strong></div></div></div>`).join('');
 return `<tr class="${g.needs_update?'update-needed':''}">
-<td><label class="update-flag-label ${g.needs_update?'pending':''}" title="${g.needs_update?'Informações desatualizadas':'Marcar informações para atualização'}"><input class="update-flag" type="checkbox" data-update-flag="${esc(g.client_id||'')}" ${g.needs_update?'checked':''} ${canManageFlag?'':'disabled'} aria-label="${g.needs_update?'Atualização pendente':'Marcar atualização pendente'}">${g.needs_update?'PENDENTE':'ATUALIZAR'}</label></td>
+<td><label class="update-flag-label ${g.needs_update?'pending':''}" title="${g.needs_update?'Cliente precisa de atualização':'Cliente atualizado, sem pendências'}"><input class="update-flag" type="checkbox" data-update-flag="${esc(g.client_id||'')}" ${g.needs_update?'checked':''} ${canManageFlag?'':'disabled'} aria-label="${g.needs_update?'Cliente precisa de atualização':'Cliente atualizado, sem pendências'}">${g.needs_update?'ATUALIZAR':'ATUALIZADO'}</label></td>
 <td><div class="portfolio-client-cell"><button type="button" class="portfolio-expand" data-expand-client="${gi}" aria-expanded="false" aria-label="Mostrar mais informações" title="Mostrar mais informações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div><strong>${esc(g.client||'—')}</strong><div class="muted">${os.length} pedido(s) · ${os.reduce((n,o)=>n+distinctContractNumberCount(o.contracts),0)} número(s) de contrato</div></div></div></td>
 <td>${cell(o=>esc(o.seller||'—'))}</td><td>${cell(o=>stageBadge(o.stage))}</td>
 <td>${first.manager?`<span class="owner-badge ${first.manager==='Gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(first.manager)}</span>`:'—'}</td>
@@ -1857,16 +1858,9 @@ async function findPlanningConflict(payload,excludeId){
  return occupying.length>=2?occupying[0]:null;
 }
 function canManagePlanningEntry(entry){
- if(!currentUserPortfolioOwner)return true;
- if(entry?.asteca_card_id){
-  const card=planAstecaCards.find(a=>String(a.id)===String(entry.asteca_card_id));
-  return !!card&&String(card.manager||'').trim()===currentUserPortfolioOwner;
- }
- if(entry?.contract_id){
-  const contract=planContracts.find(c=>String(c.id)===String(entry.contract_id));
-  return !!contract&&String(contract.clients?.portfolio_owner||'').trim()===currentUserPortfolioOwner;
- }
- return false;
+ if(currentUserId===ISABELA_ADMIN_USER_ID)return true;
+ if(!currentUserPortfolioOwner)return false;
+ return String(entry?.manager_owner||'').trim()===currentUserPortfolioOwner;
 }
 function renderPlanning(){
  const resources=orderedPlanTeams();
@@ -1952,7 +1946,7 @@ async function loadPlanning(){
  let rangeStart,rangeEnd;
  rangeStart=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth(),1));rangeEnd=dateKey(new Date(planMonth.getFullYear(),planMonth.getMonth()+1,0));
  const [p,h,t,c,q,a,x]=await Promise.all([
-  db.from('planning_entries').select('id,contract_id,asteca_card_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,contracts(contract_number,clients(name)),asteca_cards(client_name,trello_url)').neq('status','Cancelado').lte('start_date',rangeEnd).gte('end_date',rangeStart).order('start_date'),
+  db.from('planning_entries').select('id,contract_id,asteca_card_id,team_id,service_date,start_date,end_date,period,service_type,notes,confirmed,status,manager_owner,contracts(contract_number,clients(name)),asteca_cards(client_name,trello_url)').neq('status','Cancelado').lte('start_date',rangeEnd).gte('end_date',rangeStart).order('start_date'),
   db.from('business_holidays').select('*'),
   db.from('teams').select('id,name,category,active').eq('active',true).order('name'),
   db.from('contracts').select('id,client_id,contract_number,current_stage,trello_list_id,clients(name,portfolio_owner)').order('contract_number'),
@@ -2011,6 +2005,7 @@ $('planningForm').addEventListener('submit',async e=>{
  const businessDays=businessDaysInRange(start,end,$('planResource').value);
  if(!businessDays){$('planFormMsg').textContent='O intervalo não contém nenhum dia útil disponível para atendimento.';return}
  const selectedClient=$('planContract').value;const isInternal=selectedClient==='internal';const isAsteca=selectedClient.startsWith('asteca:');if(isInternal&&!$('planInternalLabel').value.trim()){$('planFormMsg').textContent='Informe o solicitante ou local do atendimento interno.';return}const internalNote=isInternal?`Solicitante/local interno: ${$('planInternalLabel').value.trim()}${$('planNotes').value.trim()?' | '+$('planNotes').value.trim():''}`:($('planNotes').value.trim()||null);const payload={service_date:start,start_date:start,end_date:end,team_id:$('planResource').value,contract_id:(isAsteca||isInternal)?null:selectedClient,asteca_card_id:isAsteca?selectedClient.slice(7):null,period:$('planPeriod').value,service_type:isInternal?'Atendimento Interno':$('planService').value,notes:internalNote,status:$('planStatus').value,confirmed:$('planStatus').value==='Confirmado'};
+ if(!id){let bookingOwner=currentUserPortfolioOwner;if(currentUserId===ISABELA_ADMIN_USER_ID){if(isAsteca){const card=planAstecaCards.find(a=>String(a.id)===selectedClient.slice(7));bookingOwner=card?.manager||null;}else if(!isInternal){const contract=planContracts.find(c=>String(c.id)===selectedClient);bookingOwner=contract?.clients?.portfolio_owner||null;}else bookingOwner=null;}payload.manager_owner=bookingOwner;}
  try{
   const conflict=await findPlanningConflict(payload,id);
   if(conflict){const who=conflict.asteca_cards?.client_name||conflict.contracts?.clients?.name||'outro atendimento';const dates=`${formatDate(conflict.start_date||conflict.service_date)} a ${formatDate(conflict.end_date||conflict.service_date)}`;$('planFormMsg').textContent=`Limite atingido: esta equipe já possui 2 atendimentos neste período, incluindo ${who} (${dates}, ${conflict.period}). O máximo é 2 pela manhã e 2 à tarde.`;return}
