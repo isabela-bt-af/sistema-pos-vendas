@@ -1567,8 +1567,11 @@ for(const q of (queueRows||[])){
  const clientName=normalizedText(manual.client_name||trello.client_name||q.client_name||listName);
  const refs=referenceTokens(manual.contract_references||trello.contract_references||q.contract_references||listName);
 
- // Primeiro associa por nome do cliente + número(s) do contrato da lista finalizada.
- const clientMatches=allData.filter(c=>!clientName||normalizedText(c.clients?.name)===clientName);
+ // Associa por nome canônico (ignora acentos e pontuação residual, como
+ // o caractere | que pode permanecer em nomes importados) + referências.
+ const canonicalClientName=value=>String(value??'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+ const canonicalQueueName=canonicalClientName(clientName);
+ const clientMatches=allData.filter(c=>!canonicalQueueName||canonicalClientName(c.clients?.name)===canonicalQueueName);
  let matchedByReference=false;
  for(const c of clientMatches){
   const full=normalizedText(c.contract_number);
