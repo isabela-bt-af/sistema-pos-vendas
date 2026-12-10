@@ -1583,12 +1583,11 @@ for(const q of (queueRows||[])){
  // Em listas transferidas para CLIENTES FINALIZADOS, o nome pode variar entre
  // o cartão original e a lista de destino; por isso não exigir igualdade de nome.
  if(q.imported_contract_id){
+  // O vínculo imported_contract_id é a referência primária e inequívoca
+  // entre a fila transferida e o contrato. Não condicionar à comparação
+  // textual dos números, que pode variar em espaços/formatação.
   const imported=allData.find(c=>String(c.id)===String(q.imported_contract_id));
-  if(imported){
-   const full=normalizedText(imported.contract_number);
-   const parts=String(imported.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
-   if(!refs.size||refs.has(full)||parts.some(part=>refs.has(part)))finalizedContractIds.add(String(imported.id));
-  }
+  if(imported)finalizedContractIds.add(String(imported.id));
  }
 
  // Se a fila não trouxe referência, só usa o nome quando ele aponta para um único contrato.
@@ -2112,7 +2111,16 @@ $('planningForm').addEventListener('submit',async e=>{
  const businessDays=businessDaysInRange(start,end,$('planResource').value);
  if(!businessDays){$('planFormMsg').textContent='O intervalo não contém nenhum dia útil disponível para atendimento.';return}
  const selectedClient=$('planContract').value;const isInternal=selectedClient==='internal';const isAsteca=selectedClient.startsWith('asteca:');if(isInternal&&!$('planInternalLabel').value.trim()){$('planFormMsg').textContent='Informe o solicitante ou local do atendimento interno.';return}const internalNote=isInternal?`Solicitante/local interno: ${$('planInternalLabel').value.trim()}${$('planNotes').value.trim()?' | '+$('planNotes').value.trim():''}`:($('planNotes').value.trim()||null);const payload={service_date:start,start_date:start,end_date:end,team_id:$('planResource').value,contract_id:(isAsteca||isInternal)?null:selectedClient,asteca_card_id:isAsteca?selectedClient.slice(7):null,period:$('planPeriod').value,service_type:isInternal?'Atendimento Interno':$('planService').value,notes:internalNote,status:$('planStatus').value,confirmed:$('planStatus').value==='Confirmado'};
- if(!id){let bookingOwner=currentUserPortfolioOwner;if(currentUserId===ISABELA_ADMIN_USER_ID){if(isAsteca){const card=planAstecaCards.find(a=>String(a.id)===selectedClient.slice(7));bookingOwner=card?.manager||null;}else if(!isInternal){const contract=planContracts.find(c=>String(c.id)===selectedClient);bookingOwner=contract?.clients?.portfolio_owner||null;}else bookingOwner=null;}payload.manager_owner=bookingOwner;}
+ if(!id){
+  // Determina a gestora pelo UUID autenticado, sem depender de estado visual.
+  let bookingOwner=currentUserId===VITORIA_USER_ID?'Vitória':currentUserId===GABRIELE_USER_ID?'Gabriele':null;
+  if(currentUserId===ISABELA_ADMIN_USER_ID){
+   if(isAsteca){const card=planAstecaCards.find(a=>String(a.id)===selectedClient.slice(7));bookingOwner=card?.manager||null;}
+   else if(!isInternal){const contract=planContracts.find(c=>String(c.id)===selectedClient);bookingOwner=contract?.clients?.portfolio_owner||null;}
+  }
+  if(!bookingOwner){$('planFormMsg').textContent='Não foi possível identificar a gestora responsável por este agendamento. Atualize a página e entre novamente.';return;}
+  payload.manager_owner=bookingOwner;
+ }
  try{
   const conflict=await findPlanningConflict(payload,id);
   if(conflict){const who=conflict.asteca_cards?.client_name||conflict.contracts?.clients?.name||'outro atendimento';const dates=`${formatDate(conflict.start_date||conflict.service_date)} a ${formatDate(conflict.end_date||conflict.service_date)}`;$('planFormMsg').textContent=`Limite atingido: esta equipe já possui 2 atendimentos neste período, incluindo ${who} (${dates}, ${conflict.period}). O máximo é 2 pela manhã e 2 à tarde.`;return}
