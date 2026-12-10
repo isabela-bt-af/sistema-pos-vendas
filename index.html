@@ -966,6 +966,8 @@ const ADILSON_USER_ID='3993c46f-c32a-4999-94d6-d9d3908ee016';
 const VITORIA_USER_ID='34e8e98c-a254-49e0-9ea6-bbe867d06aca';
 const GABRIELE_USER_ID='200e9f07-c780-498c-809d-acba9fe1f9aa';
 const ISABELA_ADMIN_USER_ID='0af96b68-9b3a-474e-bd9f-da18a3abd4a0';
+const KAREN_ADMIN_USER_ID='2f47e33e-b7f9-492e-89c3-335c72742664';
+const isAdminUserId=id=>id===ISABELA_ADMIN_USER_ID||id===KAREN_ADMIN_USER_ID;
 let currentOwner='todos',currentSeller='todos',currentStage='todos',currentSort='nome',expandedContractId=null;const $=id=>document.getElementById(id);
 $('toggleNewContract').addEventListener('click',()=>{
  const panel=$('newContractPanel'),isHidden=panel.classList.toggle('hidden');
@@ -977,7 +979,7 @@ function showApp(session){
  currentUserIsAdilson=!!(currentUserId===ADILSON_USER_ID);
  currentUserPortfolioOwner=currentUserId===VITORIA_USER_ID?'Vitória':currentUserId===GABRIELE_USER_ID?'Gabriele':null;
  if(currentUserPortfolioOwner)currentOwner=currentUserPortfolioOwner;
- else if(!session||currentUserId===ISABELA_ADMIN_USER_ID)currentOwner='todos';
+ else if(!session||isAdminUserId(currentUserId))currentOwner='todos';
  $('login').classList.toggle('hidden',!!session);$('app').classList.toggle('hidden',!session);$('logout').classList.toggle('hidden',!session);
  if(session){
   const allowed=['showPurchases','showReturns'];
@@ -1742,14 +1744,14 @@ const {data:chatRows,error:chatLoadError}=await db.from('client_followup_message
 const {data:chatThreads,error:chatThreadsError}=await db.from('client_followup_threads').select('client_id,status,closed_at');
 const chatThreadByClient=new Map((chatThreads||[]).map(t=>[String(t.client_id),t]));
 clientChatMeta={};
-for(const msg of (chatRows||[])){const key=String(msg.client_id);if(!clientChatMeta[key])clientChatMeta[key]={count:0,last:null,waitingForManager:false,answered:false,closed:false};clientChatMeta[key].count++;clientChatMeta[key].last=msg;clientChatMeta[key].waitingForManager=msg.sender_id===ISABELA_ADMIN_USER_ID;clientChatMeta[key].answered=msg.sender_id!==ISABELA_ADMIN_USER_ID;}
+for(const msg of (chatRows||[])){const key=String(msg.client_id);if(!clientChatMeta[key])clientChatMeta[key]={count:0,last:null,waitingForManager:false,answered:false,closed:false};clientChatMeta[key].count++;clientChatMeta[key].last=msg;clientChatMeta[key].waitingForManager=isAdminUserId(msg.sender_id);clientChatMeta[key].answered=msg.sender_id!==ISABELA_ADMIN_USER_ID;}
 for(const [key,meta] of Object.entries(clientChatMeta)){const thread=chatThreadByClient.get(key);meta.closed=thread?.status==='closed';if(meta.closed){meta.waitingForManager=false;meta.answered=false;}}
 if(chatLoadError && !/does not exist|schema cache/i.test(chatLoadError.message||''))$('listMsg').textContent='Carteira carregada; acompanhamento indisponível: '+chatLoadError.message;
 $('portfolioStatusHeader')?.classList.toggle('hidden',currentOwner==='todos');
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,needs_update:!!o.needs_update,client_status:o.client_status||(o.needs_update?'atualizar':'atualizado'),orders:[]});const group=clientGroups.get(k);group.needs_update=!!(group.needs_update||o.needs_update);if(o.client_status==='atualizar'||(!group.client_status&&o.client_status))group.client_status=o.client_status;group.orders.push(o)}
 const pendingChatClients=[...clientGroups.entries()].map(([key,g])=>({key,group:g,meta:clientChatMeta[String(g.client_id||key)],manager:g.orders.find(o=>o.manager)?.manager})).filter(x=>x.meta?.waitingForManager&&(!currentUserPortfolioOwner||x.manager===currentUserPortfolioOwner));
 clientChatNavigation=[...clientGroups.values()].filter(g=>g.client_id&&clientChatMeta[String(g.client_id)]?.count>0).sort((a,b)=>String(a.client||'').localeCompare(String(b.client||''),'pt-BR')).map(g=>({id:g.client_id,name:g.client||'Cliente'}));
-const canSeeChatSummary=!!currentUserPortfolioOwner||currentUserId===ISABELA_ADMIN_USER_ID;const pendingSummary=$('chatPendingSummary');if(pendingSummary){pendingSummary.classList.toggle('hidden',!canSeeChatSummary||!pendingChatClients.length);pendingSummary.textContent=`${pendingChatClients.length} mensagem(ns) aguardando resposta`;pendingSummary.onclick=()=>{const currentId=String($('clientChatClientId')?.value||'');const item=pendingChatClients.find(x=>String(x.group.client_id||'')!==currentId);if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');else $('clientChatModal')?.classList.add('hidden');};}const answeredChatClients=[...clientGroups.entries()].map(([key,g])=>({group:g,meta:clientChatMeta[String(g.client_id||key)],manager:g.orders.find(o=>o.manager)?.manager})).filter(x=>x.meta?.answered&&!x.meta?.closed&&(!currentUserPortfolioOwner||x.manager===currentUserPortfolioOwner));const answeredSummary=$('chatAnsweredSummary');if(answeredSummary){answeredSummary.classList.toggle('hidden',!canSeeChatSummary||!answeredChatClients.length);answeredSummary.textContent=`${answeredChatClients.length} mensagem(ns) respondida(s)`;answeredSummary.onclick=()=>{const item=answeredChatClients[0];if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');};}
+const canSeeChatSummary=!!currentUserPortfolioOwner||isAdminUserId(currentUserId);const pendingSummary=$('chatPendingSummary');if(pendingSummary){pendingSummary.classList.toggle('hidden',!canSeeChatSummary||!pendingChatClients.length);pendingSummary.textContent=`${pendingChatClients.length} mensagem(ns) aguardando resposta`;pendingSummary.onclick=()=>{const currentId=String($('clientChatClientId')?.value||'');const item=pendingChatClients.find(x=>String(x.group.client_id||'')!==currentId);if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');else $('clientChatModal')?.classList.add('hidden');};}const answeredChatClients=[...clientGroups.entries()].map(([key,g])=>({group:g,meta:clientChatMeta[String(g.client_id||key)],manager:g.orders.find(o=>o.manager)?.manager})).filter(x=>x.meta?.answered&&!x.meta?.closed&&(!currentUserPortfolioOwner||x.manager===currentUserPortfolioOwner));const answeredSummary=$('chatAnsweredSummary');if(answeredSummary){answeredSummary.classList.toggle('hidden',!canSeeChatSummary||!answeredChatClients.length);answeredSummary.textContent=`${answeredChatClients.length} mensagem(ns) respondida(s)`;answeredSummary.onclick=()=>{const item=answeredChatClients[0];if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');};}
 let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>(currentStage==='todos'||o.stage===currentStage)&&(currentSeller==='todos'||String(o.seller||'').trim()===currentSeller))})).filter(g=>g.orders.length&&(currentOwner==='todos'||(currentOwner==='semGestora'?g.orders.some(o=>!String(o.manager||'').trim()):g.orders.some(o=>o.manager===currentOwner))));
 const sortText=(v)=>String(v||'').localeCompare('', 'pt-BR',{sensitivity:'base'});
 visibleGroups.sort((a,b)=>{
@@ -1977,7 +1979,7 @@ async function findPlanningConflict(payload,excludeId){
  return occupying.length>=2?occupying[0]:null;
 }
 function canManagePlanningEntry(entry){
- if(currentUserId===ISABELA_ADMIN_USER_ID)return true;
+ if(isAdminUserId(currentUserId))return true;
  if(!currentUserPortfolioOwner)return false;
  return String(entry?.manager_owner||'').trim()===currentUserPortfolioOwner;
 }
@@ -2127,7 +2129,7 @@ $('planningForm').addEventListener('submit',async e=>{
  if(!id){
   // Determina a gestora pelo UUID autenticado, sem depender de estado visual.
   let bookingOwner=currentUserId===VITORIA_USER_ID?'Vitória':currentUserId===GABRIELE_USER_ID?'Gabriele':null;
-  if(currentUserId===ISABELA_ADMIN_USER_ID){
+  if(isAdminUserId(currentUserId)){
    if(isAsteca){const card=planAstecaCards.find(a=>String(a.id)===selectedClient.slice(7));bookingOwner=card?.manager||null;}
    else if(!isInternal){const contract=planContracts.find(c=>String(c.id)===selectedClient);bookingOwner=contract?.clients?.portfolio_owner||null;}
   }
@@ -2281,7 +2283,7 @@ function astecaStageStyle(stage){
  return `--stage-bg:${p[0]};--stage-border:${p[1]};--stage-text:${p[2]};--stage-color:${p[3]}`;
 }
 function renderAsteca(){
- const isAstecaAdmin=currentUserId===ISABELA_ADMIN_USER_ID;
+ const isAstecaAdmin=isAdminUserId(currentUserId);
  const rows=astecaRows.filter(r=>isAstecaAdmin||((currentUserPortfolioOwner||'').toLocaleLowerCase('pt-BR')===(r.manager||'').toLocaleLowerCase('pt-BR')));
  const ownerGrid=document.querySelector('.asteca-owner-grid');
  if(ownerGrid){ownerGrid.querySelector('.owner-gabriele-panel').style.display=isAstecaAdmin||currentUserPortfolioOwner==='Gabriele'?'':'none';ownerGrid.querySelector('.owner-vitoria-panel').style.display=isAstecaAdmin||currentUserPortfolioOwner==='Vitória'?'':'none';}
@@ -2310,8 +2312,8 @@ function renderAsteca(){
  $('astecaRows').onclick=e=>{const btn=e.target.closest('[data-asteca-chat]');if(btn&&btn.dataset.astecaChat)openClientChat(btn.dataset.astecaChat,btn.dataset.astecaName||'Cliente','asteca');};
 }
 function updateAstecaPendingNotice(rows){
- const isAdmin=currentUserId===ISABELA_ADMIN_USER_ID;
- const pending=(rows||[]).filter(r=>{const m=astecaChatMeta[String(r.id)];if(!m||m.closed||!m.count)return false;return isAdmin?m.last?.sender_id!==ISABELA_ADMIN_USER_ID:m.last?.sender_id===ISABELA_ADMIN_USER_ID;}).sort((a,b)=>String(astecaChatMeta[String(b.id)]?.last?.created_at||'').localeCompare(String(astecaChatMeta[String(a.id)]?.last?.created_at||'')));
+ const isAdmin=isAdminUserId(currentUserId);
+ const pending=(rows||[]).filter(r=>{const m=astecaChatMeta[String(r.id)];if(!m||m.closed||!m.count)return false;return isAdmin?!isAdminUserId(m.last?.sender_id):isAdminUserId(m.last?.sender_id);}).sort((a,b)=>String(astecaChatMeta[String(b.id)]?.last?.created_at||'').localeCompare(String(astecaChatMeta[String(a.id)]?.last?.created_at||'')));
  const btn=$('astecaPendingNotice');
  if(btn){btn.classList.toggle('hidden',!pending.length);btn.textContent=`Mensagens pendentes de resposta (${pending.length})`;btn.onclick=()=>{const list=$('astecaPendingList');list.innerHTML=pending.length?pending.map(r=>`<button type="button" data-asteca-pending="${esc(r.id)}" data-asteca-pending-name="${esc(r.client_name||'Cliente')}" style="text-align:left;background:#fff7f5;border:1px solid #f0d2cb;border-radius:8px;padding:10px 12px"><strong>${esc(r.client_name||'Cliente')}</strong><div class="muted">${esc(r.manager||'')} · ${formatDate(astecaChatMeta[String(r.id)]?.last?.created_at?.slice(0,10))}</div></button>`).join(''):'<div class="muted">Nenhuma mensagem pendente.</div>'; $('astecaPendingModal').classList.remove('hidden');};}
 }
@@ -2329,11 +2331,11 @@ async function loadAsteca(){
   db.from('asteca_followup_threads').select('asteca_card_id,status').in('asteca_card_id',cardIds.length?cardIds:['00000000-0000-0000-0000-000000000000'])
  ]);
  astecaChatMeta={};
- for(const msg of (messages||[])){const key=String(msg.asteca_card_id);if(!astecaChatMeta[key])astecaChatMeta[key]={count:0,last:null,waitingForManager:false,answered:false,closed:false};const m=astecaChatMeta[key];m.count++;m.last=msg;m.waitingForManager=msg.sender_id===ISABELA_ADMIN_USER_ID;m.answered=msg.sender_id!==ISABELA_ADMIN_USER_ID;}
+ for(const msg of (messages||[])){const key=String(msg.asteca_card_id);if(!astecaChatMeta[key])astecaChatMeta[key]={count:0,last:null,waitingForManager:false,answered:false,closed:false};const m=astecaChatMeta[key];m.count++;m.last=msg;m.waitingForManager=isAdminUserId(msg.sender_id);m.answered=msg.sender_id!==ISABELA_ADMIN_USER_ID;}
  const astecaThreadByCard=new Map((threads||[]).map(t=>[String(t.asteca_card_id),t]));
  for(const [key,meta] of Object.entries(astecaChatMeta)){meta.closed=astecaThreadByCard.get(key)?.status==='closed';if(meta.closed){meta.waitingForManager=false;meta.answered=false;}}
  if(messagesError||threadsError)$('astecaMsg').textContent='Atendimentos carregados, mas o histórico do acompanhamento não pôde ser consultado: '+(messagesError||threadsError).message;
- astecaRows=(data||[]).filter(r=>currentUserId===ISABELA_ADMIN_USER_ID||((currentUserPortfolioOwner||'').toLocaleLowerCase('pt-BR')===(r.manager||'').toLocaleLowerCase('pt-BR'))).map(r=>({...r}));
+ astecaRows=(data||[]).filter(r=>isAdminUserId(currentUserId)||((currentUserPortfolioOwner||'').toLocaleLowerCase('pt-BR')===(r.manager||'').toLocaleLowerCase('pt-BR'))).map(r=>({...r}));
  renderAsteca();$('astecaMsg').textContent=astecaRows.length+' atendimento(s) ativo(s).';
 }
 async function syncAsteca(){
@@ -2803,7 +2805,7 @@ async function openClientChat(entityId,entityName,type='client',navItems=null){
  if(!entityId){$('clientChatMsg').textContent='Não foi possível identificar este atendimento.';return;}
  clientChatContextType=type;
  if(navItems)clientChatNavigation=navItems;
- if(type==='asteca')clientChatNavigation=astecaRows.filter(r=>(currentUserId===ISABELA_ADMIN_USER_ID||(currentUserPortfolioOwner||'').toLocaleLowerCase('pt-BR')===(r.manager||'').toLocaleLowerCase('pt-BR'))&&astecaChatMeta[String(r.id)]?.count>0).slice().sort((a,b)=>String(a.client_name||'').localeCompare(String(b.client_name||''),'pt-BR')).map(r=>({id:r.id,name:r.client_name||'Cliente'}));
+ if(type==='asteca')clientChatNavigation=astecaRows.filter(r=>(isAdminUserId(currentUserId)||(currentUserPortfolioOwner||'').toLocaleLowerCase('pt-BR')===(r.manager||'').toLocaleLowerCase('pt-BR'))&&astecaChatMeta[String(r.id)]?.count>0).slice().sort((a,b)=>String(a.client_name||'').localeCompare(String(b.client_name||''),'pt-BR')).map(r=>({id:r.id,name:r.client_name||'Cliente'}));
  else clientChatNavigation=clientChatNavigation.filter(x=>clientChatMeta[String(x.id)]?.count>0);
  const idx=clientChatNavigation.findIndex(x=>String(x.id)===String(entityId));clientChatNavIndex=idx;
  $('clientChatClientId').value=entityId;$('clientChatTitle').textContent='Acompanhamento · '+entityName;
@@ -2830,7 +2832,7 @@ async function loadClientChatMessages(){
  if(threadError){$('clientChatMsg').textContent='Não foi possível consultar o status: '+threadError.message;return;}
  const closed=thread?.status==='closed';
  const actions=$('clientChatAdminActions');
- if(actions){actions.innerHTML=currentUserId===ISABELA_ADMIN_USER_ID?`<button type="button" id="toggleClientChatClosed">${closed?'Reabrir assunto':'Encerrar assunto'}</button><span class="muted">${closed?'Assunto encerrado':'Assunto em andamento'}</span>`:`<span class="muted">${closed?'Assunto encerrado':'Assunto em andamento'}</span>`;
+ if(actions){actions.innerHTML=isAdminUserId(currentUserId)?`<button type="button" id="toggleClientChatClosed">${closed?'Reabrir assunto':'Encerrar assunto'}</button><span class="muted">${closed?'Assunto encerrado':'Assunto em andamento'}</span>`:`<span class="muted">${closed?'Assunto encerrado':'Assunto em andamento'}</span>`;
   const toggle=$('toggleClientChatClosed');if(toggle)toggle.onclick=async()=>{
    toggle.disabled=true;const payload=isAsteca?{asteca_card_id:entityId,status:closed?'open':'closed',closed_by:closed?null:currentUserId,closed_at:closed?null:new Date().toISOString(),updated_at:new Date().toISOString()}:{client_id:entityId,status:closed?'open':'closed',closed_by:closed?null:currentUserId,closed_at:closed?null:new Date().toISOString(),updated_at:new Date().toISOString()};
    const {error:saveError}=await db.from(threadTable).upsert(payload,{onConflict:fk});
@@ -2847,6 +2849,6 @@ async function loadClientChatMessages(){
 }
 $('closeClientChat').addEventListener('click',()=>$('clientChatModal').classList.add('hidden'));
 $('clientChatModal').addEventListener('click',e=>{if(e.target===$('clientChatModal'))$('clientChatModal').classList.add('hidden')});
-$('clientChatForm').addEventListener('submit',async e=>{e.preventDefault();const entityId=$('clientChatClientId').value;const message=$('clientChatInput').value.trim();if(!entityId||!message)return;const senderName=currentUserPortfolioOwner||(currentUserId===ISABELA_ADMIN_USER_ID?'Isabela':(currentUserId===ADILSON_USER_ID?'Adilson':'Equipe'));const isAsteca=clientChatContextType==='asteca';const table=isAsteca?'asteca_followup_messages':'client_followup_messages';const fk=isAsteca?'asteca_card_id':'client_id';const submit=$('clientChatForm').querySelector('button[type="submit"]');submit.disabled=true;$('clientChatMsg').textContent='Enviando...';const payload={[fk]:entityId,sender_id:currentUserId,sender_name:senderName,message};const {error}=await db.from(table).insert(payload);submit.disabled=false;if(error){$('clientChatMsg').textContent='Não foi possível enviar: '+error.message;return;}$('clientChatInput').value='';$('clientChatMsg').textContent='Mensagem enviada.';await loadClientChatMessages();if(!isAsteca)await loadContracts();else await loadAsteca();});
+$('clientChatForm').addEventListener('submit',async e=>{e.preventDefault();const entityId=$('clientChatClientId').value;const message=$('clientChatInput').value.trim();if(!entityId||!message)return;const senderName=currentUserPortfolioOwner||(currentUserId===ISABELA_ADMIN_USER_ID?'Isabela':(currentUserId===KAREN_ADMIN_USER_ID?'Karen':(currentUserId===ADILSON_USER_ID?'Adilson':'Equipe')));const isAsteca=clientChatContextType==='asteca';const table=isAsteca?'asteca_followup_messages':'client_followup_messages';const fk=isAsteca?'asteca_card_id':'client_id';const submit=$('clientChatForm').querySelector('button[type="submit"]');submit.disabled=true;$('clientChatMsg').textContent='Enviando...';const payload={[fk]:entityId,sender_id:currentUserId,sender_name:senderName,message};const {error}=await db.from(table).insert(payload);submit.disabled=false;if(error){$('clientChatMsg').textContent='Não foi possível enviar: '+error.message;return;}$('clientChatInput').value='';$('clientChatMsg').textContent='Mensagem enviada.';await loadClientChatMessages();if(!isAsteca)await loadContracts();else await loadAsteca();});
 </script>
 </body></html>
