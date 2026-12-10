@@ -1510,6 +1510,9 @@ function filterPortfolioRows(){
 let orderByContractId = new Map();
 // Estado e helpers do acompanhamento compartilhados pela Carteira e pelo Asteca.
 let clientChatMeta={};
+let clientChatNavigation=[];
+let clientChatContextType='client';
+let clientChatNavIndex=0;
 function chatButtonClass(clientId,manager){const m=clientChatMeta[String(clientId||'')];const pending=!!m?.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);return pending?'chat-pending':m?.answered?'chat-answered':''}
 function chatButtonCount(clientId,manager){const m=clientChatMeta[String(clientId||'')];if(!m)return '';const pending=!!m.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);const answered=!!m.answered&&!pending;return `<span class="chat-count ${pending?'waiting':answered?'answered':''}" title="${pending?'Aguardando resposta':answered?'Mensagem respondida':'Mensagens no histórico'}">${pending?'!':answered?'✓':m.count||0}</span>`}
 
@@ -1744,6 +1747,7 @@ if(chatLoadError && !/does not exist|schema cache/i.test(chatLoadError.message||
 $('portfolioStatusHeader')?.classList.toggle('hidden',currentOwner==='todos');
 const clientGroups=new Map();for(const o of orders){const k=o.client_id||normalizedText(o.client);if(!clientGroups.has(k))clientGroups.set(k,{client:o.client,client_id:o.client_id,needs_update:!!o.needs_update,client_status:o.client_status||(o.needs_update?'atualizar':'atualizado'),orders:[]});const group=clientGroups.get(k);group.needs_update=!!(group.needs_update||o.needs_update);if(o.client_status==='atualizar'||(!group.client_status&&o.client_status))group.client_status=o.client_status;group.orders.push(o)}
 const pendingChatClients=[...clientGroups.entries()].map(([key,g])=>({key,group:g,meta:clientChatMeta[String(g.client_id||key)],manager:g.orders.find(o=>o.manager)?.manager})).filter(x=>x.meta?.waitingForManager&&(!currentUserPortfolioOwner||x.manager===currentUserPortfolioOwner));
+clientChatNavigation=[...clientGroups.values()].filter(g=>g.client_id).sort((a,b)=>String(a.client||'').localeCompare(String(b.client||''),'pt-BR')).map(g=>({id:g.client_id,name:g.client||'Cliente'}));
 const canSeeChatSummary=!!currentUserPortfolioOwner||currentUserId===ISABELA_ADMIN_USER_ID;const pendingSummary=$('chatPendingSummary');if(pendingSummary){pendingSummary.classList.toggle('hidden',!canSeeChatSummary||!pendingChatClients.length);pendingSummary.textContent=`${pendingChatClients.length} mensagem(ns) aguardando resposta`;pendingSummary.onclick=()=>{const currentId=String($('clientChatClientId')?.value||'');const item=pendingChatClients.find(x=>String(x.group.client_id||'')!==currentId);if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');else $('clientChatModal')?.classList.add('hidden');};}const answeredChatClients=[...clientGroups.entries()].map(([key,g])=>({group:g,meta:clientChatMeta[String(g.client_id||key)],manager:g.orders.find(o=>o.manager)?.manager})).filter(x=>x.meta?.answered&&(!currentUserPortfolioOwner||x.manager===currentUserPortfolioOwner));const answeredSummary=$('chatAnsweredSummary');if(answeredSummary){answeredSummary.classList.toggle('hidden',!canSeeChatSummary||!answeredChatClients.length);answeredSummary.textContent=`${answeredChatClients.length} mensagem(ns) respondida(s)`;answeredSummary.onclick=()=>{const item=answeredChatClients[0];if(item)openClientChat(item.group.client_id,item.group.client||'Cliente');};}
 let visibleGroups=[...clientGroups.values()].map(g=>({...g,orders:g.orders.filter(o=>(currentStage==='todos'||o.stage===currentStage)&&(currentSeller==='todos'||String(o.seller||'').trim()===currentSeller))})).filter(g=>g.orders.length&&(currentOwner==='todos'||(currentOwner==='semGestora'?g.orders.some(o=>!String(o.manager||'').trim()):g.orders.some(o=>o.manager===currentOwner))));
 const sortText=(v)=>String(v||'').localeCompare('', 'pt-BR',{sensitivity:'base'});
@@ -2295,13 +2299,13 @@ function renderAsteca(){
  const groups=[...astecaStageOrder.filter(k=>grouped[k]),...Object.keys(grouped).filter(k=>!astecaStageOrder.includes(k)).sort()];
  $('astecaRows').innerHTML=groups.length?groups.map(stage=>{
   const items=grouped[stage].slice().sort((a,b)=>String(a.scheduled_date||'9999').localeCompare(String(b.scheduled_date||'9999'))||String(a.client_name||'').localeCompare(String(b.client_name||''),'pt-BR'));
-  return `<section class="asteca-stage-group" style="${astecaStageStyle(stage)}"><div class="asteca-stage-group-head"><h3>${esc(stage)}</h3><span class="asteca-stage-count">${items.length} ${items.length===1?'atendimento':'atendimentos'}</span></div><div class="asteca-client-list">${items.map(r=>`<div class="asteca-client-row"><div class="asteca-client-name">${esc(r.client_name||'—')}</div><span class="owner-badge ${(r.manager||'').toLocaleLowerCase('pt-BR')==='gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(r.manager||'—')}</span><div class="asteca-client-meta"><span class="days-caption">Tempo na carteira</span>${daysInPortfolioNumber(r.entry_date)}<div style="margin-top:4px">Entrada: ${formatDate(r.entry_date)}</div></div><div class="asteca-client-meta">Agendamento<br><strong>${formatDate(r.scheduled_date)}</strong></div><div class="asteca-row-actions"><button type="button" class="portfolio-icon-btn ${chatButtonClass(r.client_id,r.manager)}" data-asteca-chat="${esc(r.client_id||'')}" data-asteca-name="${esc(r.client_name||'')}" title="Acompanhamento" aria-label="Acompanhamento" ${r.client_id?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>${chatButtonCount(r.client_id,r.manager)}</button>${r.trello_url?`<a class="trello-link" href="${esc(r.trello_url)}" target="_blank" rel="noopener">Abrir cartão ↗</a>`:'<span class="muted">—</span>'}</div></div>`).join('')}</div></section>`;
+  return `<section class="asteca-stage-group" style="${astecaStageStyle(stage)}"><div class="asteca-stage-group-head"><h3>${esc(stage)}</h3><span class="asteca-stage-count">${items.length} ${items.length===1?'atendimento':'atendimentos'}</span></div><div class="asteca-client-list">${items.map(r=>`<div class="asteca-client-row"><div class="asteca-client-name">${esc(r.client_name||'—')}</div><span class="owner-badge ${(r.manager||'').toLocaleLowerCase('pt-BR')==='gabriele'?'owner-gabriele':'owner-vitoria'}">${esc(r.manager||'—')}</span><div class="asteca-client-meta"><span class="days-caption">Tempo na carteira</span>${daysInPortfolioNumber(r.entry_date)}<div style="margin-top:4px">Entrada: ${formatDate(r.entry_date)}</div></div><div class="asteca-client-meta">Agendamento<br><strong>${formatDate(r.scheduled_date)}</strong></div><div class="asteca-row-actions"><button type="button" class="portfolio-icon-btn ${chatButtonClass(r.client_id,r.manager)}" data-asteca-chat="${esc(r.id||'')}" data-asteca-name="${esc(r.client_name||'')}" title="Acompanhamento" aria-label="Acompanhamento" ${r.id?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>${chatButtonCount(r.client_id,r.manager)}</button>${r.trello_url?`<a class="trello-link" href="${esc(r.trello_url)}" target="_blank" rel="noopener">Abrir cartão ↗</a>`:'<span class="muted">—</span>'}</div></div>`).join('')}</div></section>`;
  }).join(''):'<div class="empty">Nenhum atendimento encontrado.</div>';
- $('astecaRows').onclick=e=>{const btn=e.target.closest('[data-asteca-chat]');if(btn&&btn.dataset.astecaChat)openClientChat(btn.dataset.astecaChat,btn.dataset.astecaName||'Cliente');};
+ $('astecaRows').onclick=e=>{const btn=e.target.closest('[data-asteca-chat]');if(btn&&btn.dataset.astecaChat)openClientChat(btn.dataset.astecaChat,btn.dataset.astecaName||'Cliente','asteca');};
 }
 async function loadAsteca(){
  $('astecaMsg').textContent='Carregando atendimentos...';
- const {data,error}=await db.from('asteca_cards').select('trello_card_id,client_name,stage,manager,entry_date,scheduled_date,trello_url').eq('is_active',true).order('scheduled_date',{ascending:true,nullsFirst:false});
+ const {data,error}=await db.from('asteca_cards').select('id,trello_card_id,client_name,stage,manager,entry_date,scheduled_date,trello_url').eq('is_active',true).order('scheduled_date',{ascending:true,nullsFirst:false});
  if(error){$('astecaMsg').textContent='Não foi possível carregar o Asteca: '+error.message;return}
  const {data:clientRows,error:clientError}=await db.from('clients').select('id,name');
  const clientIdByName=new Map((clientRows||[]).map(c=>[normalizedText(c.name),c.id]));
@@ -2761,29 +2765,62 @@ $('pgDate').value=new Date().toISOString().slice(0,10);
 })();
 </script>
 
-<div id="clientChatModal" class="modal-backdrop hidden"><section class="modal chat-modal"><div class="modal-head"><div><h2 id="clientChatTitle">Acompanhamento do cliente</h2><div class="muted" id="clientChatSubtitle">Perguntas, respostas e histórico</div></div><button type="button" id="closeClientChat">Fechar</button></div><div id="clientChatAdminActions" class="modal-actions" style="padding:8px 0"></div><div id="clientChatThread" class="chat-thread"><div class="muted">Carregando mensagens...</div></div><form id="clientChatForm" class="chat-compose"><label for="clientChatInput">Nova mensagem<textarea id="clientChatInput" required maxlength="3000" placeholder="Escreva uma pergunta, resposta ou solicitação..."></textarea></label><div class="modal-actions"><button type="submit" class="primary">Enviar mensagem</button></div><div id="clientChatMsg" class="muted"></div></form><input type="hidden" id="clientChatClientId"></section></div>
+<div id="clientChatModal" class="modal-backdrop hidden"><section class="modal chat-modal"><div class="modal-head"><div><h2 id="clientChatTitle">Acompanhamento do cliente</h2><div class="muted" id="clientChatSubtitle">Perguntas, respostas e histórico</div></div><div style="display:flex;align-items:center;gap:6px"><button type="button" id="clientChatPrev" title="Conversa anterior" aria-label="Conversa anterior">‹</button><button type="button" id="clientChatNext" title="Próxima conversa" aria-label="Próxima conversa">›</button><button type="button" id="closeClientChat">Fechar</button></div></div><div id="clientChatAdminActions" class="modal-actions" style="padding:8px 0"></div><div id="clientChatThread" class="chat-thread"><div class="muted">Carregando mensagens...</div></div><form id="clientChatForm" class="chat-compose"><label for="clientChatInput">Nova mensagem<textarea id="clientChatInput" required maxlength="3000" placeholder="Escreva uma pergunta, resposta ou solicitação..."></textarea></label><div class="modal-actions"><button type="submit" class="primary">Enviar mensagem</button></div><div id="clientChatMsg" class="muted"></div></form><input type="hidden" id="clientChatClientId"></section></div>
 <script>
 let clientChatRefreshAfterSend=false;
 function escapeChatText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function openClientChat(clientId,clientName){
- if(!clientId){alert('Este cliente ainda não possui vínculo cadastral.');return;}
- $('clientChatClientId').value=clientId;$('clientChatTitle').textContent='Acompanhamento · '+clientName;$('clientChatSubtitle').textContent='Conversa vinculada ao cadastro do cliente';$('clientChatMsg').textContent='';$('clientChatThread').innerHTML='<div class="muted">Carregando mensagens...</div>';$('clientChatInput').value='';$('clientChatModal').classList.remove('hidden');
+function updateClientChatNav(){
+ const prev=$('clientChatPrev'),next=$('clientChatNext');
+ if(prev)prev.disabled=clientChatNavIndex<=0;
+ if(next)next.disabled=clientChatNavIndex>=clientChatNavigation.length-1;
+}
+async function openClientChat(entityId,entityName,type='client',navItems=null){
+ if(!entityId){$('clientChatMsg').textContent='Não foi possível identificar este atendimento.';return;}
+ clientChatContextType=type;
+ if(navItems)clientChatNavigation=navItems;
+ if(type==='asteca')clientChatNavigation=astecaRows.slice().sort((a,b)=>String(a.client_name||'').localeCompare(String(b.client_name||''),'pt-BR')).map(r=>({id:r.id,name:r.client_name||'Cliente'}));
+ const idx=clientChatNavigation.findIndex(x=>String(x.id)===String(entityId));clientChatNavIndex=idx>=0?idx:0;
+ $('clientChatClientId').value=entityId;$('clientChatTitle').textContent='Acompanhamento · '+entityName;
+ $('clientChatSubtitle').textContent=type==='asteca'?'Conversa vinculada ao cartão do Asteca':'Conversa vinculada ao cadastro do cliente';
+ $('clientChatMsg').textContent='';$('clientChatThread').innerHTML='<div class="muted">Carregando mensagens...</div>';$('clientChatInput').value='';$('clientChatModal').classList.remove('hidden');updateClientChatNav();
  await loadClientChatMessages();
 }
+async function navigateClientChat(delta){
+ const nextIndex=clientChatNavIndex+delta;if(nextIndex<0||nextIndex>=clientChatNavigation.length)return;
+ const item=clientChatNavigation[nextIndex];clientChatNavIndex=nextIndex;
+ await openClientChat(item.id,item.name,clientChatContextType,clientChatNavigation);
+}
+$('clientChatPrev').addEventListener('click',()=>navigateClientChat(-1));
+$('clientChatNext').addEventListener('click',()=>navigateClientChat(1));
 async function loadClientChatMessages(){
- const clientId=$('clientChatClientId').value;if(!clientId)return;
- const {data,error}=await db.from('client_followup_messages').select('id,sender_id,sender_name,message,created_at').eq('client_id',clientId).order('created_at',{ascending:true});
- if(error){$('clientChatThread').innerHTML='<div class="error">Não foi possível carregar as mensagens. Verifique a configuração do acompanhamento.</div>';$('clientChatMsg').textContent=error.message;return;}
- const {data:thread,error:threadError}=await db.from('client_followup_threads').select('status').eq('client_id',clientId).maybeSingle();
- if(threadError){$('clientChatMsg').textContent='Configure a tabela de status das conversas para habilitar encerramento.';}
+ const entityId=$('clientChatClientId').value;if(!entityId)return;
+ const isAsteca=clientChatContextType==='asteca';
+ const messageTable=isAsteca?'asteca_followup_messages':'client_followup_messages';
+ const threadTable=isAsteca?'asteca_followup_threads':'client_followup_threads';
+ const fk=isAsteca?'asteca_card_id':'client_id';
+ const {data,error}=await db.from(messageTable).select('id,sender_id,sender_name,message,created_at').eq(fk,entityId).order('created_at',{ascending:true});
+ if(error){$('clientChatThread').innerHTML='<div class="error">Não foi possível carregar as mensagens.</div>';$('clientChatMsg').textContent=error.message;return;}
+ const {data:thread,error:threadError}=await db.from(threadTable).select('status').eq(fk,entityId).maybeSingle();
+ if(threadError){$('clientChatMsg').textContent='Não foi possível consultar o status: '+threadError.message;return;}
  const closed=thread?.status==='closed';
  const actions=$('clientChatAdminActions');
- if(actions){actions.innerHTML=currentUserId===ISABELA_ADMIN_USER_ID?`<button type="button" id="toggleClientChatClosed">${closed?'Reabrir assunto':'Encerrar assunto'}</button><span class="muted">${closed?'Assunto encerrado':'Assunto em andamento'}</span>`:`<span class="muted">${closed?'Assunto encerrado por Isabela':'Assunto em andamento'}</span>`;const toggle=$('toggleClientChatClosed');if(toggle)toggle.onclick=async()=>{toggle.disabled=true;const payload={client_id:clientId,status:closed?'open':'closed',closed_by:closed?null:currentUserId,closed_at:closed?null:new Date().toISOString(),updated_at:new Date().toISOString()};const {error:saveError}=await db.from('client_followup_threads').upsert(payload,{onConflict:'client_id'});if(saveError){$('clientChatMsg').textContent='Não foi possível atualizar o assunto: '+saveError.message;toggle.disabled=false;return;}$('clientChatMsg').textContent=closed?'Assunto reaberto.':'Assunto encerrado.';if(closed){await loadClientChatMessages();await loadContracts();return;}const closedClientId=String(clientId);await loadContracts();const pendingSummary=$('chatPendingSummary');if(pendingSummary&&!pendingSummary.classList.contains('hidden')&&typeof pendingSummary.onclick==='function'){pendingSummary.onclick();}else{$('clientChatModal').classList.add('hidden');}};}
+ if(actions){actions.innerHTML=currentUserId===ISABELA_ADMIN_USER_ID?`<button type="button" id="toggleClientChatClosed">${closed?'Reabrir assunto':'Encerrar assunto'}</button><span class="muted">${closed?'Assunto encerrado':'Assunto em andamento'}</span>`:`<span class="muted">${closed?'Assunto encerrado':'Assunto em andamento'}</span>`;
+  const toggle=$('toggleClientChatClosed');if(toggle)toggle.onclick=async()=>{
+   toggle.disabled=true;const payload=isAsteca?{asteca_card_id:entityId,status:closed?'open':'closed',closed_by:closed?null:currentUserId,closed_at:closed?null:new Date().toISOString(),updated_at:new Date().toISOString()}:{client_id:entityId,status:closed?'open':'closed',closed_by:closed?null:currentUserId,closed_at:closed?null:new Date().toISOString(),updated_at:new Date().toISOString()};
+   const {error:saveError}=await db.from(threadTable).upsert(payload,{onConflict:fk});
+   if(saveError){$('clientChatMsg').textContent='Não foi possível atualizar o assunto: '+saveError.message;toggle.disabled=false;return;}
+   $('clientChatMsg').textContent=closed?'Assunto reaberto.':'Assunto encerrado.';
+   await loadClientChatMessages();
+   if(!isAsteca)await loadContracts();
+   if(isAsteca)await loadAsteca();
+  };
+ }
+ $('clientChatInput').disabled=closed;$('clientChatForm').querySelector('button[type="submit"]').disabled=closed;
  if(!data?.length){$('clientChatThread').innerHTML='<div class="muted">Nenhuma mensagem ainda. Envie a primeira pergunta ou solicitação.</div>';return;}
  $('clientChatThread').innerHTML=data.map(m=>{const mine=m.sender_id===currentUserId;const when=new Date(m.created_at).toLocaleString('pt-BR');return `<div class="chat-message ${mine?'mine':''}"><strong>${escapeChatText(m.sender_name||'Usuário')}</strong><div style="white-space:pre-wrap;margin-top:5px">${escapeChatText(m.message)}</div><small>${when}</small></div>`}).join('');$('clientChatThread').scrollTop=$('clientChatThread').scrollHeight;
 }
 $('closeClientChat').addEventListener('click',()=>$('clientChatModal').classList.add('hidden'));
 $('clientChatModal').addEventListener('click',e=>{if(e.target===$('clientChatModal'))$('clientChatModal').classList.add('hidden')});
-$('clientChatForm').addEventListener('submit',async e=>{e.preventDefault();const clientId=$('clientChatClientId').value;const message=$('clientChatInput').value.trim();if(!clientId||!message)return;const senderName=currentUserPortfolioOwner|| (currentUserId===ISABELA_ADMIN_USER_ID?'Isabela':(currentUserId===ADILSON_USER_ID?'Adilson':'Equipe'));const submit=$('clientChatForm').querySelector('button[type="submit"]');submit.disabled=true;$('clientChatMsg').textContent='Enviando...';const {error}=await db.from('client_followup_messages').insert({client_id:clientId,sender_id:currentUserId,sender_name:senderName,message});submit.disabled=false;if(error){$('clientChatMsg').textContent='Não foi possível enviar: '+error.message;return;}$('clientChatInput').value='';$('clientChatMsg').textContent='Mensagem enviada.';await loadClientChatMessages();await loadContracts();});
+$('clientChatForm').addEventListener('submit',async e=>{e.preventDefault();const entityId=$('clientChatClientId').value;const message=$('clientChatInput').value.trim();if(!entityId||!message)return;const senderName=currentUserPortfolioOwner||(currentUserId===ISABELA_ADMIN_USER_ID?'Isabela':(currentUserId===ADILSON_USER_ID?'Adilson':'Equipe'));const isAsteca=clientChatContextType==='asteca';const table=isAsteca?'asteca_followup_messages':'client_followup_messages';const fk=isAsteca?'asteca_card_id':'client_id';const submit=$('clientChatForm').querySelector('button[type="submit"]');submit.disabled=true;$('clientChatMsg').textContent='Enviando...';const payload={[fk]:entityId,sender_id:currentUserId,sender_name:senderName,message};const {error}=await db.from(table).insert(payload);submit.disabled=false;if(error){$('clientChatMsg').textContent='Não foi possível enviar: '+error.message;return;}$('clientChatInput').value='';$('clientChatMsg').textContent='Mensagem enviada.';await loadClientChatMessages();if(!isAsteca)await loadContracts();});
 </script>
 </body></html>
