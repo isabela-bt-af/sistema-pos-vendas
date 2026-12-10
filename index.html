@@ -553,7 +553,8 @@ main{margin:14px auto;padding:0 18px}
 </div>
 
 </section>
-<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Carteira de clientes e pedidos</h2><button type="button" id="chatPendingSummary" class="hidden" style="border:1px solid #e5a0a0;background:#fff1f1;color:#a12626;font-weight:700;border-radius:18px;padding:7px 12px;font-size:12px"></button><button type="button" id="chatAnsweredSummary" class="hidden" style="border:1px solid #9ac9a8;background:#effaf1;color:#18723a;font-weight:700;border-radius:18px;padding:7px 12px;font-size:12px"></button></div><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="refresh">Atualizar carteira</button></div></div>
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Carteira de clientes e pedidos</h2><button type="button" id="chatPendingSummary" class="hidden" style="border:1px solid #e5a0a0;background:#fff1f1;color:#a12626;font-weight:700;border-radius:18px;padding:7px 12px;font-size:12px"></button><button type="button" id="chatAnsweredSummary" class="hidden" style="border:1px solid #9ac9a8;background:#effaf1;color:#18723a;font-weight:700;border-radius:18px;padding:7px 12px;font-size:12px"></button></div><div class="actions" style="margin:0"><button id="syncTrello" class="primary">Sincronizar 8 quadros Trello</button><button id="diagnoseManager" type="button">Diagnosticar gestora</button><button id="refresh">Atualizar carteira</button></div></div>
+<div id="managerDiagnosticPanel" class="panel hidden" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Diagnóstico da gestora — Estratégia 61 (Riviera)</h3><button type="button" id="closeManagerDiagnostic">Fechar</button></div><pre id="managerDiagnosticOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;margin:12px 0 0"></pre></div>
 <div class="portfolio-toolbar">
  <div class="tabs"><button class="tab active" data-owner="todos">Visão geral</button><button class="tab" data-owner="Gabriele">Gabriele <span class="owner-tab-count" id="ownerCountGabriele">—</span></button><button class="tab" data-owner="Vitória">Vitória <span class="owner-tab-count" id="ownerCountVitoria">—</span></button><button class="tab" data-owner="semGestora">Sem gestora <span class="owner-tab-count" id="ownerCountSemGestora">—</span></button></div>
  <div class="portfolio-quick-filters">
@@ -1200,6 +1201,11 @@ async function syncQueueToContracts(){
    const extracted=parseJsonObject(item.extracted_data);
    const t=parseJsonObject(extracted.trello);
    const manual=parseJsonObject(extracted.manual);
+   // Listas já transferidas para CLIENTES FINALIZADOS não podem mais
+   // definir a gestora da carteira; contratos ativos continuam elegíveis.
+   const finalizedMeta=parseJsonObject(extracted.finalized_board);
+   const isFinalizedQueueItem=String(finalizedMeta.id||'')==='yVsYEyZe'||
+    normalizedText(finalizedMeta.name)==='clientes finalizados';
    const clientName=manual.client_name||t.client_name||item.client_name||'';
    let sameClient=(allContracts||[]).filter(c=>normalizedText(c.clients?.name)===normalizedText(clientName));
    const refsRaw=manual.contract_references??t.contract_references??item.contract_references??[];
@@ -1229,7 +1235,7 @@ async function syncQueueToContracts(){
      if(clientLookupError)throw new Error(`Erro ao localizar cliente ${clientName}: ${clientLookupError.message}`);
      if(existingClient)clientId=existingClient.id;
      else{
-      const postSalesCards=(Array.isArray(t.card_stage_details)?t.card_stage_details:[]).filter(x=>x.is_post_sales_card===true);
+      const postSalesCards=isFinalizedQueueItem?[]:(Array.isArray(t.card_stage_details)?t.card_stage_details:[]).filter(x=>x.is_post_sales_card===true);
       const managerResolution=ownerFromPostSalesCards(postSalesCards);
       const {data:newClient,error:clientInsertError}=await db.from('clients').insert({name:clientName,portfolio_owner:managerResolution.owner}).select('id,name,portfolio_owner').single();
       if(postSalesCards.length&&!managerResolution.owner)addIssue(`${clientName}: membro responsável não identificado no cartão de Pós-vendas; cliente cadastrado sem gestora para conferência`);
@@ -1280,10 +1286,12 @@ async function syncQueueToContracts(){
    const details=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
    const stage=resolveQueueStage(t,item.source_list_name);
    if(stages.length>1)addIssue(`${clientName}: mais de uma etapa identificada; etapa preservada`);
-   const postSalesCards=details.filter(x=>x.is_post_sales_card===true);
+   const postSalesCards=isFinalizedQueueItem?[]:details.filter(x=>x.is_post_sales_card===true);
    const managerResolution=ownerFromPostSalesCards(postSalesCards);
-   const ownerCanBeSet=postSalesCards.length>0&&!!managerResolution.owner&&!managerResolution.ambiguous;
-   if(postSalesCards.length&&!ownerCanBeSet){
+   const ownerCanBeSet=!isFinalizedQueueItem&&postSalesCards.length>0&&!!managerResolution.owner&&!managerResolution.ambiguous;
+   if(isFinalizedQueueItem){
+    addIssue(`${clientName}: lista em CLIENTES FINALIZADOS ignorada na definição da gestora da carteira`);
+   }else if(postSalesCards.length&&!ownerCanBeSet){
     const reason=managerResolution.ambiguous?'mais de uma gestora atribuída':'membro responsável ausente ou não reconhecido';
     addIssue(`${clientName}: ${reason} no cartão de Pós-vendas; gestora atual preservada para conferência`);
    }
@@ -1396,6 +1404,59 @@ function sourceSellerFromQueueRows(queueRows, contract){
  }
  return null;
 }
+
+async function diagnoseManagerAssignment(){
+ const button=$('diagnoseManager');
+ const panel=$('managerDiagnosticPanel');
+ const output=$('managerDiagnosticOutput');
+ button.disabled=true;button.textContent='Analisando...';
+ panel.classList.remove('hidden');output.textContent='Consultando Trello e fila de importação. Nenhum cadastro de cliente ou contrato será alterado.';
+ try{
+  // Atualiza somente a fila técnica do Trello; não executa syncQueueToContracts.
+  const {data:syncData,error:syncError}=await db.functions.invoke('trello-contract-preview-',{body:{}});
+  if(syncError)throw new Error(syncError.message||'Falha ao consultar o Trello.');
+  if(syncData?.success===false)throw new Error(syncData.error||'A consulta ao Trello não foi concluída.');
+  const targetName='ESTRATÉGIA 61 (RIVIERA)';
+  const targetRefs=new Set(['339204','759204']);
+  const {data:queueRows,error:queueError}=await db.from('trello_list_import_queue')
+   .select('id,trello_list_id,client_name,contract_references,extracted_data,imported_contract_id,updated_at')
+   .order('updated_at',{ascending:false});
+  if(queueError)throw new Error('Não foi possível consultar a fila: '+queueError.message);
+  const matches=(queueRows||[]).filter(q=>{
+   const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+   const name=normalizedText(m.client_name??t.client_name??q.client_name??'');
+   const refs=referenceTokens(m.contract_references??t.contract_references??q.contract_references??[]);
+   return name===normalizedText(targetName)||[...targetRefs].some(ref=>refs.has(ref));
+  });
+  const {data:clients,error:clientError}=await db.from('clients').select('id,name,portfolio_owner').ilike('name','%ESTRATÉGIA 61%');
+  if(clientError)throw new Error('Não foi possível consultar a gestora cadastrada: '+clientError.message);
+  const report={
+   cliente_pesquisado:targetName,
+   contratos_pesquisados:[...targetRefs],
+   sincronizacao_trello:{success:syncData?.success??null,quadros_lidos:syncData?.total_boards??null,listas_finalizadas_identificadas:syncData?.finalized_lists_matched??null},
+   cadastro_atual_no_banco:(clients||[]).map(c=>({id:c.id,nome:c.name,gestora_portfolio_owner:c.portfolio_owner})),
+   registros_encontrados_na_fila:matches.map(q=>{
+    const ex=parseJsonObject(q.extracted_data),t=parseJsonObject(ex.trello),m=parseJsonObject(ex.manual);
+    const cards=Array.isArray(t.card_stage_details)?t.card_stage_details:[];
+    const postSalesCards=cards.filter(c=>c.is_post_sales_card===true);
+    const resolution=ownerFromPostSalesCards(postSalesCards);
+    return {
+     queue_id:q.id,trello_list_id:q.trello_list_id,cliente:q.client_name,
+     referencias:q.contract_references,atualizado_em:q.updated_at,
+     quadro_origem:t.source_board_name||ex.source_board_name||null,
+     cartoes:cards.map(c=>({nome:c.card_name||c.name||null,eh_cartao_pos_vendas:c.is_post_sales_card===true,membros_ids:c.assigned_member_ids??c.idMembers??null,membros:c.assigned_members??c.members??null,gestora_normalizada_recebida:c.portfolio_owner??null})),
+     cartoes_pos_vendas_encontrados:postSalesCards.length,
+     resultado_da_regra_atual:{gestora_identificada:resolution.owner,ambigua:resolution.ambiguous,dados_de_membros_presentes:resolution.hasMembershipData}
+    };
+   })
+  };
+  output.textContent=JSON.stringify(report,null,2);
+  if(!matches.length)output.textContent+='\n\nATENÇÃO: não foi encontrada linha na fila pelo nome ou pelos números de contrato.';
+ }catch(err){output.textContent='Falha no diagnóstico: '+(err.message||String(err));}
+ finally{button.disabled=false;button.textContent='Diagnosticar gestora';}
+}
+$('diagnoseManager').addEventListener('click',diagnoseManagerAssignment);
+$('closeManagerDiagnostic').addEventListener('click',()=>$('managerDiagnosticPanel').classList.add('hidden'));
 
 async function syncTrelloBoards(){
  const button=$('syncTrello');
