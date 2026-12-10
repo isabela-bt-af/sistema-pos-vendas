@@ -1579,10 +1579,12 @@ for(const q of (queueRows||[])){
   }
  }
 
- // Usa o ID importado somente se ele também corresponder ao cliente identificado.
+ // O imported_contract_id é o vínculo direto da fila com o contrato.
+ // Em listas transferidas para CLIENTES FINALIZADOS, o nome pode variar entre
+ // o cartão original e a lista de destino; por isso não exigir igualdade de nome.
  if(q.imported_contract_id){
   const imported=allData.find(c=>String(c.id)===String(q.imported_contract_id));
-  if(imported&&(!clientName||normalizedText(imported.clients?.name)===clientName)){
+  if(imported){
    const full=normalizedText(imported.contract_number);
    const parts=String(imported.contract_number??'').trim().split(/[|;,/]+/).map(normalizedText).filter(Boolean);
    if(!refs.size||refs.has(full)||parts.some(part=>refs.has(part)))finalizedContractIds.add(String(imported.id));
