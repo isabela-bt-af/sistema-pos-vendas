@@ -1508,6 +1508,11 @@ function filterPortfolioRows(){
  });
 }
 let orderByContractId = new Map();
+// Estado e helpers do acompanhamento compartilhados pela Carteira e pelo Asteca.
+let clientChatMeta={};
+function chatButtonClass(clientId,manager){const m=clientChatMeta[String(clientId||'')];const pending=!!m?.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);return pending?'chat-pending':m?.answered?'chat-answered':''}
+function chatButtonCount(clientId,manager){const m=clientChatMeta[String(clientId||'')];if(!m)return '';const pending=!!m.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);const answered=!!m.answered&&!pending;return `<span class="chat-count ${pending?'waiting':answered?'answered':''}" title="${pending?'Aguardando resposta':answered?'Mensagem respondida':'Mensagens no histórico'}">${pending?'!':answered?'✓':m.count||0}</span>`}
+
 async function loadContracts(){
 $('rows').innerHTML='<tr><td colspan="13">Carregando...</td></tr>';
 const {data,error}=await db.from('contracts').select('id,client_id,contract_number,work_address,trello_url,trello_board_id,current_stage,assembly_completed_at,assembly_started_at,office_name,contract_value,inspection_date,pcp_completed,warranty_certificate_attached_at,contract_notes,followup_description,followup_date,followup_status,clients(name,portfolio_owner,needs_update,client_status)').order('created_at',{ascending:false});
@@ -1728,10 +1733,7 @@ sellerSelect.innerHTML='<option value="todos">Todos</option>'+sellerOptions.map(
 if(currentSeller!=='todos'&&!sellerOptions.includes(currentSeller))currentSeller='todos';
 sellerSelect.value=currentSeller;
 $('portfolioStageFilter').value=currentStage;$('portfolioSort').value=currentSort;
-// Mensagens de acompanhamento por cliente. A última mensagem define se aguarda resposta ou já foi respondida.
-let clientChatMeta={};
-function chatButtonClass(clientId,manager){const m=clientChatMeta[String(clientId||'')];const pending=!!m?.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);return pending?'chat-pending':m?.answered?'chat-answered':''}
-function chatButtonCount(clientId,manager){const m=clientChatMeta[String(clientId||'')];if(!m)return '';const pending=!!m.waitingForManager&&(!currentUserPortfolioOwner||manager===currentUserPortfolioOwner);const answered=!!m.answered&&!pending;return `<span class="chat-count ${pending?'waiting':answered?'answered':''}" title="${pending?'Aguardando resposta':answered?'Mensagem respondida':'Mensagens no histórico'}">${pending?'!':answered?'✓':m.count||0}</span>`}
+// Atualiza o estado compartilhado do acompanhamento.
 const {data:chatRows,error:chatLoadError}=await db.from('client_followup_messages').select('client_id,sender_id,sender_name,message,created_at').order('created_at',{ascending:true});
 const {data:chatThreads,error:chatThreadsError}=await db.from('client_followup_threads').select('client_id,status,closed_at');
 const chatThreadByClient=new Map((chatThreads||[]).map(t=>[String(t.client_id),t]));
