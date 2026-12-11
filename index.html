@@ -2851,4 +2851,26 @@ $('closeClientChat').addEventListener('click',()=>$('clientChatModal').classList
 $('clientChatModal').addEventListener('click',e=>{if(e.target===$('clientChatModal'))$('clientChatModal').classList.add('hidden')});
 $('clientChatForm').addEventListener('submit',async e=>{e.preventDefault();const entityId=$('clientChatClientId').value;const message=$('clientChatInput').value.trim();if(!entityId||!message)return;const senderName=currentUserPortfolioOwner||(currentUserId===ISABELA_ADMIN_USER_ID?'Isabela':(currentUserId===KAREN_ADMIN_USER_ID?'Karen':(currentUserId===ADILSON_USER_ID?'Adilson':'Equipe')));const isAsteca=clientChatContextType==='asteca';const table=isAsteca?'asteca_followup_messages':'client_followup_messages';const fk=isAsteca?'asteca_card_id':'client_id';const submit=$('clientChatForm').querySelector('button[type="submit"]');submit.disabled=true;$('clientChatMsg').textContent='Enviando...';const payload={[fk]:entityId,sender_id:currentUserId,sender_name:senderName,message};const {error}=await db.from(table).insert(payload);submit.disabled=false;if(error){$('clientChatMsg').textContent='Não foi possível enviar: '+error.message;return;}$('clientChatInput').value='';$('clientChatMsg').textContent='Mensagem enviada.';await loadClientChatMessages();if(!isAsteca)await loadContracts();else await loadAsteca();});
 </script>
+<script>
+// Vinculação de segurança do botão Asteca: garante o clique mesmo se outro
+// módulo interromper a inicialização dos listeners anteriores.
+(function(){
+  const bindAstecaSync = function(){
+    const button = document.getElementById('syncAsteca');
+    if (!button || button.dataset.syncBound === 'true') return;
+    button.dataset.syncBound = 'true';
+    button.addEventListener('click', function(event){
+      event.preventDefault();
+      if (typeof window.syncAsteca === 'function') {
+        window.syncAsteca();
+      } else {
+        const msg = document.getElementById('astecaMsg');
+        if (msg) msg.textContent = 'Não foi possível iniciar a sincronização. Atualize a página e tente novamente.';
+      }
+    }, true);
+  };
+  bindAstecaSync();
+  document.addEventListener('DOMContentLoaded', bindAstecaSync, {once:true});
+})();
+</script>
 </body></html>
