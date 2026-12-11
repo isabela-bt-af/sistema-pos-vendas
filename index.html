@@ -2908,4 +2908,37 @@ $('clientChatForm').addEventListener('submit',async e=>{e.preventDefault();const
   }
 })();
 </script>
+
+<script>
+// Vinculação independente dos controles de sincronização da carteira.
+// Executa antes dos listeners antigos para evitar chamadas duplicadas.
+(function(){
+  function bindAction(id, marker, actionName, loadingText, errorTarget, errorPrefix){
+    const button=document.getElementById(id);
+    if(!button || button.dataset[marker]==='true') return;
+    button.dataset[marker]='true';
+    button.addEventListener('click',function(event){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const action=window[actionName];
+      if(typeof action!=='function'){
+        const output=document.getElementById(errorTarget);
+        if(output) output.textContent='Não foi possível iniciar a ação ('+actionName+'). Recarregue a página; se persistir, envie o erro do Console (F12).';
+        return;
+      }
+      Promise.resolve(action()).catch(function(err){
+        const output=document.getElementById(errorTarget);
+        if(output) output.textContent=errorPrefix+(err && err.message ? err.message : String(err));
+      });
+    },true);
+  }
+  function bind(){
+    bindAction('syncTrello','syncTrelloSafeBound','syncTrelloBoards','Sincronizando...','listMsg','Falha ao sincronizar os quadros Trello: ');
+    bindAction('refresh','refreshSafeBound','syncQueueToContracts','Atualizando...','listMsg','Falha ao atualizar a carteira: ');
+  }
+  bind();
+  document.addEventListener('DOMContentLoaded',bind,{once:true});
+})();
+</script>
+
 </body></html>
