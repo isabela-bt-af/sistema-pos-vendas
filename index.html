@@ -2873,4 +2873,39 @@ $('clientChatForm').addEventListener('submit',async e=>{e.preventDefault();const
   document.addEventListener('DOMContentLoaded', bindAstecaSync, {once:true});
 })();
 </script>
+<script>
+// Corrige a inicialização dos controles dos modais: este script fica após o HTML.
+(function(){
+  const pendingModal = document.getElementById('astecaPendingModal');
+  const closePending = document.getElementById('closeAstecaPending');
+  const pendingList = document.getElementById('astecaPendingList');
+  const closeChat = document.getElementById('closeClientChat');
+  const chatModal = document.getElementById('clientChatModal');
+  if (closePending && pendingModal && closePending.dataset.closeBound !== 'true') {
+    closePending.dataset.closeBound = 'true';
+    closePending.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); pendingModal.classList.add('hidden'); });
+  }
+  if (pendingModal && pendingModal.dataset.backdropBound !== 'true') {
+    pendingModal.dataset.backdropBound = 'true';
+    pendingModal.addEventListener('click', function(e){ if(e.target === pendingModal) pendingModal.classList.add('hidden'); });
+  }
+  if (pendingList && pendingList.dataset.itemBound !== 'true') {
+    pendingList.dataset.itemBound = 'true';
+    pendingList.addEventListener('click', function(e){
+      const item = e.target.closest('[data-asteca-pending]');
+      if (!item) return;
+      pendingModal.classList.add('hidden');
+      if (typeof window.openClientChat === 'function') window.openClientChat(item.dataset.astecaPending, item.dataset.astecaPendingName || 'Cliente', 'asteca');
+    });
+  }
+  if (closeChat && chatModal && closeChat.dataset.closeBound !== 'true') {
+    closeChat.dataset.closeBound = 'true';
+    closeChat.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); chatModal.classList.add('hidden'); });
+  }
+  if (chatModal && chatModal.dataset.backdropBound !== 'true') {
+    chatModal.dataset.backdropBound = 'true';
+    chatModal.addEventListener('click', function(e){ if(e.target === chatModal) chatModal.classList.add('hidden'); });
+  }
+})();
+</script>
 </body></html>
