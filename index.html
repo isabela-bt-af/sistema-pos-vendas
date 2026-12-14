@@ -594,7 +594,7 @@ main{margin:14px auto;padding:0 18px}
   <summary class="holiday-management-summary">Feriados, recessos e dias sem atendimento <span class="muted">Clique para abrir ou recolher</span></summary>
   <div class="muted">Feriados nacionais, estaduais de São Paulo e municipais da capital são considerados automaticamente. Você também pode cadastrar datas de recesso ou bloqueios adicionais.</div>
   <form id="holidayForm" class="actions"><label style="min-width:170px">Data inicial<input type="date" id="holidayDate" min="2026-12-01" required></label><label style="min-width:170px">Data final<input type="date" id="holidayEndDate" min="2026-12-01" required></label><label style="min-width:220px">Descrição<input id="holidayName" required placeholder="Ex.: Recesso da loja"></label><button type="submit">Adicionar bloqueio</button></form>
-  <div class="panel" style="margin-top:12px;background:#f7f9fa"><strong>Liberar uma equipe durante o recesso</strong><div class="muted">A exceção libera somente a equipe escolhida nas datas indicadas; as demais continuam bloqueadas.</div><form id="holidayExceptionForm" class="actions"><label>Data inicial<input type="date" id="exceptionStart" min="2026-12-01" required></label><label>Data final<input type="date" id="exceptionEnd" min="2026-12-01" required></label><label>Equipes (selecione uma ou mais)<select id="exceptionTeam" multiple required size="3" style="min-width:190px"></select></label><button type="submit">Liberar equipes</button></form><div id="holidayExceptionMsg" class="muted"></div></div>
+  <div class="panel" style="margin-top:12px;background:#f7f9fa"><strong>Liberar uma equipe durante o recesso</strong><div class="muted">A exceção libera somente a equipe escolhida nas datas indicadas; as demais continuam bloqueadas.</div><form id="holidayExceptionForm" class="actions"><label>Data inicial<input type="date" id="exceptionStart" min="2026-12-01" required></label><label>Data final<input type="date" id="exceptionEnd" min="2026-12-01" required></label><div style="min-width:220px"><strong>Equipes</strong><div id="exceptionTeams" class="actions" style="gap:8px;margin-top:6px"></div></div><button type="submit">Liberar equipes</button></form><div id="holidayExceptionMsg" class="muted"></div></div>
   <div id="holidayMsg" class="muted"></div>
   <div style="margin-top:14px"><strong>Recessos e bloqueios cadastrados</strong><div class="muted">Edite a data ou descrição, ou exclua um bloqueio manual. Feriados automáticos não podem ser alterados aqui.</div><div id="holidayManageList" style="margin-top:8px"></div></div>
  </details>
@@ -1886,7 +1886,7 @@ function holidayFor(date){
  const year=Number(key.slice(0,4));
  return customHolidays.find(h=>h.date===key)||builtInHolidays(year).find(h=>h.date===key)||null;
 }
-function isBlocked(date,teamId=null){if(date.getDay()===0||date.getDay()===6)return true;const h=holidayFor(date);if(!h)return false;return !holidayTeamExceptions.some(x=>x.holiday_date===dateKey(date)&&String(x.team_id)===String(teamId));}
+function isBlocked(date,teamId=null){const key=dateKey(date);const h=holidayFor(date);const released=teamId!==null&&teamId!==undefined&&holidayTeamExceptions.some(x=>String(x.holiday_date).slice(0,10)===key&&String(x.team_id)===String(teamId));if(released)return false;if(date.getDay()===0||date.getDay()===6)return true;return Boolean(h);}
 function businessDaysInRange(start,end,teamId=null){
  let count=0;for(let d=parseLocalDate(start),last=parseLocalDate(end);d<=last;d=addDays(d,1)){if(!isBlocked(d,teamId))count++}
  return count;
@@ -2080,7 +2080,7 @@ async function loadPlanning(){
  if(q.error){planQueueRows=[];$('planningMsg').textContent+=' · Não foi possível filtrar pedidos arquivados no seletor: '+q.error.message;}else planQueueRows=q.data||[];
  if(a.error){planAstecaCards=[];$('planningMsg').textContent+=' · Erro ao carregar Asteca: '+a.error.message;}else planAstecaCards=a.data||[];
  if(x.error){holidayTeamExceptions=[];$('planningMsg').textContent+=' · Exceções de recesso indisponíveis: '+x.error.message;}else holidayTeamExceptions=x.data||[];
- populatePlanResources();$('exceptionTeam').innerHTML=planTeams.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');renderPlanning();renderHolidayManager();
+ populatePlanResources();$('exceptionTeams').innerHTML=planTeams.map(t=>`<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="exceptionTeam" value="${esc(t.id)}">${esc(t.name)}</label>`).join('');renderPlanning();renderHolidayManager();
 }
 function resetPlanningForm(){
  $('planningForm').reset();$('planId').value='';
@@ -2149,13 +2149,16 @@ $('nextMonth').addEventListener('click',()=>{planMonth=new Date(planMonth.getFul
 // Navegação centralizada em showMainView para evitar eventos concorrentes.
 $('holidayExceptionForm').addEventListener('submit',async e=>{
  e.preventDefault();const start=$('exceptionStart').value,end=$('exceptionEnd').value;
- const teamIds=Array.from($('exceptionTeam').selectedOptions).map(option=>option.value);
+ const teamIds=Array.from(document.querySelectorAll('input[name="exceptionTeam"]:checked')).map(input=>input.value);
+ if(!start||!end){$('holidayExceptionMsg').textContent='Informe as datas inicial e final.';return}
  if(end<start){$('holidayExceptionMsg').textContent='A data final não pode ser anterior à inicial.';return}
- if(!teamIds.length){$('holidayExceptionMsg').textContent='Selecione pelo menos uma equipe.';return}
+ if(!teamIds.length){$('holidayExceptionMsg').textContent='Marque pelo menos uma equipe.';return}
  const dates=[];for(let d=parseLocalDate(start);d<=parseLocalDate(end);d=addDays(d,1)){if(holidayFor(d)){for(const teamId of teamIds)dates.push({holiday_date:dateKey(d),team_id:teamId});}}
- if(!dates.length){$('holidayExceptionMsg').textContent='Não há recesso ou feriado cadastrado nesse intervalo.';return}
- const {error}=await db.from('business_holiday_team_exceptions').upsert(dates,{onConflict:'holiday_date,team_id'});
+ if(!dates.length){$('holidayExceptionMsg').textContent='Não há recesso ou feriado cadastrado nesse intervalo. Cadastre primeiro o período em “Adicionar bloqueio”.';return}
+ const {data,error}=await db.from('business_holiday_team_exceptions').upsert(dates,{onConflict:'holiday_date,team_id'}).select('holiday_date,team_id');
  if(error){$('holidayExceptionMsg').textContent='Erro ao liberar equipes: '+error.message;return}
+ const saved=(data||[]).length;
+ if(saved!==dates.length){$('holidayExceptionMsg').textContent=`Atenção: foram solicitadas ${dates.length} liberações, mas o banco confirmou ${saved}. Atualize e confira as permissões.`;return}
  $('holidayExceptionMsg').textContent=`${teamIds.length} equipe(s) liberada(s) em ${dates.length/teamIds.length} dia(s).`;$('holidayExceptionForm').reset();await loadPlanning();
 });
 $('holidayForm').addEventListener('submit',async e=>{
