@@ -498,6 +498,9 @@ main{margin:14px auto;padding:0 18px}
 /* Feriados, recessos e bloqueios: destacar o dia inteiro em cinza sem reduzir a altura das células */
 .planning-grid tr.day-off td{background:#dedede!important;color:#777!important}
 .planning-grid tr.day-off .day-col{background:#c9c9c9!important;color:#666!important}
+/* Status dos agendamentos: programado sem preenchimento; confirmado usa a cor do tipo de serviço/legenda. */
+.planning-grid .plan-item.programado{background:transparent!important;background-color:transparent!important;border:1px solid #d8d8d8!important;outline:none!important;color:#222!important}
+.planning-grid .plan-item.confirmado{border-width:1px!important}
 .planning-grid .plan-hover-details{font-size:10px!important;line-height:1.4!important}
 </style>
 
