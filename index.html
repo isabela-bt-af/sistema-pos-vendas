@@ -108,6 +108,15 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 .modal{background:#fff;border-radius:12px;padding:22px;width:min(620px,100%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px #0003}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .modal-head h2{margin:0}
+#astecaPendingModal .modal{width:min(470px,100%);padding:18px 20px;border-radius:13px}
+#astecaPendingModal .modal-head{align-items:flex-start;margin-bottom:12px}
+#astecaPendingModal .modal-head h2{font-size:16px;font-weight:750;color:#29252b}
+#astecaPendingModal .modal-head .muted{font-size:11px;margin-top:2px}
+#astecaPendingList{display:grid;gap:7px;max-height:58vh;overflow:auto}
+#astecaPendingList .asteca-pending-item{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff8f6;border:1px solid #ead5d1;border-radius:9px;padding:9px 11px;color:#383034;cursor:pointer;transition:background .15s,border-color .15s}
+#astecaPendingList .asteca-pending-item:hover{background:#fff0ec;border-color:#dcaeaa}
+#astecaPendingList .asteca-pending-item strong{font-size:12px;font-weight:750}
+#astecaPendingList .asteca-pending-item span{font-size:11px;color:#756b6d}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.row-actions button{padding:7px 9px;font-size:12px}.danger{color:#a12d2d;border-color:#e7caca}.detail-row td{background:#fcfbfd;padding:18px}.timeline-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
 .timeline{display:grid;gap:0}.stage{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;position:relative;padding-bottom:18px}
 .stage:not(:last-child):before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:#e2dce9}
@@ -2453,7 +2462,14 @@ function renderAsteca(){
 }
 function updateAstecaPendingNotice(rows){
  // Mesma regra da Carteira: a última mensagem enviada por uma conta administradora aguarda retorno do cliente.
- const pending=(rows||[]).filter(r=>{const m=astecaChatMeta[String(r.id)];return !!m&&!!m.count&&!m.closed&&!!m.last&&isAdminUserId(m.last.sender_id);}).sort((a,b)=>String(astecaChatMeta[String(b.id)]?.last?.created_at||'').localeCompare(String(astecaChatMeta[String(a.id)]?.last?.created_at||'')));
+ const isAdmin=isAdminUserId(currentUserId);
+ const ownerKey=value=>String(value||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+ // Restringe explicitamente a lista à carteira da gestora logada; administradores podem ver ambas.
+ const pending=(rows||[]).filter(r=>{
+  if(!isAdmin&&(!currentUserPortfolioOwner||ownerKey(r.manager)!==ownerKey(currentUserPortfolioOwner)))return false;
+  const m=astecaChatMeta[String(r.id)];
+  return !!m&&!!m.count&&!m.closed&&!!m.last&&isAdminUserId(m.last.sender_id);
+ }).sort((a,b)=>String(astecaChatMeta[String(b.id)]?.last?.created_at||'').localeCompare(String(astecaChatMeta[String(a.id)]?.last?.created_at||'')));
  const btn=$('astecaPendingNotice');
  if(btn){
   btn.classList.remove('hidden');
@@ -2462,7 +2478,7 @@ function updateAstecaPendingNotice(rows){
   if(astecaChatLoadError){btn.innerHTML=`<span>Mensagens Asteca<br><small style="font-weight:400;color:#8a5a25">Não foi possível verificar as conversas. Tente atualizar o Asteca.</small></span><strong style="white-space:nowrap;background:#fff0d7;color:#8a5a25;padding:7px 12px;border-radius:20px">Verificar</strong>`;}
   else if(pending.length){btn.innerHTML=`<span>Mensagens Asteca aguardando resposta<br><small style="font-weight:400;color:#8a5a25">Última mensagem enviada pela equipe, aguardando retorno do cliente.</small></span><strong style="white-space:nowrap;background:#b8750b;color:#fff;padding:7px 12px;border-radius:20px">${pending.length} pendentes　›</strong>`;}
   else{btn.innerHTML=`<span>Mensagens Asteca<br><small style="font-weight:400;color:#687568">Nenhuma mensagem aguardando resposta.</small></span><strong style="white-space:nowrap;background:#e8f2e9;color:#28633a;padding:7px 12px;border-radius:20px">Tudo em dia</strong>`;}
-  btn.onclick=()=>{if(astecaChatLoadError||!pending.length)return;const list=$('astecaPendingList');list.innerHTML=pending.map(r=>`<button type="button" data-asteca-pending="${esc(r.id)}" data-asteca-pending-name="${esc(r.client_name||'Cliente')}" style="text-align:left;background:#fff7f5;border:1px solid #f0d2cb;border-radius:8px;padding:10px 12px"><strong>${esc(r.client_name||'Cliente')}</strong><div class="muted">${esc(r.manager||'')} · ${formatDate(astecaChatMeta[String(r.id)]?.last?.created_at?.slice(0,10))}</div></button>`).join(''); $('astecaPendingModal').classList.remove('hidden');};
+  btn.onclick=()=>{if(astecaChatLoadError||!pending.length)return;const list=$('astecaPendingList');list.innerHTML=pending.map(r=>`<button type="button" class="asteca-pending-item" data-asteca-pending="${esc(r.id)}" data-asteca-pending-name="${esc(r.client_name||'Cliente')}"><strong>${esc(r.client_name||'Cliente')}</strong><span>${esc(r.manager||'Gestora não identificada')} · ${formatDate(astecaChatMeta[String(r.id)]?.last?.created_at?.slice(0,10))}</span></button>`).join(''); $('astecaPendingModal').classList.remove('hidden');};
  }
 }
 $('closeAstecaPending').addEventListener('click',()=>$('astecaPendingModal').classList.add('hidden'));
