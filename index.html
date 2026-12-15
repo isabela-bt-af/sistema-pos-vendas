@@ -51,6 +51,24 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .stage-comercial{background:#f8e5eb;color:#9b526a}.stage-engenharia{background:#eee6f5;color:#654b7d}
 .stage-posvendas{background:#fff4cc;color:#806817}.stage-montagem{background:#e5f0fb;color:#285d91}
 .stage-finalizacao{background:#ededed;color:#555}
+/* Asteca: painel compacto em duas colunas, equipes na segunda linha */
+.asteca-pending-alert{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 12px;padding:13px 16px;border:1px solid #edc17a;border-radius:10px;background:linear-gradient(90deg,#fff5e6,#fffaf2);color:#75400b;text-align:left;font-weight:700}
+.asteca-pending-alert::before{content:"◉";font-size:20px;color:#b36a08;margin-right:2px}
+.asteca-summary-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:12px;margin-top:14px;align-items:stretch}
+.asteca-summary-layout>.dashboard-panel{min-width:0;margin:0;padding:14px 16px;border-radius:11px}
+.asteca-summary-layout h3{margin:0 0 12px;font-size:15px}
+.asteca-stage-summary{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}
+.asteca-stage-summary .stage-summary-card{min-height:62px;padding:8px 9px;font-size:11px}
+.asteca-stage-summary .stage-summary-card strong{font-size:17px;white-space:nowrap}
+.asteca-kpi-panel{background:#fbfaff;border-color:#e1d8ec}
+.asteca-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.asteca-kpi-grid .metric-card{min-width:0;min-height:100px;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #e6e0ed;border-radius:9px;background:#fff}
+.asteca-kpi-grid .metric-card small{font-size:11px;line-height:1.35;min-height:30px;color:#6b6472}
+.asteca-kpi-grid .metric-card strong{font-size:27px;line-height:1.1;color:#4e3470}
+.asteca-owner-grid{margin-top:12px;margin-bottom:0}
+.asteca-owner-grid .owner-panel{min-height:130px;padding:15px 18px}
+@media(max-width:900px){.asteca-summary-layout{grid-template-columns:1fr}.asteca-kpi-grid .metric-card{min-height:82px}}
+@media(max-width:560px){.asteca-kpi-grid{grid-template-columns:1fr}.asteca-stage-summary{grid-template-columns:1fr 1fr}.asteca-pending-alert{font-size:12px}}
 /* Identidade visual do painel Asteca */
 .asteca-owner-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
 .asteca-owner-grid .owner-panel{padding:20px 22px;min-height:150px}
@@ -631,18 +649,21 @@ main{margin:14px auto;padding:0 18px}
  <div class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
    <div><h2 style="margin:0">Assistências Asteca</h2><div class="muted">Quadro independente · visualização restrita à gestora responsável</div></div>
-   <div class="actions" style="margin:0"><button type="button" id="astecaPendingNotice" class="hidden" style="border:1px solid #e5a0a0;background:#fff1f1;color:#a12626;font-weight:700">Mensagens pendentes de resposta</button><a class="trello-link" href="https://trello.com/b/z85ZU3vM/asteca" target="_blank" rel="noopener">Abrir quadro no Trello ↗</a><button type="button" id="syncAsteca" class="primary">Sincronizar Asteca</button></div>
+   <div class="actions" style="margin:0"><a class="trello-link" href="https://trello.com/b/z85ZU3vM/asteca" target="_blank" rel="noopener">Abrir quadro no Trello ↗</a><button type="button" id="syncAsteca" class="primary">Sincronizar Asteca</button></div>
   </div>
-  <div class="dashboard-grid" style="margin-top:18px">
-   <div class="metric-card"><small>Atendimentos ativos</small><strong id="astecaTotal">—</strong></div>
-   <div class="metric-card"><small>Agendamentos da semana</small><strong id="astecaWeek">—</strong></div>
-   <div class="metric-card"><small>Sem agendamento</small><strong id="astecaUnscheduled">—</strong></div>
+  <button type="button" id="astecaPendingNotice" class="asteca-pending-alert hidden" aria-live="polite"></button>
+  <div class="asteca-summary-layout">
+   <div class="dashboard-panel asteca-stage-dashboard"><h3>Visão geral por etapa</h3><div id="astecaByStage" class="asteca-stage-summary">Sincronize para carregar os indicadores.</div></div>
+   <div class="dashboard-panel asteca-kpi-panel"><h3>Indicadores de atendimento</h3><div class="asteca-kpi-grid">
+    <div class="metric-card"><small>Atendimentos ativos</small><strong id="astecaTotal">—</strong></div>
+    <div class="metric-card"><small>Agendamentos da semana</small><strong id="astecaWeek">—</strong></div>
+    <div class="metric-card"><small>Sem agendamento</small><strong id="astecaUnscheduled">—</strong></div>
+   </div></div>
   </div>
   <div class="dashboard-subgrid asteca-owner-grid">
    <div class="dashboard-panel owner-panel owner-gabriele-panel"><div class="owner-heading"><span class="owner-dot gabriele-dot"></span><h3>Gabriele</h3></div><div class="owner-total"><strong id="astecaGabrieleTotal">—</strong><span>atendimentos ativos</span></div><div id="astecaGabrieleStages" class="owner-stage-list"></div></div>
    <div class="dashboard-panel owner-panel owner-vitoria-panel"><div class="owner-heading"><span class="owner-dot vitoria-dot"></span><h3>Vitória</h3></div><div class="owner-total"><strong id="astecaVitoriaTotal">—</strong><span>atendimentos ativos</span></div><div id="astecaVitoriaStages" class="owner-stage-list"></div></div>
   </div>
-  <div class="dashboard-panel asteca-stage-dashboard"><h3>Visão geral por etapa</h3><div id="astecaByStage" class="asteca-stage-summary">Sincronize para carregar os indicadores.</div></div>
  </div>
  <div class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Atendimentos Asteca</h2><span id="astecaUpdated" class="muted">Ainda não sincronizado nesta sessão</span></div>
@@ -2351,7 +2372,7 @@ function updateAstecaPendingNotice(rows){
  const isAdmin=isAdminUserId(currentUserId);
  const pending=(rows||[]).filter(r=>{const m=astecaChatMeta[String(r.id)];if(!m||m.closed||!m.count)return false;return isAdmin?!isAdminUserId(m.last?.sender_id):isAdminUserId(m.last?.sender_id);}).sort((a,b)=>String(astecaChatMeta[String(b.id)]?.last?.created_at||'').localeCompare(String(astecaChatMeta[String(a.id)]?.last?.created_at||'')));
  const btn=$('astecaPendingNotice');
- if(btn){btn.classList.toggle('hidden',!pending.length);btn.textContent=`Mensagens pendentes de resposta (${pending.length})`;btn.onclick=()=>{const list=$('astecaPendingList');list.innerHTML=pending.length?pending.map(r=>`<button type="button" data-asteca-pending="${esc(r.id)}" data-asteca-pending-name="${esc(r.client_name||'Cliente')}" style="text-align:left;background:#fff7f5;border:1px solid #f0d2cb;border-radius:8px;padding:10px 12px"><strong>${esc(r.client_name||'Cliente')}</strong><div class="muted">${esc(r.manager||'')} · ${formatDate(astecaChatMeta[String(r.id)]?.last?.created_at?.slice(0,10))}</div></button>`).join(''):'<div class="muted">Nenhuma mensagem pendente.</div>'; $('astecaPendingModal').classList.remove('hidden');};}
+ if(btn){btn.classList.toggle('hidden',!pending.length);btn.innerHTML=`<span>Mensagens Asteca aguardando resposta<br><small style="font-weight:400;color:#8a5a25">Existem conversas que precisam de retorno. Clique para consultar.</small></span><strong style="white-space:nowrap;background:#b8750b;color:#fff;padding:7px 12px;border-radius:20px">${pending.length} pendentes　›</strong>`;btn.onclick=()=>{const list=$('astecaPendingList');list.innerHTML=pending.length?pending.map(r=>`<button type="button" data-asteca-pending="${esc(r.id)}" data-asteca-pending-name="${esc(r.client_name||'Cliente')}" style="text-align:left;background:#fff7f5;border:1px solid #f0d2cb;border-radius:8px;padding:10px 12px"><strong>${esc(r.client_name||'Cliente')}</strong><div class="muted">${esc(r.manager||'')} · ${formatDate(astecaChatMeta[String(r.id)]?.last?.created_at?.slice(0,10))}</div></button>`).join(''):'<div class="muted">Nenhuma mensagem pendente.</div>'; $('astecaPendingModal').classList.remove('hidden');};}
 }
 $('closeAstecaPending').addEventListener('click',()=>$('astecaPendingModal').classList.add('hidden'));
 $('astecaPendingModal').addEventListener('click',e=>{if(e.target===$('astecaPendingModal'))$('astecaPendingModal').classList.add('hidden');});
