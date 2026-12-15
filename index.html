@@ -2822,6 +2822,8 @@ document.addEventListener('submit',e=>{
 // Programa de Gestão
 let pgCycles=[],pgEmployees=[],pgCriteria=[],pgOccurrences=[];
 const pgEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pgNorm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
+function pgRoleMatches(criterionRole,employeeRole){const c=pgNorm(criterionRole),r=pgNorm(employeeRole);return c==='todos'||c===r||(r.startsWith('auxiliar')&&c==='auxiliar');}
 const pgDateFmt=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
 function pgTab(name){
  const target=$('pg'+String(name||'').charAt(0).toUpperCase()+String(name||'').slice(1));
@@ -2873,9 +2875,9 @@ function pgRenderCycles(){$('pgCycleRows').innerHTML=pgCycles.map(c=>`<tr><td>${
 function pgRenderEmployees(){$('pgEmployeeRows').innerHTML=pgEmployees.map(e=>`<tr><td>${pgEsc(e.name)}</td><td>${pgEsc(e.team||'—')}</td><td>${pgEsc(e.role||'—')}</td><td>${pgEsc(e.program||'Pendente')}</td><td>${e.active?'Sim':'Não'}</td><td>R$ ${Number(e.bonus_reference||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td><td><button type="button" onclick="pgEditEmployee('${e.id}')">Editar</button></td></tr>`).join('')}
 function pgRenderCriteria(){$('pgCriteriaRows').innerHTML=pgCriteria.map(c=>`<tr><td>${pgEsc(c.program)}</td><td>${pgEsc(c.role)}</td><td>${pgEsc(c.kind)}</td><td>${pgEsc(c.criterion)}</td><td>${Number(c.points).toLocaleString('pt-BR')}</td><td>${pgEsc(c.rule||'—')}</td><td><button type="button" onclick="pgEditCriteria('${c.id}')">Editar</button></td></tr>`).join('')}
 function pgUpdateCriteriaOptions(){
- const p=$('pgProgram').value,role=$('pgRole').value.trim();
- const list=pgCriteria.filter(c=>c.program===p&&(c.role==='Todos'||c.role===role||(role.startsWith('Auxiliar')&&c.role==='Auxiliar')));
- $('pgCriterion').innerHTML=list.map(c=>`<option value="${pgEsc(c.criterion)}">${pgEsc(c.criterion)} (${Number(c.points)>0?'+':''}${Number(c.points)})</option>`).join('');
+ const p=pgNorm($('pgProgram').value),role=$('pgRole').value;
+ const list=pgCriteria.filter(c=>pgNorm(c.program)===p&&pgRoleMatches(c.role,role));
+ $('pgCriterion').innerHTML=list.length?list.map(c=>`<option value="${pgEsc(c.criterion)}">${pgEsc(c.criterion)} (${Number(c.points)>0?'+':''}${Number(c.points)})</option>`).join(''):'<option value="">Nenhum critério cadastrado para este programa e cargo</option>';
 }
 $('pgCycleSelect').addEventListener('change',pgRenderAll);
 $('pgRefresh').addEventListener('click',loadPG);
@@ -2893,7 +2895,7 @@ $('pgOccurrenceForm').addEventListener('submit',async ev=>{
  const employee=pgEmployees.find(e=>e.name===$('pgEmployee').value);
  if(!employee||!employee.program){$('pgMsg').textContent='Vincule um programa ao colaborador antes de registrar ocorrências.';return;}
  const program=employee.program,role=employee.role||$('pgRole').value.trim(),criterion=$('pgCriterion').value;
- const cr=pgCriteria.find(c=>c.program===program&&c.criterion===criterion&&(c.role===role||c.role==='Todos'||(role.startsWith('Auxiliar')&&c.role==='Auxiliar')));
+ const cr=pgCriteria.find(c=>pgNorm(c.program)===pgNorm(program)&&c.criterion===criterion&&pgRoleMatches(c.role,role));
  if(!cr){$('pgMsg').textContent='Critério não encontrado para o programa e cargo do colaborador.';return;}
  const manual=$('pgManual').value.trim(),absence=criterion.trim().toLowerCase()==='falta injustificada';
  const payload={cycle_code:pgCurrentCycle(),program,occurrence_date:$('pgDate').value,employee_name:employee.name,role,criterion,description:$('pgDescription').value,evidence:$('pgEvidence').value,points_manual:manual===''?null:Number(manual),points_considered:absence?0:(manual===''?Number(cr.points):Number(manual)),registered_by:$('pgRegistrar').value};
