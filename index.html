@@ -178,6 +178,11 @@ input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:8px}
 @media(max-width:1050px){.finance-indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.finance-indicator-group{padding:9px}.finance-indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-indicator-heading{align-items:flex-start}.finance-indicator-grid .metric-card strong{font-size:18px}}
 
+/* Painéis lado a lado: acumulado à esquerda e mês à direita */
+.finance-indicators-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-top:12px}
+.finance-indicators-layout .finance-indicator-group{margin-top:0;min-width:0}
+@media(max-width:900px){.finance-indicators-layout{grid-template-columns:1fr;gap:10px}}
+
 /* Refinamento visual dos indicadores: totais principais e indicadores de comparação */
 .finance-indicator-group{padding:13px 14px 12px;margin-top:12px;border-radius:12px}
 .finance-indicator-heading{margin-bottom:10px}
@@ -748,12 +753,23 @@ main{margin:14px auto;padding:0 18px}
 <section id="financeView" class="hidden">
  <section class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-   <div><h2 style="margin:0">Financeiro de Pós-vendas</h2><div class="muted">Controle mensal de orçamentos, taxas de deslocamento e complementos</div></div>
+   <div><h2 style="margin:0">Receitas de Pós-Vendas</h2><div class="muted">Controle de orçamentos, taxas de deslocamento e serviços complementares</div></div>
    <button type="button" id="toggleFinanceForm" class="primary">+ Registrar venda</button>
   </div>
   <div class="grid" style="margin-top:16px">
    <label>Mês de referência<input type="month" id="financeMonth"></label>
    <label>Gestora<select id="financeManagerFilter"><option value="">Todas</option><option>Gabriele</option><option>Vitória</option></select></label>
+  </div>
+  <div class="finance-indicators-layout">
+  <div class="finance-indicator-group finance-general-group">
+   <div class="finance-indicator-heading"><div><span class="finance-kicker">ACUMULADO</span><h3>Indicadores gerais</h3></div><span class="finance-period-tag">Todo o histórico</span></div>
+   <div class="finance-indicator-grid">
+    <div class="metric-card"><small>Valor cobrado</small><strong id="finAllSold">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Valor recebido</small><strong id="finAllReceived">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Desconto real (abaixo do Promob)</small><strong id="finAllDiscount">R$ 0,00</strong></div>
+    <div class="metric-card"><small>Recebido acima do Promob</small><strong id="finAllAbove">R$ 0,00</strong></div>
+   </div>
+   <div class="muted" style="font-size:10px;margin-top:7px">No valor do Promob = margem preservada. Só há desconto quando o recebido fica abaixo da referência.</div>
   </div>
   <div class="finance-indicator-group finance-month-group">
    <div class="finance-indicator-heading"><div><span class="finance-kicker">ACOMPANHAMENTO</span><h3>Indicadores do mês</h3></div><span class="finance-period-tag">Mês selecionado</span></div>
@@ -765,15 +781,6 @@ main{margin:14px auto;padding:0 18px}
    </div>
    <div class="muted" style="font-size:10px;margin-top:7px">Receber exatamente o valor do Promob significa margem preservada, sem desconto concedido.</div>
   </div>
-  <div class="finance-indicator-group finance-general-group">
-   <div class="finance-indicator-heading"><div><span class="finance-kicker">ACUMULADO</span><h3>Indicadores gerais</h3></div><span class="finance-period-tag">Todo o histórico</span></div>
-   <div class="finance-indicator-grid">
-    <div class="metric-card"><small>Valor cobrado</small><strong id="finAllSold">R$ 0,00</strong></div>
-    <div class="metric-card"><small>Valor recebido</small><strong id="finAllReceived">R$ 0,00</strong></div>
-    <div class="metric-card"><small>Desconto real (abaixo do Promob)</small><strong id="finAllDiscount">R$ 0,00</strong></div>
-    <div class="metric-card"><small>Recebido acima do Promob</small><strong id="finAllAbove">R$ 0,00</strong></div>
-   </div>
-   <div class="muted" style="font-size:10px;margin-top:7px">No valor do Promob = margem preservada. Só há desconto quando o recebido fica abaixo da referência.</div>
   </div>
   <div id="financeMsg" class="muted"></div>
  </section>
