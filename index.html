@@ -552,6 +552,46 @@ main{margin:14px auto;padding:0 18px}
 #contractsTable td.obs-cell { color: #c62828 !important; font-weight: 700 !important; }
 #contractsTable td.obs-cell * { color: #c62828 !important; font-weight: 700 !important; }
 </style>
+
+<style id="asteca-approved-visual-layout">
+/* Asteca — acabamento visual alinhado à referência aprovada */
+#astecaView>.panel:first-child{padding:20px 22px 22px;border-radius:16px;border-color:#e5e0e9;box-shadow:0 2px 10px rgba(39,25,58,.035)}
+#astecaView>.panel:first-child>div:first-child h2{font-size:21px;letter-spacing:-.25px}
+#astecaView .asteca-pending-alert{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:76px;margin:18px 0 14px;padding:14px 18px 14px 68px;border:1px solid #f0c477;border-radius:13px;background:linear-gradient(100deg,#fff4df 0%,#fffaf2 100%);color:#65320b;text-align:left;box-shadow:0 2px 5px rgba(138,90,18,.045)}
+#astecaView .asteca-pending-alert::before{content:"◌";position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border-radius:12px;background:#ffebc8;color:#a95b08;font-size:27px;font-weight:700}
+#astecaView .asteca-pending-alert>span{font-size:16px;font-weight:750;line-height:1.35}
+#astecaView .asteca-pending-alert small{display:inline-block;margin-top:3px;font-size:12px;color:#82664a}
+#astecaView .asteca-pending-count{flex:none;padding:9px 15px;border-radius:24px;background:#b8750b;color:#fff;font-size:13px;white-space:nowrap}
+#astecaView .asteca-summary-layout{grid-template-columns:minmax(0,1.35fr) minmax(390px,1fr);gap:14px;margin-top:0}
+#astecaView .asteca-summary-layout>.dashboard-panel{padding:17px 18px 18px;border-radius:14px;box-shadow:0 2px 8px rgba(40,30,60,.025)}
+#astecaView .asteca-stage-dashboard{background:linear-gradient(135deg,#f7f1fb 0%,#fff 100%);border-color:#dfd0ed}
+#astecaView .asteca-kpi-panel{background:linear-gradient(135deg,#f8f5fc 0%,#fff 100%);border-color:#ded4e9}
+#astecaView .asteca-summary-layout h3{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:17px;font-weight:750;color:#292039}
+#astecaView .asteca-stage-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#astecaView .asteca-stage-summary .stage-summary-card{min-height:74px;padding:10px 11px;border-left-width:5px;border-radius:10px;font-size:11px;line-height:1.3;box-shadow:0 2px 4px rgba(30,25,40,.045)}
+#astecaView .asteca-stage-summary .stage-summary-card strong{font-size:23px;font-weight:750}
+#astecaView .asteca-kpi-grid{gap:9px}
+#astecaView .asteca-kpi-grid .metric-card{min-height:120px;padding:13px 12px;border-radius:11px;background:rgba(255,255,255,.88);box-shadow:0 2px 5px rgba(30,25,40,.035)}
+#astecaView .asteca-kpi-grid .metric-card small{font-size:11px;min-height:34px;color:#686272}
+#astecaView .asteca-kpi-grid .metric-card strong{font-size:31px;color:#4d287a}
+#astecaView .asteca-owner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 2px}
+#astecaView .asteca-owner-grid .owner-panel{display:grid;grid-template-columns:minmax(150px,190px) 1fr;grid-template-rows:auto auto;align-items:center;column-gap:14px;row-gap:14px;min-height:154px;padding:18px 20px;border-radius:14px;box-shadow:0 2px 7px rgba(30,25,40,.035)}
+#astecaView .owner-heading{grid-column:1;grid-row:1;margin:0;gap:10px}
+#astecaView .owner-heading h3{font-size:21px}
+#astecaView .owner-total{grid-column:2;grid-row:1;margin:0;padding-left:16px;border-left:1px solid #cfc4d9;gap:9px}
+#astecaView .owner-total strong{font-size:35px}
+#astecaView .owner-stage-list{grid-column:1/-1;grid-row:2;gap:8px}
+#astecaView .owner-stage-chip{padding:7px 10px;border-radius:22px;font-size:11px;background:#ffffffd9;box-shadow:0 1px 2px rgba(30,25,40,.035)}
+#astecaView .owner-gabriele-panel{background:linear-gradient(120deg,#f7f0fc 0%,#fff 100%);border:1px solid #d9c6eb;border-left:5px solid #a982d0}
+#astecaView .owner-vitoria-panel{background:linear-gradient(120deg,#eff6ff 0%,#fff 100%);border:1px solid #c8def8;border-left:5px solid #6ea6e4}
+#astecaView .owner-gabriele-panel .owner-total{border-left-color:#cbb8dc}
+#astecaView .owner-vitoria-panel .owner-total{border-left-color:#b8cde5}
+#astecaView>.panel:nth-child(2){border-radius:14px}
+@media(max-width:1100px){#astecaView .asteca-summary-layout{grid-template-columns:1fr}#astecaView .asteca-stage-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){#astecaView .asteca-owner-grid{grid-template-columns:1fr}#astecaView .asteca-owner-grid .owner-panel{grid-template-columns:130px 1fr}}
+@media(max-width:560px){#astecaView>.panel:first-child{padding:14px}#astecaView .asteca-stage-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#astecaView .asteca-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#astecaView .asteca-kpi-grid .metric-card{min-height:90px;padding:9px 7px}#astecaView .asteca-kpi-grid .metric-card strong{font-size:24px}#astecaView .asteca-owner-grid .owner-panel{grid-template-columns:1fr;row-gap:8px}#astecaView .owner-heading,#astecaView .owner-total{grid-column:1;grid-row:auto}#astecaView .owner-total{padding:0;border:0}#astecaView .asteca-pending-alert{padding-left:58px}#astecaView .asteca-pending-alert>span{font-size:13px}#astecaView .asteca-pending-count{font-size:11px;padding:7px 9px}}
+</style>
+
 </head>
 <body>
 <header><div class="brand">BONTEMPO<small>GESTÃO INTEGRADA DE PÓS-VENDAS</small></div><button id="logout" class="hidden">Sair</button></header>
@@ -564,7 +604,7 @@ main{margin:14px auto;padding:0 18px}
 <button class="primary" type="submit">Entrar</button></form><div id="loginMsg" class="error"></div></section>
 <section id="app" class="hidden">
 <div class="app-heading"><div><h1>Gestão Integrada de Pós-vendas</h1><div class="muted" id="accessSubtitle">Cadastro central · acesso compartilhado</div></div><button type="button" id="toggleNewContract" class="primary">+ Novo cliente e contrato</button></div>
-<div class="tabs module-tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Financeiro</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button><button type="button" class="tab" id="showPG">Programa de Gestão</button></div>
+<div class="tabs module-tabs"><button type="button" class="tab active" id="showPortfolio">Carteira de clientes</button><button type="button" class="tab" id="showPlanning">Planejamento</button><button type="button" class="tab" id="showAsteca">Asteca</button><button type="button" class="tab" id="showFinance">Receitas Pós-Vendas</button><button type="button" class="tab" id="showPurchases">Compras Asteca Focco</button><button type="button" class="tab" id="showReturns">Devoluções</button><button type="button" class="tab" id="showDeliveries">Entregas e Retiradas</button><button type="button" class="tab" id="showStock">Estoque</button><button type="button" class="tab" id="showPG">Programa de Gestão</button></div>
 <div id="portfolioView">
 <section class="panel hidden" id="newContractPanel">
 <div><h2 style="margin:0">Cadastro de cliente e contrato</h2></div>
@@ -651,7 +691,7 @@ main{margin:14px auto;padding:0 18px}
    <div><h2 style="margin:0">Assistências Asteca</h2><div class="muted">Quadro independente · visualização restrita à gestora responsável</div></div>
    <div class="actions" style="margin:0"><a class="trello-link" href="https://trello.com/b/z85ZU3vM/asteca" target="_blank" rel="noopener">Abrir quadro no Trello ↗</a><button type="button" id="syncAsteca" class="primary">Sincronizar Asteca</button></div>
   </div>
-  <button type="button" id="astecaPendingNotice" class="asteca-pending-alert hidden" aria-live="polite"></button>
+  <button type="button" id="astecaPendingNotice" class="asteca-pending-alert" aria-live="polite"><span>Mensagens Asteca aguardando resposta<br><small>Verificando conversas pendentes...</small></span><strong class="asteca-pending-count">Verificando</strong></button>
   <div class="asteca-summary-layout">
    <div class="dashboard-panel asteca-stage-dashboard"><h3>Visão geral por etapa</h3><div id="astecaByStage" class="asteca-stage-summary">Sincronize para carregar os indicadores.</div></div>
    <div class="dashboard-panel asteca-kpi-panel"><h3>Indicadores de atendimento</h3><div class="asteca-kpi-grid">
@@ -2369,10 +2409,16 @@ function renderAsteca(){
  $('astecaRows').onclick=e=>{const btn=e.target.closest('[data-asteca-chat]');if(btn&&btn.dataset.astecaChat)openClientChat(btn.dataset.astecaChat,btn.dataset.astecaName||'Cliente','asteca');};
 }
 function updateAstecaPendingNotice(rows){
- const isAdmin=isAdminUserId(currentUserId);
- const pending=(rows||[]).filter(r=>{const m=astecaChatMeta[String(r.id)];if(!m||m.closed||!m.count)return false;return isAdmin?!isAdminUserId(m.last?.sender_id):isAdminUserId(m.last?.sender_id);}).sort((a,b)=>String(astecaChatMeta[String(b.id)]?.last?.created_at||'').localeCompare(String(astecaChatMeta[String(a.id)]?.last?.created_at||'')));
+ // Considera pendente toda conversa aberta cuja última mensagem foi enviada por outra pessoa.
+ const pending=(rows||[]).filter(r=>{const m=astecaChatMeta[String(r.id)];return !!m&&!!m.count&&!m.closed&&m.last&&String(m.last.sender_id||'')!==String(currentUserId||'');}).sort((a,b)=>String(astecaChatMeta[String(b.id)]?.last?.created_at||'').localeCompare(String(astecaChatMeta[String(a.id)]?.last?.created_at||'')));
  const btn=$('astecaPendingNotice');
- if(btn){btn.classList.toggle('hidden',!pending.length);btn.innerHTML=`<span>Mensagens Asteca aguardando resposta<br><small style="font-weight:400;color:#8a5a25">Existem conversas que precisam de retorno. Clique para consultar.</small></span><strong style="white-space:nowrap;background:#b8750b;color:#fff;padding:7px 12px;border-radius:20px">${pending.length} pendentes　›</strong>`;btn.onclick=()=>{const list=$('astecaPendingList');list.innerHTML=pending.length?pending.map(r=>`<button type="button" data-asteca-pending="${esc(r.id)}" data-asteca-pending-name="${esc(r.client_name||'Cliente')}" style="text-align:left;background:#fff7f5;border:1px solid #f0d2cb;border-radius:8px;padding:10px 12px"><strong>${esc(r.client_name||'Cliente')}</strong><div class="muted">${esc(r.manager||'')} · ${formatDate(astecaChatMeta[String(r.id)]?.last?.created_at?.slice(0,10))}</div></button>`).join(''):'<div class="muted">Nenhuma mensagem pendente.</div>'; $('astecaPendingModal').classList.remove('hidden');};}
+ if(btn){
+  btn.classList.remove('hidden');
+  btn.disabled=!pending.length;
+  btn.style.opacity=pending.length?'1':'.78';
+  btn.innerHTML=pending.length?`<span>Mensagens Asteca aguardando resposta<br><small style="font-weight:400;color:#8a5a25">Existem conversas que precisam de retorno. Clique para consultar.</small></span><strong style="white-space:nowrap;background:#b8750b;color:#fff;padding:7px 12px;border-radius:20px">${pending.length} pendentes　›</strong>`:`<span>Mensagens Asteca<br><small style="font-weight:400;color:#687568">Nenhuma mensagem aguardando resposta.</small></span><strong style="white-space:nowrap;background:#e8f2e9;color:#28633a;padding:7px 12px;border-radius:20px">Tudo em dia</strong>`;
+  btn.onclick=()=>{if(!pending.length)return;const list=$('astecaPendingList');list.innerHTML=pending.map(r=>`<button type="button" data-asteca-pending="${esc(r.id)}" data-asteca-pending-name="${esc(r.client_name||'Cliente')}" style="text-align:left;background:#fff7f5;border:1px solid #f0d2cb;border-radius:8px;padding:10px 12px"><strong>${esc(r.client_name||'Cliente')}</strong><div class="muted">${esc(r.manager||'')} · ${formatDate(astecaChatMeta[String(r.id)]?.last?.created_at?.slice(0,10))}</div></button>`).join(''); $('astecaPendingModal').classList.remove('hidden');};
+ }
 }
 $('closeAstecaPending').addEventListener('click',()=>$('astecaPendingModal').classList.add('hidden'));
 $('astecaPendingModal').addEventListener('click',e=>{if(e.target===$('astecaPendingModal'))$('astecaPendingModal').classList.add('hidden');});
